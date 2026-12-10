@@ -52,10 +52,10 @@ function render() {
 function renderPersonal() {
   let h = '';
   if (isAdminDevice()) {
-    h += `<div class="scroll-x">${state.members.map((m) => `<button type="button" class="pill ${m.id === memberId ? 'sel' : ''}" data-act="member" data-id="${esc(m.id)}">${esc(shortName(m.name))}</button>`).join('')}</div>`;
+    h += `<div class="scroll-x tight">${state.members.map((m) => `<button type="button" class="pill ${m.id === memberId ? 'sel' : ''}" data-act="member" data-id="${esc(m.id)}">${esc(shortName(m.name))}</button>`).join('')}</div>`;
   }
   h += monthSeg('month', monthIdx);
-  if (!memberId) return h + `<div class="card"><div class="empty">${icon('user')}名前を選んでください</div></div>`;
+  if (!memberId) return h + `<div class="page-scroll"><div class="empty">${icon('user')}名前を選んでください</div></div>`;
   const m = member(memberId);
   const mk = monthKeyOfIdx(monthIdx);
   const ym = ymOf(mk);
@@ -65,18 +65,17 @@ function renderPersonal() {
   const monthly = total - ppo;
   const paid = paymentPaid(ym, '個人', memberId);
   const monthNo = parseKey(mk).getMonth() + 1;
-  h += `<div class="card">
-      <div class="sum-head"><div class="who-big">${icon('user')}${esc(shortName(m ? m.name : (list[0] || {}).name || ''))} さん</div>
-        <div class="tot"><small>${monthNo}月 合計</small><b>${yen(total)}</b></div></div>
-      <div class="split">
-        <div><div class="lb">${icon('wallet', 'sm')}月払い</div><div class="vl"><b>${yen(monthly)}</b>${paid ? `<span class="badge ok">${icon('check')}集金済</span>` : '<span class="badge ng">未集金</span>'}</div></div>
-        <div><div class="lb">${icon('yen', 'sm')}都度払い</div><div class="vl"><b>${yen(ppo)}</b><span class="badge gray">支払済</span></div></div>
-      </div>`;
-  if (!list.length) h += `<div class="empty">${icon('calendar')}この月の注文はありません</div>`;
+  // 合計は2行に詰める（総合計・月払い・都度払い・集金状況）
+  h += `<div class="sum-mini">
+      <div class="r1">${icon('user', 'sm')}<b>${esc(shortName(m ? m.name : (list[0] || {}).name || ''))}</b><span class="muted">${monthNo}月 ${list.filter((o) => !o.isNone).length}個</span><span class="grow"></span><span class="muted small">合計</span><b class="price big">${yen(total)}</b></div>
+      <div class="r2"><span>${icon('wallet', 'sm')}月払い <b>${yen(monthly)}</b> ${paid ? `<span class="badge ok">${icon('check')}集金済</span>` : '<span class="badge ng">未集金</span>'}</span>
+        <span>${icon('yen', 'sm')}都度払い <b>${yen(ppo)}</b> <span class="badge gray">支払済</span></span></div></div>`;
+  let body;
+  if (!list.length) body = `<div class="empty">${icon('calendar')}この月の注文はありません</div>`;
   else {
     const byDay = {};
     list.forEach((o) => { (byDay[o.date] = byDay[o.date] || []).push(o); });
-    h += calendarHtml(mk, (k) => {
+    body = calendarHtml(mk, (k) => {
       const os = byDay[k];
       if (!os) return {};
       const o = os[0];
@@ -85,7 +84,7 @@ function renderPersonal() {
       return { html, act: `data-act="personalDay" data-k="${k}"` };
     });
   }
-  return h + '</div>';
+  return h + `<div class="page-scroll">${body}</div>`;
 }
 
 function dayDetails(title, list) {
@@ -148,34 +147,33 @@ function groupByLabel(list) {
 
 function renderStore() {
   const d = storeData();
-  let h = `<div class="scroll-x">${d.shops.map((s) => `<button type="button" class="pill ${s.id === storeShopId ? 'sel' : ''}" data-act="storeShop" data-id="${esc(s.id)}">${esc(s.name)}</button>`).join('')}</div>`;
-  h += monthSeg('month', monthIdx);
-  h += `<div class="toolbar" style="justify-content:flex-end">
-      <button type="button" class="btn sm outline" data-act="storeView">${icon(storeView === 'calendar' ? 'list' : 'calendar', 'sm')}${storeView === 'calendar' ? 'リスト' : 'カレンダー'}</button>
-      <button type="button" class="btn sm outline" data-act="print">${icon('printer', 'sm')}印刷</button></div>`;
-  if (!storeShopId) return h + `<div class="card"><div class="empty">お店がありません</div></div>`;
+  let h = `<div class="scroll-x tight">${d.shops.map((x) => `<button type="button" class="pill ${x.id === storeShopId ? 'sel' : ''}" data-act="storeShop" data-id="${esc(x.id)}">${esc(x.name)}</button>`).join('')}</div>`;
+  h += `<div class="toolbar">${monthSeg('month', monthIdx)}
+      <button type="button" class="icon-btn boxed" data-act="storeView" aria-label="${storeView === 'calendar' ? 'リスト表示' : 'カレンダー表示'}" title="${storeView === 'calendar' ? 'リスト表示' : 'カレンダー表示'}">${icon(storeView === 'calendar' ? 'list' : 'calendar')}</button>
+      <button type="button" class="icon-btn boxed" data-act="print" aria-label="印刷" title="印刷">${icon('printer')}</button></div>`;
+  if (!storeShopId) return h + '<div class="page-scroll"><div class="empty">お店がありません</div></div>';
   const s = shop(storeShopId);
   const paid = paymentPaid(d.ym, '店舗', storeShopId);
-  h += `<div class="card"><div class="shop-head"><span class="nm">${icon('store')}${esc(s.name)}</span>
-      <span class="grow"></span><span style="text-align:right"><b class="price">計 ${yen(d.total)}</b><br>${paid ? `<span class="badge ok">${icon('check')}支払済</span>` : '<span class="badge ng">未支払</span>'}</span></div>
-      ${s.phone ? `<div class="small muted" style="margin:-4px 0 10px">${icon('phone', 'sm')} ${esc(s.phone)}</div>` : ''}`;
+  h += `<div class="sum-mini"><div class="r1">${icon('store', 'sm')}<b class="shopname">${esc(s.name)}</b><span class="muted small">${d.list.length}個</span><span class="grow"></span><b class="price big">${yen(d.total)}</b>
+      ${paid ? `<span class="badge ok">${icon('check')}支払済</span>` : '<span class="badge ng">未支払</span>'}</div></div>`;
+  let body;
   if (storeView === 'calendar') {
-    h += calendarHtml(d.mk, (k) => {
+    body = calendarHtml(d.mk, (k) => {
       const os = d.byDay[k];
       if (!os) return {};
       return { html: `<span class="cnt">${os.length}件</span><span class="yen">${os.reduce((a, o) => a + o.price, 0).toLocaleString()}円</span>`, act: `data-act="storeDay" data-k="${k}"` };
     });
   } else {
     const days = Object.keys(d.byDay).sort();
-    h += `<table class="inv"><thead><tr><th>日付</th><th>お弁当</th><th class="p">小計</th></tr></thead><tbody>`;
-    if (!days.length) h += `<tr><td colspan="3" class="center faint" style="padding:20px">注文がありません</td></tr>`;
+    body = `<table class="inv"><thead><tr><th>日付</th><th>お弁当</th><th class="p">小計</th></tr></thead><tbody>`;
+    if (!days.length) body += `<tr><td colspan="3" class="center faint" style="padding:20px">注文がありません</td></tr>`;
     days.forEach((k) => {
       const os = d.byDay[k];
-      h += `<tr><td class="d">${fmtMD(k)}</td><td>${groupByLabel(os).map((g) => `<div>${esc(g.menu)}${optTags(g.options)} (${g.price}円) × ${g.count}個</div>`).join('')}</td><td class="p price">${yen(os.reduce((a, o) => a + o.price, 0))}</td></tr>`;
+      body += `<tr><td class="d">${fmtMD(k)}</td><td>${groupByLabel(os).map((g) => `<div>${esc(g.menu)}${optTags(g.options)} (${g.price}円) × ${g.count}個</div>`).join('')}</td><td class="p price">${yen(os.reduce((a, o) => a + o.price, 0))}</td></tr>`;
     });
-    h += '</tbody></table>';
+    body += '</tbody></table>';
   }
-  return h + '</div>';
+  return h + `<div class="page-scroll">${body}</div>`;
 }
 
 function openPrint() {
@@ -247,11 +245,13 @@ function renderPay() {
       <label class="pay-check"><input type="checkbox" data-pay="${type}" data-id="${esc(id)}" data-name="${esc(v.name)}" ${staged(ym, type, id) ? 'checked' : ''}>${label}</label></li>`;
   const sortByName = (a, b) => a[1].name.localeCompare(b[1].name, 'ja');
   let h = monthSeg('month', monthIdx);
+  h += '<div class="page-scroll">';
   h += `<div class="card"><div class="card-title">${icon('users')}メンバー集金一覧（${monthNo}月）<span class="right badge gray">都度払い除外</span></div>
       ${mem.size ? `<ul class="list">${Array.from(mem.entries()).sort(sortByName).map(([id, v]) => row('個人', id, v, '集金済')).join('')}</ul>` : '<div class="empty">データなし</div>'}</div>`;
   h += `<div class="card"><div class="card-title">${icon('store')}店舗支払一覧（${monthNo}月）<span class="right badge gray">都度払い除外</span></div>
       ${shp.size ? `<ul class="list">${Array.from(shp.entries()).sort(sortByName).map(([id, v]) => row('店舗', id, v, '支払済')).join('')}</ul>` : '<div class="empty">データなし</div>'}</div>`;
-  if (pendingPay.length) h += `<div class="float-save"><button type="button" class="btn primary block xl" data-act="savePay">${icon('save', 'lg')}変更を保存する（${pendingPay.length}件）</button></div>`;
+  h += '</div>';
+  if (pendingPay.length) h += `<div class="page-foot"><button type="button" class="btn primary block xl" data-act="savePay">${icon('save', 'lg')}変更を保存する（${pendingPay.length}件）</button></div>`;
   return h;
 }
 
@@ -275,7 +275,11 @@ function onChange(ev) {
   const orig = paymentPaid(ym, type, id);
   pendingPay = pendingPay.filter((x) => !(x.ym === ym && x.type === type && x.targetId === id));
   if (t.checked !== orig) pendingPay.push({ ym, type, targetId: id, targetName: t.getAttribute('data-name'), paid: t.checked });
+  const sc = el.querySelector('.page-scroll');
+  const top = sc ? sc.scrollTop : 0;
   render();
+  const sc2 = el.querySelector('.page-scroll');
+  if (sc2) sc2.scrollTop = top;
 }
 
 function onClick(ev) {

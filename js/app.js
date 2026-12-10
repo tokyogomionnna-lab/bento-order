@@ -16,6 +16,7 @@ import { historyPage } from './pages/history.js';
 import { adminPage } from './pages/admin.js';
 import { helpPage } from './pages/help.js';
 
+const FIT_PAGES = ['order', 'summary', 'history'];
 const PAGES = { order: orderPage, summary: summaryPage, history: historyPage, admin: adminPage, help: helpPage };
 let current = '';
 let lastDay = todayKey();
@@ -32,10 +33,7 @@ function renderHeader() {
       ${who ? `<span class="who"><span class="sync-dot ${online ? '' : 'off'}"></span>${icon(isAdminDevice() ? 'key' : 'user')}${esc(who)}</span>` : ''}
       <button type="button" class="icon-btn" data-nav="help" aria-label="使い方">${icon('help')}</button>
     </div>`;
-  requestAnimationFrame(() => {
-    const h = document.getElementById('appHeader').offsetHeight;
-    if (h) document.documentElement.style.setProperty('--hdr-h', h + 'px');
-  });
+  measureHeader();
 }
 
 function renderNav() {
@@ -63,7 +61,7 @@ async function showPage(id) {
     if (ok === false) return;
   }
   current = id;
-  document.body.classList.toggle('fit', id === 'order'); // 注文画面は1画面に収める（スクロールしない）
+  document.body.classList.toggle('fit', FIT_PAGES.includes(id)); // 1画面に収める画面（ページ全体はスクロールしない）
   Object.keys(PAGES).forEach((k) => { document.getElementById('page-' + k).hidden = k !== id; });
   if (id !== 'admin') PAGES[id].show();
   renderNav();
@@ -217,6 +215,16 @@ document.addEventListener('visibilitychange', () => {
   if (autoLoggedOut) { autoLoggedOut = false; alertBox('安全のため、情報修正・システム設定から自動で抜けました。'); }
 });
 window.addEventListener('online', poll);
+
+/* ヘッダーの高さを測って、1画面に収める画面の上端に使う（高さが変わるたびに測り直す） */
+function measureHeader() {
+  const h = document.getElementById('appHeader').offsetHeight;
+  if (h) document.documentElement.style.setProperty('--hdr-h', h + 'px');
+}
+if (window.ResizeObserver) new ResizeObserver(measureHeader).observe(document.getElementById('appHeader'));
+window.addEventListener('resize', measureHeader);
+// 再読み込み時に前の画面のスクロール位置を戻さない
+try { history.scrollRestoration = 'manual'; } catch (e) { /* 古いブラウザは無視 */ }
 
 /* ---------- 起動 ---------- */
 

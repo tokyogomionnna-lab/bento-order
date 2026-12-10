@@ -29,7 +29,7 @@ export const orderPage = {
     goSummary = opts && opts.goSummary;
     el.addEventListener('click', onClick);
   },
-  show() { resetAll(); render(); },
+  show() { resetAll(); tickerSig = null; render(); },
   refresh() { render(); },
   resetForNewDay() { resetAll(); }
 };
@@ -56,25 +56,48 @@ function render() {
   if (sel.menuId && !menu(sel.menuId)) sel.menuId = '';
   if (!state.settings.reservation && res.on) { res.on = false; res.dates = []; res.opts = {}; }
 
+  // お知らせ（電光掲示板）は中身が変わったときだけ描き直す（操作のたびに最初から流れ直さないように）
+  if (!el.querySelector('.order-body')) el.innerHTML = '<div class="ticker-slot"></div><div class="order-body"></div>';
+  renderTicker(el.querySelector('.ticker-slot'));
   const done = todayOrderOf(sel.memberId);
   const showCard = done && !formForced;
-  el.innerHTML = noticeLine() + whoLine() +
+  el.querySelector('.order-body').innerHTML = whoLine() +
     (showCard ? `<div class="order-scroll">${doneCard(done)}</div>` : form() + footBar());
 }
 
+/** 今日のお知らせ。kind: info=お知らせ / sch=予定（スケジュール） / hol=店の休み */
+const KIND_LABEL = { info: 'お知らせ', sch: '予定', hol: '休業' };
 function noticeItems() {
   const t = todayKey();
   const items = [];
-  if (state.settings.announcement && state.settings.announcement.trim()) items.push({ text: state.settings.announcement, sch: false });
-  state.notices.filter((n) => noticeMatchesDate(n, t)).forEach((n) => items.push({ text: n.text, sch: true }));
+  if (state.settings.announcement && state.settings.announcement.trim()) items.push({ text: state.settings.announcement, kind: 'info' });
+  state.notices.filter((n) => noticeMatchesDate(n, t)).forEach((n) => items.push({ text: n.text, kind: n.shopId ? 'hol' : 'sch' }));
   return items;
 }
 
-function noticeLine() {
+let tickerSig = null;
+/** 電光掲示板：お知らせを横に流す。文字が収まるときは流さない。動きを減らす設定の端末では流さない */
+function renderTicker(slot) {
   const items = noticeItems();
-  if (!items.length) return '';
-  const first = items[0].text.replace(/\s+/g, ' ');
-  return `<button type="button" class="one-line notice" data-act="notice">${icon('megaphone', 'sm')}<span class="txt">${esc(first)}</span>${items.length > 1 ? `<span class="more">他${items.length - 1}件</span>` : ''}${icon('chevronRight', 'sm')}</button>`;
+  const sig = JSON.stringify(items);
+  if (sig === tickerSig && slot.firstChild) return;
+  tickerSig = sig;
+  if (!items.length) { slot.innerHTML = ''; return; }
+  const seg = items.map((n) => `<span class="tk-item ${n.kind}"><span class="tk-lb">${KIND_LABEL[n.kind]}</span>${esc(n.text.replace(/\s+/g, ' '))}</span>`).join('<span class="tk-sep" aria-hidden="true"></span>');
+  slot.innerHTML = `<button type="button" class="ticker" data-act="notice" aria-label="お知らせ ${items.length}件（タップで一覧）">
+      <span class="tk-view"><span class="tk-track"><span class="tk-seg">${seg}</span></span></span>
+      <span class="tk-count">${items.length}件${icon('chevronRight', 'sm')}</span></button>`;
+  requestAnimationFrame(() => {
+    const view = slot.querySelector('.tk-view'), track = slot.querySelector('.tk-track'), one = slot.querySelector('.tk-seg');
+    if (!view || !one) return;
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (one.scrollWidth <= view.clientWidth || reduce) { track.classList.add('static'); return; }
+    track.insertAdjacentHTML('beforeend', `<span class="tk-seg" aria-hidden="true">${one.innerHTML}</span>`);
+    const w = one.getBoundingClientRect().width;
+    track.style.setProperty('--tk-w', w + 'px');
+    track.style.animationDuration = Math.max(8, w / 55) + 's'; // 1秒に約55px流れる
+    track.classList.add('run');
+  });
 }
 
 function statusBadge(o) {
@@ -224,8 +247,8 @@ function onClick(ev) {
 }
 
 function showNotices() {
-  const html = noticeItems().map((n) => `<div class="${n.sch ? 'notice-sch' : ''}" style="margin-bottom:10px">${n.sch ? icon('calendar', 'sm') + ' ' : ''}<span class="pre">${esc(n.text)}</span></div>`).join('');
-  openSheet({ title: 'お知らせ', html, actions: [{ label: '閉じる', kind: 'primary', value: true }] });
+  const html = noticeItems().map((n) => `<div class="notice-row ${n.kind}"><span class="nl">${KIND_LABEL[n.kind]}</span><span class="pre">${esc(n.text)}</span></div>`).join('');
+  openSheet({ title: '今日のお知らせ', html, actions: [{ label: '閉じる', kind: 'primary', value: true }] });
 }
 
 function memberSheet() {

@@ -388,13 +388,18 @@ textarea { resize: vertical; min-height: 80px; }
 /* ==========================================================
    注文画面（A案：1画面に収める＋下に固定した注文ボタン / C案：注文済みカード）
    ========================================================== */
-body.fit { padding-bottom: 0; height: 100vh; height: 100dvh; overflow: hidden; }
+/* 1画面に収める画面（注文・発注一覧・履歴）。
+   高さを vh で計算せず、ヘッダーの下〜下部メニューの上に「固定」する（Androidのインストール版で
+   引っ張って更新した直後など、vh が実際の画面より大きくなっても崩れないように） */
+body.fit { padding-bottom: 0; overflow: hidden; }
 body.fit main {
-  height: calc(100vh - var(--hdr-h, 55px) - var(--nav-h) - env(safe-area-inset-bottom));
-  height: calc(100dvh - var(--hdr-h, 55px) - var(--nav-h) - env(safe-area-inset-bottom));
+  position: fixed; left: 0; right: 0; margin: 0 auto; max-width: 600px;
+  top: var(--hdr-h, 55px); bottom: calc(var(--nav-h) + env(safe-area-inset-bottom));
   padding: 10px 12px 0; display: flex; flex-direction: column;
 }
-body.fit #page-order { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+body.fit main > .page:not([hidden]) { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.page-scroll { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: 8px; }
+.page-foot { flex-shrink: 0; margin: 0 -12px; background: var(--card); border-top: 1px solid var(--line); padding: 8px 12px 10px; display: grid; gap: 7px; }
 .order-scroll { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: 6px; }
 .one-line { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 9px 10px; min-height: 44px; flex-shrink: 0; }
 .one-line .txt { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -440,3 +445,75 @@ body.fit #page-order { flex: 1; min-height: 0; display: flex; flex-direction: co
 .member-pick .pick .s { font-size: 11px; font-weight: 800; }
 .member-pick .pick .s.none { color: var(--faint); } .member-pick .pick .s.ok { color: var(--ok); } .member-pick .pick .s.no { color: var(--danger); }
 .member-pick .pick .me { position: absolute; top: -7px; right: -4px; background: var(--accent); color: #fff; font-size: 10px; border-radius: 99px; padding: 0 6px; }
+
+/* ---------- お知らせ（電光掲示板） ---------- */
+.ticker { flex-shrink: 0; display: flex; align-items: center; gap: 8px; width: 100%; height: 40px; padding: 0 8px 0 0; border: none; border-radius: var(--radius-sm); background: #1f1b18; color: #fff; overflow: hidden; text-align: left; box-shadow: inset 0 0 0 1px #000; }
+.tk-view { flex: 1; min-width: 0; overflow: hidden; height: 100%; display: flex; align-items: center;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 10px, #000 calc(100% - 14px), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 10px, #000 calc(100% - 14px), transparent 100%); }
+.tk-track { display: inline-flex; white-space: nowrap; padding-left: 10px; will-change: transform; }
+.tk-track.run { animation: tk-move linear infinite; }
+.tk-track.static { overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+@keyframes tk-move { from { transform: translateX(0); } to { transform: translateX(calc(-1 * var(--tk-w))); } }
+.tk-seg { display: inline-flex; align-items: center; padding-right: 48px; }
+.tk-item { display: inline-flex; align-items: center; gap: 7px; font-weight: 800; font-size: 14.5px; letter-spacing: .03em; }
+.tk-lb { font-size: 11px; font-weight: 900; border-radius: 4px; padding: 1px 6px; color: #1f1b18; letter-spacing: 0; }
+.tk-item.info { color: #ffc54d; } .tk-item.info .tk-lb { background: #ffc54d; }
+.tk-item.sch { color: #6fe3a7; } .tk-item.sch .tk-lb { background: #6fe3a7; }
+.tk-item.hol { color: #ff8a7a; } .tk-item.hol .tk-lb { background: #ff8a7a; }
+.tk-sep { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #6d6660; margin: 0 16px; }
+.tk-count { flex-shrink: 0; display: inline-flex; align-items: center; gap: 1px; font-size: 11.5px; font-weight: 800; color: #cfc6bd; background: #36302b; border-radius: 99px; padding: 3px 4px 3px 8px; }
+.notice-row { display: flex; gap: 8px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.notice-row:last-child { border-bottom: none; }
+.notice-row .nl { flex-shrink: 0; font-size: 11px; font-weight: 900; border-radius: 4px; padding: 2px 7px; margin-top: 2px; }
+.notice-row.info .nl { background: #ffe7ad; color: #7a4d00; }
+.notice-row.sch .nl { background: #c9f2dc; color: #0f6a3b; }
+.notice-row.hol .nl { background: #ffd6cf; color: #9c2414; }
+.order-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+
+/* ---------- 発注一覧（1画面） ---------- */
+.date-row { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.date-row .date-btn { flex: 1; padding: 9px 8px; font-size: 15px; min-height: 44px; }
+.icon-btn.boxed { border: 1.5px solid var(--line); background: var(--card); border-radius: 12px; width: 44px; height: 44px; color: var(--ink); flex-shrink: 0; }
+.icon-btn.boxed:disabled { opacity: .35; }
+.info-row { display: flex; align-items: center; gap: 6px; flex-shrink: 0; font-size: 13.5px; color: var(--sub); min-height: 32px; }
+.info-row b { color: var(--ink); }
+.shop-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; margin-bottom: 8px; }
+.shop-card.none { background: #faf8f5; }
+.sc-head { display: flex; align-items: center; gap: 8px; border-bottom: 1.5px solid #f6dfcf; padding-bottom: 7px; margin-bottom: 4px; }
+.shop-card.none .sc-head { border-bottom: none; padding-bottom: 4px; }
+.sc-head .nm { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.sc-head .n1 { font-weight: 800; color: #b4531c; display: flex; align-items: center; gap: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shop-card.none .sc-head .n1 { color: var(--sub); }
+.sc-head .tel { font-size: 12px; color: var(--sub); text-decoration: none; display: inline-flex; align-items: center; gap: 3px; }
+.sc-head .tel .ic { width: 13px; height: 13px; }
+.sc-r { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.sc-sum { font-weight: 800; color: var(--danger); font-size: 14px; white-space: nowrap; }
+.sc-group { padding: 6px 0 4px; border-bottom: 1px dashed var(--line); }
+.sc-group:last-child { border-bottom: none; }
+.sc-group .bh { display: flex; align-items: baseline; gap: 6px; margin-bottom: 5px; font-size: 14px; }
+.sc-group .bh .t { flex: 1; font-weight: 700; }
+.sc-group .bh .n { color: var(--danger); font-weight: 800; }
+.shop-card .person { font-size: 13.5px; padding: 1px 2px 1px 7px; }
+.shop-card .person label { padding: 4px 0; }
+.shop-card .person .del { width: 28px; height: 28px; }
+.page-foot.bulk { background: #fff6f5; }
+.page-foot.bulk .ttl { text-align: center; font-weight: 800; color: var(--danger); font-size: 13.5px; }
+
+/* ---------- 履歴（1画面） ---------- */
+body.fit #page-history .seg { margin-bottom: 0; flex-shrink: 0; }
+body.fit #page-history .seg button { padding: 7px 4px; }
+.scroll-x.tight { flex-shrink: 0; padding-bottom: 2px; }
+.scroll-x.tight .pill { padding: 6px 12px; font-size: 13px; }
+body.fit .toolbar { margin-bottom: 0; flex-shrink: 0; }
+body.fit .toolbar .icon-btn.boxed { width: 40px; height: 38px; }
+.sum-mini { flex-shrink: 0; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 8px 10px; display: grid; gap: 4px; font-size: 13px; }
+.sum-mini .r1 { display: flex; align-items: center; gap: 6px; }
+.sum-mini .r1 b { font-size: 14.5px; }
+.sum-mini .r1 .shopname { color: #b4531c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.sum-mini .price.big { font-size: 18px; }
+.sum-mini .r2 { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--sub); }
+.sum-mini .r2 > span { display: inline-flex; align-items: center; gap: 3px; }
+.sum-mini .r2 b { color: var(--ink); }
+body.fit .cal .c { min-height: 44px; }
+body.fit .seg { margin-bottom: 0; flex-shrink: 0; }

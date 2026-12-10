@@ -4,7 +4,7 @@
 import { state, shop, ordersOn, isAdmin, isAdminDevice, loadChecks, saveChecks, local } from '../store.js';
 import { KEYS } from '../config.js';
 import { write } from '../api.js';
-import { esc, todayKey, monthStart, fmtFull, fmtMD, yen, shortName, parseKey, WEEK } from '../util.js';
+import { esc, todayKey, monthStart, monthEnd, addDays, fmtFull, fmtMD, yen, shortName, parseKey, WEEK } from '../util.js';
 import { icon } from '../icons.js';
 import { openSheet, confirmBox, alertBox, withBusy, retryProgress, showError, toast } from '../ui.js';
 import { ensureAdmin } from '../guard.js';
@@ -51,46 +51,37 @@ function render() {
   const t = todayKey();
   const locked = lockedView();
   const orders = ordersOn(date);
-  if (locked || !isAdmin()) { if (bulkMode && locked) { bulkMode = false; bulkSel = new Set(); } }
-  // 選択中の注文が消えていたら外す
+  if (bulkMode && locked) { bulkMode = false; bulkSel = new Set(); }
   bulkSel.forEach((id) => { if (!orders.some((o) => o.id === id)) bulkSel.delete(id); });
   const checks = checksFor(orders);
-
-  let h = `<button type="button" class="date-btn ${date === t ? '' : 'other'}" data-act="pickDate">${icon('calendar')}${date === t ? '今日の注文　' : ''}${fmtFull(date)}${icon('chevronDown', 'sm')}</button><div style="height:12px"></div>`;
-  h += locked
-    ? `<div class="tip gray">${icon('lock', 'sm')}<span>過去・締め切り済みの記録です（閲覧のみ）</span></div>`
-    : `<div class="tip">${icon('phone', 'sm')}<span>電話注文の際にご活用ください。チェックは「電話注文を完了する」で保存されます。</span></div>`;
-
   const shopOrders = orders.filter((o) => !o.isNone);
   const noneOrders = orders.filter((o) => o.isNone);
+  const minD = monthStart(t, -1), maxD = monthEnd(t, 1);
 
-  if (!locked && orders.length && isAdminDevice()) {
-    if (!bulkMode) h += `<div class="row" style="justify-content:flex-end;margin-bottom:10px"><button type="button" class="btn sm outline-danger" data-act="bulkOn">${icon('trash', 'sm')}まとめて取消</button></div>`;
-    else {
-      h += `<div class="bulk-bar"><div class="ttl">取り消す人をタップして選んでください</div>
-          <div class="row" style="margin-bottom:8px">
-            <button type="button" class="btn ghost" data-act="bulkAll">全員選択</button>
-            <button type="button" class="btn ghost" data-act="bulkNone">選択解除</button>
-            <button type="button" class="btn ghost" data-act="bulkOff">やめる</button>
-          </div>
-          <button type="button" class="btn danger block" data-act="bulkExec" ${bulkSel.size ? '' : 'disabled'}>${icon('trash')}${bulkSel.size ? `選んだ${bulkSel.size}件を取り消す` : '取り消す人を選んでください'}</button></div>`;
-    }
-  }
+  // 上：日付（前日・翌日は1タップ）と合計
+  let h = `<div class="date-row">
+      <button type="button" class="icon-btn boxed" data-act="prevDay" ${addDays(date, -1) < minD ? 'disabled' : ''} aria-label="前の日">${icon('chevronLeft')}</button>
+      <button type="button" class="date-btn ${date === t ? '' : 'other'}" data-act="pickDate">${icon('calendar', 'sm')}${date === t ? '今日 ' : ''}${fmtFull(date)}</button>
+      <button type="button" class="icon-btn boxed" data-act="nextDay" ${addDays(date, 1) > maxD ? 'disabled' : ''} aria-label="次の日">${icon('chevronRight')}</button>
+    </div>
+    <div class="info-row">${icon('clipboard', 'sm')}<span class="grow">合計 <b>${shopOrders.length}個</b>・${yen(shopOrders.reduce((a, o) => a + o.price, 0))}${noneOrders.length ? `・注文なし ${noneOrders.length}人` : ''}</span>
+      ${locked ? `<span class="badge gray">${icon('lock')}締め切り済み</span>` : ''}
+      ${!locked && orders.length && isAdminDevice() && !bulkMode ? `<button type="button" class="btn sm outline-danger" data-act="bulkOn">${icon('trash', 'sm')}まとめて取消</button>` : ''}
+    </div>`;
 
-  if (!orders.length) h += `<div class="card"><div class="empty">${icon('clipboard')}注文はありません</div></div>`;
-
-  // 店ごと → 弁当（オプション込み・価格）ごと
+  // 中：店ごと → 弁当（オプション込み・価格）ごと
+  let body = '';
+  if (!orders.length) body = `<div class="empty">${icon('clipboard')}注文はありません</div>`;
   const byShop = new Map();
   shopOrders.forEach((o) => {
     if (!byShop.has(o.shopId)) byShop.set(o.shopId, { name: o.shopName, list: [] });
     byShop.get(o.shopId).list.push(o);
   });
-  const shopOrder = state.shops.map((s) => s.id);
-  const shopIds = Array.from(byShop.keys()).sort((a, b) => {
+  const shopOrder = state.shops.map((x) => x.id);
+  Array.from(byShop.keys()).sort((a, b) => {
     const ia = shopOrder.indexOf(a), ib = shopOrder.indexOf(b);
     return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib);
-  });
-  shopIds.forEach((sid) => {
+  }).forEach((sid) => {
     const g = byShop.get(sid);
     const s = shop(sid);
     const groups = new Map();
@@ -100,30 +91,37 @@ function render() {
       groups.get(key).list.push(o);
     });
     const total = g.list.reduce((a, o) => a + o.price, 0);
-    h += `<div class="card">
-        <div class="shop-head"><span class="nm">${icon('store')}${esc(s ? s.name : g.name)}</span>
-          ${s && s.phone ? `<a class="tel" href="tel:${esc(s.phone.replace(/[^\d+]/g, ''))}">${icon('phone', 'sm')}${esc(s.phone)}</a>` : ''}
-          <button type="button" class="btn sm outline" data-act="copy" data-id="${esc(sid)}">${icon('copy', 'sm')}コピー</button></div>`;
+    const done = g.list.filter((o) => checks[o.id]).length;
+    body += `<div class="shop-card">
+        <div class="sc-head"><span class="nm"><span class="n1">${icon('store', 'sm')}${esc(s ? s.name : g.name)}</span>
+            ${s && s.phone ? `<a class="tel" href="tel:${esc(s.phone.replace(/[^\d+]/g, ''))}">${icon('phone', 'sm')}${esc(s.phone)}</a>` : ''}</span>
+          <span class="sc-r"><span class="sc-sum">${g.list.length}個 ${yen(total)}</span>
+            ${!locked && !bulkMode ? `<span class="badge ${done === g.list.length ? 'ok' : 'gray'}">確認 ${done}/${g.list.length}</span>` : ''}</span>
+          <button type="button" class="btn sm outline" data-act="copy" data-id="${esc(sid)}" aria-label="LINE用の文章をコピー">${icon('copy', 'sm')}コピー</button></div>`;
     groups.forEach((gr) => {
-      h += `<div class="bento-group"><div class="bh"><span class="t">${esc(gr.menu)}${optTags(gr.options)} <span class="small muted">(${yen(gr.price)})</span></span><span class="n">× ${gr.list.length}個</span></div><div class="people">`;
-      gr.list.forEach((o) => { h += personChip(o, checks, locked); });
-      h += '</div></div>';
+      body += `<div class="sc-group"><div class="bh"><span class="t">${esc(gr.menu)}${optTags(gr.options)} <span class="small muted">${yen(gr.price)}</span></span><span class="n">×${gr.list.length}</span></div><div class="people">`;
+      gr.list.forEach((o) => { body += personChip(o, checks, locked); });
+      body += '</div></div>';
     });
-    h += `<div class="shop-total">店舗合計 ${g.list.length}個 / ${yen(total)}</div></div>`;
+    body += '</div>';
   });
-
   if (noneOrders.length) {
-    h += `<div class="card flat"><div class="card-title">${icon('ban')}注文なしの人</div><div class="people">`;
-    noneOrders.forEach((o) => { h += personChip(o, null, locked); });
-    h += '</div></div>';
+    body += `<div class="shop-card none"><div class="sc-head"><span class="nm muted">${icon('ban', 'sm')}注文なし</span></div><div class="people">`;
+    noneOrders.forEach((o) => { body += personChip(o, null, locked); });
+    body += '</div></div>';
   }
+  h += `<div class="page-scroll">${body}</div>`;
 
-  if (locked) {
-    h += `<div class="locked-box" style="margin-top:16px"><div class="t">${icon('lock')}注文締め切り済み</div>
-        <button type="button" class="btn outline" data-act="unlock">${icon('unlock')}締め切りを解除する</button></div>`;
-  } else if (!bulkMode) {
-    h += `<div style="margin-top:20px;border-top:2px dashed var(--line);padding-top:16px">
-        <button type="button" class="btn xl ok block" data-act="lock">${icon('phone', 'lg')}電話注文を完了する</button></div>`;
+  // 下：締め切り・まとめて取消
+  if (bulkMode) {
+    h += `<div class="page-foot bulk"><div class="ttl">取り消す人をタップして選んでください</div>
+        <div class="row"><button type="button" class="btn ghost sm grow" data-act="bulkAll">全員選択</button><button type="button" class="btn ghost sm grow" data-act="bulkNone">選択解除</button><button type="button" class="btn ghost sm grow" data-act="bulkOff">やめる</button></div>
+        <button type="button" class="btn danger block" data-act="bulkExec" ${bulkSel.size ? '' : 'disabled'}>${icon('trash')}${bulkSel.size ? `選んだ${bulkSel.size}件を取り消す` : '取り消す人を選んでください'}</button></div>`;
+  } else if (locked) {
+    h += `<div class="page-foot"><div class="row"><span class="grow small muted">${icon('lock', 'sm')} 過去・締め切り済みの記録です（閲覧のみ）</span>
+        <button type="button" class="btn outline" data-act="unlock">${icon('unlock', 'sm')}締め切りを解除</button></div></div>`;
+  } else {
+    h += `<div class="page-foot"><button type="button" class="btn ok block xl" data-act="lock">${icon('phone', 'lg')}電話注文を完了する</button></div>`;
   }
   el.innerHTML = h;
 }
@@ -149,7 +147,11 @@ function onChange(ev) {
   const map = checksFor(orders);
   map[t.getAttribute('data-check')] = t.checked;
   saveChecks(date, map);
-  t.closest('.person').classList.toggle('checked', t.checked);
+  const sc = el.querySelector('.page-scroll');
+  const top = sc ? sc.scrollTop : 0;
+  render(); // 店ごとの「確認 n/m」も更新する
+  const sc2 = el.querySelector('.page-scroll');
+  if (sc2) sc2.scrollTop = top;
 }
 
 function onClick(ev) {
@@ -158,6 +160,8 @@ function onClick(ev) {
   const act = a.getAttribute('data-act');
   const id = a.getAttribute('data-id');
   if (act === 'pickDate') openDatePicker();
+  else if (act === 'prevDay') setDate(addDays(date, -1));
+  else if (act === 'nextDay') setDate(addDays(date, 1));
   else if (act === 'copy') copyLine(id);
   else if (act === 'cancel') cancelOne(id);
   else if (act === 'lock') lockDay();
