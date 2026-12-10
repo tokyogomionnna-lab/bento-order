@@ -32,6 +32,10 @@ function renderHeader() {
       ${who ? `<span class="who"><span class="sync-dot ${online ? '' : 'off'}"></span>${icon(isAdminDevice() ? 'key' : 'user')}${esc(who)}</span>` : ''}
       <button type="button" class="icon-btn" data-nav="help" aria-label="使い方">${icon('help')}</button>
     </div>`;
+  requestAnimationFrame(() => {
+    const h = document.getElementById('appHeader').offsetHeight;
+    if (h) document.documentElement.style.setProperty('--hdr-h', h + 'px');
+  });
 }
 
 function renderNav() {
@@ -59,6 +63,7 @@ async function showPage(id) {
     if (ok === false) return;
   }
   current = id;
+  document.body.classList.toggle('fit', id === 'order'); // 注文画面は1画面に収める（スクロールしない）
   Object.keys(PAGES).forEach((k) => { document.getElementById('page-' + k).hidden = k !== id; });
   if (id !== 'admin') PAGES[id].show();
   renderNav();
@@ -229,7 +234,7 @@ async function showPendingResults() {
 async function boot() {
   loadLocalState();
   cleanOldChecks(todayKey());
-  Object.keys(PAGES).forEach((k) => PAGES[k].init(document.getElementById('page-' + k), { onReset: () => { renderGate(); refreshActive(); } }));
+  Object.keys(PAGES).forEach((k) => PAGES[k].init(document.getElementById('page-' + k), { onReset: () => { renderGate(); refreshActive(); }, goSummary: () => showPage('summary') }));
   onChange(refreshActive);
 
   const bootEl = document.getElementById('boot');
@@ -258,3 +263,8 @@ async function boot() {
 }
 
 boot();
+
+// ホーム画面に追加（インストール）できるようにする。登録に失敗してもアプリの動作には影響しない
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+}
