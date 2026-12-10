@@ -3,7 +3,7 @@
  */
 
 // GAS をウェブアプリとしてデプロイしたときの URL（https://script.google.com/macros/s/.../exec）
-export const API_URL = 'ここにGASのウェブアプリURLを貼り付け';
+export const API_URL = 'https://script.google.com/macros/s/AKfycbyraVKXDN51ZbSDrGa9G8Et63sEFxxA3wIdTtrj4BySiCRdZAUOyE_0QaSskIee76TN/exec';
 
 // 通信の設定
 export const NET = {
