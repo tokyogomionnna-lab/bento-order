@@ -6,14 +6,14 @@
 <meta name="theme-color" content="#2bb39a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="ヘッダーテスト">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ヘッダーテスト2">
+<!-- D：時刻の帯を半透明にする指定（black-translucent）を外した版 -->
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
-<title>ヘッダーテスト</title>
+<title>ヘッダーテスト2</title>
 <script>
   // 選んだ組み合わせを読み込む前に付ける（iOSは開いたときの形で上のぼかしの色を決めるため）
-  try { document.documentElement.className = localStorage.getItem('hdrtest.mode') || 'm0'; } catch (e) { document.documentElement.className = 'm0'; }
+  try { document.documentElement.className = localStorage.getItem('hdrtest2.mode') || 'm0'; } catch (e) { document.documentElement.className = 'm0'; }
 </script>
 <style>
   :root { --hdr: #2bb39a; --hdr2: #26a58e; --bg: #eef6f3; --ink: #1f3a34; --sub: #5f7a73; --line: #d6ebe4; --hh: 64px; }
@@ -67,7 +67,7 @@
 <header class="hdr" id="hdr">
   <div class="in">
     <span class="ic"></span>
-    <h1>お弁当注文<small>ヘッダーテスト</small></h1>
+    <h1>お弁当注文<small>ヘッダーテスト2（D）</small></h1>
     <span class="who">テスト ›</span>
     <span class="q">?</span>
   </div>
@@ -78,11 +78,18 @@
     <div class="now" id="now"></div>
     <div class="info">ボタンを押すと切り替えて開き直します。上の帯とヘッダーの「もや」を見比べてください。下にスクロールしたときの見え方も確かめてください。</div>
     <div class="modes" id="modes">
-      <button data-m="m0">今と同じ<small>（比べる元）</small></button>
-      <button data-m="mA">A<small>ヘッダーを固定</small></button>
-      <button data-m="mB">B<small>帯の後ろを緑に</small></button>
-      <button data-m="mAB">A＋B<small>両方</small></button>
-      <button data-m="mC">C<small>帯は白・ヘッダーは下から</small></button>
+      <button data-m="m0">D<small>今と同じ作り</small></button>
+      <button data-m="mA">D＋A<small>ヘッダーを固定</small></button>
+    </div>
+  </section>
+  <section class="card">
+    <h2>ヘッダーの色</h2>
+    <div class="info">時刻の帯の色が、ヘッダーの色についてくるかを見ます（テーマを変えたときと同じ動き）。</div>
+    <div class="modes" id="colors">
+      <button data-c="#2bb39a,#26a58e">緑</button>
+      <button data-c="#d4513f,#c4473a">赤</button>
+      <button data-c="#2f6bc9,#285fb4">青</button>
+      <button data-c="#3a3f47,#2f343b">黒</button>
     </div>
   </section>
   <section class="card">
@@ -93,15 +100,28 @@
 </main>
 <nav class="nav"><span>注文</span><span>発注一覧</span><span>履歴</span><b>共有</b></nav>
 <script>
-  const NAMES = { m0: '今と同じ', mA: 'A（ヘッダーを固定）', mB: 'B（帯の後ろを緑に）', mAB: 'A＋B（両方）', mC: 'C（帯は白・ヘッダーは下から）' };
+  const NAMES = { m0: 'D（今と同じ作り）', mA: 'D＋A（ヘッダーを固定）' };
   const cur = document.documentElement.className;
   document.getElementById('now').textContent = NAMES[cur] || cur;
   document.querySelectorAll('#modes button').forEach(function (b) {
     if (b.dataset.m === cur) b.classList.add('on');
     b.addEventListener('click', function () {
-      try { localStorage.setItem('hdrtest.mode', b.dataset.m); } catch (e) {}
+      try { localStorage.setItem('hdrtest2.mode', b.dataset.m); } catch (e) {}
       location.reload();
     });
+  });
+  function setColor(v) {
+    const p = v.split(',');
+    document.documentElement.style.setProperty('--hdr', p[0]);
+    document.documentElement.style.setProperty('--hdr2', p[1]);
+    document.querySelector('meta[name="theme-color"]').setAttribute('content', p[0]);
+    document.querySelectorAll('#colors button').forEach(function (b) { b.classList.toggle('on', b.dataset.c === v); });
+  }
+  let col = '#2bb39a,#26a58e';
+  try { col = localStorage.getItem('hdrtest2.color') || col; } catch (e) {}
+  setColor(col);
+  document.querySelectorAll('#colors button').forEach(function (b) {
+    b.addEventListener('click', function () { try { localStorage.setItem('hdrtest2.color', b.dataset.c); } catch (e) {} setColor(b.dataset.c); });
   });
   function setHh() { document.documentElement.style.setProperty('--hh', document.getElementById('hdr').offsetHeight + 'px'); }
   setHh(); addEventListener('resize', setHh);
