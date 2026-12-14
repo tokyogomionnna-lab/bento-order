@@ -22,7 +22,7 @@
   body { margin: 0; background: var(--bg); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif; min-height: 100vh; padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
 
   /* 今のアプリと同じヘッダー（上に残る＝sticky、時刻の帯の後ろまで色を伸ばす） */
-  .hdr { position: sticky; top: 0; z-index: 50; background: linear-gradient(180deg, var(--hdr), var(--hdr2)); color: #fff;
+  .hdr { position: sticky; top: 0; z-index: 50; background-color: var(--hdr); color: #fff;
          padding-top: env(safe-area-inset-top); box-shadow: 0 2px 10px rgba(20, 90, 75, .25); }
   .hdr .in { display: flex; align-items: center; gap: 10px; padding: 10px 16px; min-height: 54px; }
   .hdr .ic { width: 30px; height: 26px; border: 3px solid #fff; border-radius: 6px; position: relative; flex: none; }
@@ -33,6 +33,8 @@
   .hdr .who::before { content: "●"; color: #9ff0c9; margin-right: 6px; font-size: 10px; vertical-align: 2px; }
   .hdr .q { width: 28px; height: 28px; border: 2.5px solid #fff; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 15px; flex: none; }
 
+  /* 参考：前回のテストの塗り方（グラデーション）。iOSは「単色の背景色」しか読まないので、これだともやが出る */
+  html.mG .hdr { background: linear-gradient(180deg, var(--hdr), var(--hdr2)); }
   /* A：画面の上に固定（fixed） */
   html.mA .hdr, html.mAB .hdr { position: fixed; top: 0; left: 0; right: 0; }
   html.mA main, html.mAB main { padding-top: var(--hh); }
@@ -67,7 +69,7 @@
 <header class="hdr" id="hdr">
   <div class="in">
     <span class="ic"></span>
-    <h1>お弁当注文<small>ヘッダーテスト2（D）</small></h1>
+    <h1>お弁当注文<small>ヘッダーテスト3（D・単色）</small></h1>
     <span class="who">テスト ›</span>
     <span class="q">?</span>
   </div>
@@ -78,8 +80,9 @@
     <div class="now" id="now"></div>
     <div class="info">ボタンを押すと切り替えて開き直します。上の帯とヘッダーの「もや」を見比べてください。下にスクロールしたときの見え方も確かめてください。</div>
     <div class="modes" id="modes">
-      <button data-m="m0">D<small>今と同じ作り</small></button>
-      <button data-m="mA">D＋A<small>ヘッダーを固定</small></button>
+      <button data-m="m0">D<small>単色・今と同じ作り</small></button>
+      <button data-m="mA">D＋A<small>単色・ヘッダーを固定</small></button>
+      <button data-m="mG">参考<small>グラデーション（前回の塗り方）</small></button>
     </div>
   </section>
   <section class="card">
@@ -100,7 +103,7 @@
 </main>
 <nav class="nav"><span>注文</span><span>発注一覧</span><span>履歴</span><b>共有</b></nav>
 <script>
-  const NAMES = { m0: 'D（今と同じ作り）', mA: 'D＋A（ヘッダーを固定）' };
+  const NAMES = { m0: 'D（単色・今と同じ作り）', mA: 'D＋A（単色・ヘッダーを固定）', mG: '参考：グラデーション' };
   const cur = document.documentElement.className;
   document.getElementById('now').textContent = NAMES[cur] || cur;
   document.querySelectorAll('#modes button').forEach(function (b) {
@@ -129,7 +132,7 @@
   const ios = (navigator.userAgent.match(/OS (\d+)_(\d+)(?:_(\d+))? like Mac OS X/) || []).slice(1).filter(Boolean).join('.');
   document.getElementById('info').innerHTML =
     'ホーム画面から開いている：<b>' + (standalone ? 'はい' : 'いいえ（ホーム画面に追加して開いてください）') + '</b><br>' +
-    'iOS：' + (ios || '不明') + '　上の帯の高さ：' + document.getElementById('safe').offsetHeight + 'px<br>' +
+    'iOS（Safariは古い番号を名乗るので参考）：' + (ios || '不明') + '　上の帯の高さ：' + document.getElementById('safe').offsetHeight + 'px<br>' +
     '<span style="opacity:.7">' + navigator.userAgent + '</span>';
   let h = '<h2>スクロール確認用</h2>';
   for (let i = 1; i <= 30; i++) h += '<div class="row"><span>唐揚げ弁当 ' + i + '</span><span>500円</span></div>';
