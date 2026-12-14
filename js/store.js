@@ -3,6 +3,7 @@
  */
 import { KEYS } from './config.js';
 import { noticeMatchesDate, weekday, menuLabel } from './util.js';
+import { currentDesign, setDesign } from './themes.js';
 
 const listeners = new Set();
 
@@ -11,7 +12,7 @@ export const state = {
   v: 0,
   day: '',
   appVersion: '',
-  settings: { announcement: '', lineHeader: '', reservation: false, maintenance: false },
+  settings: { announcement: '', lineHeader: '', reservation: true, maintenance: false },
   members: [], shops: [], menus: [], notices: [], payments: [],
   locked: new Set(),
   orders: [],
@@ -81,6 +82,11 @@ export function applySnapshot(snap, opt) {
   state.day = snap.day;
   state.appVersion = snap.appVersion;
   state.settings = snap.settings;
+  if (!Array.isArray(state.settings.officeHolidays)) state.settings.officeHolidays = [];
+  // 画面のデザイン（今の形／新しい形）は管理者が全員分を決める。この端末にも覚えて、次に開いたときすぐその形で出す
+  const dz = state.settings.design;
+  if ((dz === 'new' || dz === 'classic') && dz !== currentDesign()) setDesign(dz);
+  state.holidays = snap.holidays || {}; // 日本の祝日 { 'yyyy-MM-dd': '名前' }
   state.members = snap.members.map((m) => ({ id: m[0], name: m[1], hidden: m[2] }));
   state.shops = snap.shops.map((s) => ({
     id: s[0], name: s[1], phone: s[2], noFried: s[3], ppo: s[4], hidden: s[5],
@@ -160,4 +166,15 @@ export function cleanOldChecks(todayK) {
     }
     del.forEach(removeKey);
   } catch (e) { /* 無視 */ }
+}
+
+/* ---------- 表示の切り替え（端末ごと） ---------- */
+
+export function uiPref(name, fallback) {
+  const v = loadJSON(KEYS[name]);
+  return v || fallback;
+}
+export function setUiPref(name, value) {
+  saveJSON(KEYS[name], value);
+  emit();
 }

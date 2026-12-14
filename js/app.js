@@ -1,23 +1,31 @@
 /**
  * app.js — 起動・画面の切り替え・定期的な更新確認
  */
+import { startScrollHints } from './scrollHint.js';
+import { onSwipe } from './swipe.js';
+import { myPage } from './pages/mypage.js';
+import { applyTheme, applyDesign } from './themes.js';
+import { applyFadeVars } from './fadeUp.js';
+import { movePill, startMovingIndicators } from './movingIndicator.js';
 import { NET, KEYS } from './config.js';
+import { VERSION, RELEASE_DATE } from './version.js';
 import {
   state, loadLocalState, onChange, member, setMe, isAdminDevice, cleanOldChecks, local
 } from './store.js';
 import { sync, resolvePending, login } from './api.js';
 import { todayKey, esc, shortName } from './util.js';
 import { icon } from './icons.js';
-import { openSheet, alertBox, withBusy, promptPin, closeAllSheets } from './ui.js';
+import { openSheet, alertBox, confirmBox, withBusy, promptPin, closeAllSheets, animate } from './ui.js';
 import { ensureAdmin } from './guard.js';
-import { orderPage } from './pages/order.js';
+import { sharePage, appUrl } from './pages/share.js';
+import { orderPage, orderInProgress } from './pages/order.js';
 import { summaryPage } from './pages/summary.js';
 import { historyPage } from './pages/history.js';
 import { adminPage } from './pages/admin.js';
 import { helpPage } from './pages/help.js';
 
 const FIT_PAGES = ['order', 'summary', 'history'];
-const PAGES = { order: orderPage, summary: summaryPage, history: historyPage, admin: adminPage, help: helpPage };
+const PAGES = { order: orderPage, summary: summaryPage, history: historyPage, share: sharePage, admin: adminPage, help: helpPage, mypage: myPage };
 let current = '';
 let lastDay = todayKey();
 let fullEl = null;           // 登録画面・メンテナンス画面
@@ -28,27 +36,60 @@ let online = true;
 
 function renderHeader() {
   const who = isAdminDevice() ? '管理者' : (member(state.me) ? shortName(member(state.me).name) : '');
-  document.getElementById('appHeader').innerHTML = `<div class="inner">
-      <h1>${icon('bento', 'lg')}お弁当注文</h1>
-      ${who ? `<span class="who"><span class="sync-dot ${online ? '' : 'off'}"></span>${icon(isAdminDevice() ? 'key' : 'user')}${esc(who)}</span>` : ''}
+  const hdr = document.getElementById('appHeader');
+  const html = `<div class="inner">
+      <h1>${icon('bento', 'lg')}<span class="ttl">お弁当注文</span><span class="ver">v${VERSION}(${RELEASE_DATE})</span></h1>
+      ${who ? `<button type="button" class="who" data-nav="mypage" aria-label="マイページ（${esc(who)}）"><span class="sync-dot ${online ? '' : 'off'}"></span>${icon(isAdminDevice() ? 'key' : 'user')}<span class="wn">${esc(who)}</span>${icon('chevronRight', 'sm')}</button>` : ''}
       <button type="button" class="icon-btn" data-nav="help" aria-label="使い方">${icon('help')}</button>
     </div>`;
+  if (hdr.__html !== html) { hdr.innerHTML = html; hdr.__html = html; } // 変わったときだけ描き直す（チラつき防止）
   measureHeader();
 }
 
 function renderNav() {
-  const items = [['order', 'bento', '注文'], ['summary', 'clipboard', '発注一覧'], ['history', 'wallet', '履歴'], ['qr', 'qr', '共有']];
+  const items = [['order', 'bento', '注文'], ['summary', 'clipboard', '発注一覧'], ['history', 'wallet', '履歴'], ['share', 'qr', '共有']];
   if (isAdminDevice()) items.push(['admin', 'sliders', '設定']);
-  document.getElementById('bottomNav').innerHTML = '<div class="inner">' + items.map(([id, ic, label]) =>
-    `<button type="button" data-nav="${id}" class="${current === id ? 'on' : ''}">${icon(ic)}<span>${label}</span></button>`).join('') + '</div>';
+  const nav = document.getElementById('bottomNav');
+  const key = items.map((x) => x[0]).join(',');
+  if (nav.__key !== key) {
+    // ボタンの並びが変わったときだけ作り直す。ふだんは選択中の印だけを移す（チラつき防止）
+    nav.innerHTML = '<div class="inner">' + items.map(([id, ic, label]) =>
+      `<button type="button" data-nav="${id}"><span class="nv-ic">${icon(ic)}</span><span>${label}</span></button>`).join('') + '</div>';
+    nav.__key = key;
+  }
+  nav.querySelectorAll('[data-nav]').forEach((b) => b.classList.toggle('on', b.getAttribute('data-nav') === current));
+  movePill(nav.querySelector('.inner'), 'nav');
 }
 
-document.addEventListener('click', (ev) => {
+/** 下のメニューの上で左右に払うと、となりの画面へ（ボタンを押したのと同じ扱い＝注文途中の確認も出る） */
+function navSwipe() {
+  const nav = document.getElementById('bottomNav');
+  onSwipe(nav, {
+    end: (dir) => {
+      if (!dir) return;
+      const btns = [...nav.querySelectorAll('[data-nav]')];
+      let i = btns.findIndex((b) => b.classList.contains('on'));
+      if (i < 0) i = 0;
+      const b = btns[i - dir]; // 左へ払う → 右どなり
+      if (b) b.click();
+    }
+  });
+}
+
+document.addEventListener('click', async (ev) => {
   const a = ev.target.closest('[data-nav]');
   if (!a) return;
   const id = a.getAttribute('data-nav');
-  if (id === 'qr') showQr();
-  else showPage(id);
+  // 注文の途中（お弁当・オプション・確認の画面）で他の画面へ移るときは確かめる
+  if (id !== 'order' && orderInProgress()) {
+    const ok = await confirmBox('', {
+      title: '注文の途中です',
+      html: '<p style="margin:0">選んだ内容は消えます。離れても大丈夫ですか？</p>',
+      okLabel: '離れる', cancelLabel: '注文を続ける'
+    });
+    if (!ok) { renderNav(); return; }
+  }
+  showPage(id);
 });
 
 async function showPage(id) {
@@ -60,12 +101,24 @@ async function showPage(id) {
     const ok = await PAGES.admin.show();
     if (ok === false) return;
   }
+  const ORDER = ['order', 'summary', 'history', 'share', 'admin', 'help', 'mypage'];
+  const dir = current && current !== id ? (ORDER.indexOf(id) > ORDER.indexOf(current) ? 'anim-r' : 'anim-l') : '';
   current = id;
+  const pageEl = document.getElementById('page-' + id);
+  // 表示する前に、動きの準備と配置の切り替えを済ませる（出始めの一瞬のチラつきを防ぐ）
+  pageEl.classList.remove('anim-r', 'anim-l');
+  if (dir) pageEl.classList.add(dir);
   document.body.classList.toggle('fit', FIT_PAGES.includes(id)); // 1画面に収める画面（ページ全体はスクロールしない）
+  // それ以外の画面（設定・使い方など）も、ヘッダーと下のメニューの間の枠の中だけをスクロールさせる。
+  // ページ全体をスクロールさせると、iPhoneで端を越えたときに下のメニューごと画面が引っぱられて崩れるため
+  document.body.classList.toggle('pane', !FIT_PAGES.includes(id));
+  window.scrollTo(0, 0);
+  const pg = document.getElementById('page-' + id);
+  if (pg) pg.scrollTop = 0;
   Object.keys(PAGES).forEach((k) => { document.getElementById('page-' + k).hidden = k !== id; });
   if (id !== 'admin') PAGES[id].show();
+  if (dir) pageEl.addEventListener('animationend', function done(e) { if (e.target === pageEl) { pageEl.classList.remove(dir); pageEl.removeEventListener('animationend', done); } });
   renderNav();
-  window.scrollTo(0, 0);
   sync().catch(() => {});
 }
 
@@ -139,23 +192,6 @@ document.addEventListener('click', async (ev) => {
 });
 
 /* ---------- 共有（QRコード） ---------- */
-
-function appUrl() { return location.origin + location.pathname.replace(/index\.html$/, ''); }
-
-function showQr() {
-  let svg = '';
-  try {
-    const qr = window.qrcode(0, 'M');
-    qr.addData(appUrl());
-    qr.make();
-    svg = qr.createSvgTag(5, 2);
-  } catch (e) { svg = '<p class="faint">QRコードを作成できませんでした</p>'; }
-  openSheet({
-    title: 'アプリを共有',
-    html: `<p class="center muted small">カメラで読み取ってアクセスできます</p><div class="qr-box">${svg}</div><p class="center small" style="word-break:break-all">${esc(appUrl())}</p>`,
-    actions: [{ label: '閉じる', kind: 'primary', value: true }]
-  });
-}
 
 /* ---------- 新しい版のお知らせ ---------- */
 
@@ -270,6 +306,12 @@ async function boot() {
   showPendingResults().catch(() => {});
 }
 
+applyTheme();
+applyDesign();
+applyFadeVars();
+startMovingIndicators();
+startScrollHints();
+navSwipe();
 boot();
 
 // ホーム画面に追加（インストール）できるようにする。登録に失敗してもアプリの動作には影響しない

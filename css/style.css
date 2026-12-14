@@ -66,7 +66,7 @@ main { max-width: 600px; margin: 0 auto; padding: 14px 14px 0; }
 .card-title .ic { color: var(--primary); }
 .card-title .right { margin-left: auto; font-weight: 500; }
 .sec-label { font-size: 13px; font-weight: 700; color: var(--sub); margin: 18px 2px 8px; display: flex; align-items: center; gap: 6px; }
-.sec-label .num { width: 20px; height: 20px; border-radius: 50%; background: var(--primary); color: #fff; font-size: 12px; display: inline-flex; align-items: center; justify-content: center; }
+.sec-label .num { width: 20px; height: 20px; border-radius: 50%; background: var(--primary); color: var(--on-pri); font-size: 12px; display: inline-flex; align-items: center; justify-content: center; }
 .muted { color: var(--sub); }
 .faint { color: var(--faint); }
 .small { font-size: 12.5px; }
@@ -92,7 +92,7 @@ main { max-width: 600px; margin: 0 auto; padding: 14px 14px 0; }
 .btn:disabled { opacity: .45; cursor: not-allowed; }
 .btn.block { width: 100%; }
 .btn.primary { background: var(--primary); color: var(--primary-ink); }
-.btn.ok { background: var(--ok); color: #fff; }
+.btn.ok { background: var(--ok); color: var(--on-ok); }
 .btn.danger { background: var(--danger); color: #fff; }
 .btn.accent { background: var(--accent); color: #fff; }
 .btn.ghost { background: var(--bg); border-color: var(--line); color: var(--ink); }
@@ -102,7 +102,7 @@ main { max-width: 600px; margin: 0 auto; padding: 14px 14px 0; }
 .btn.xl { padding: 18px; font-size: 20px; border-radius: var(--radius); min-height: 64px; box-shadow: 0 6px 16px rgba(212, 81, 63, .28); }
 .btn.xl.ok { box-shadow: 0 6px 16px rgba(35, 136, 90, .25); }
 .btn.xl:disabled { box-shadow: none; }
-.btn.muted-state { background: #ece8e3; color: var(--sub); box-shadow: none; }
+.btn.muted-state { background: var(--soft2); color: var(--sub); box-shadow: none; }
 .icon-btn { border: none; background: transparent; width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: var(--sub); }
 .icon-btn:active { background: var(--bg); }
 .link-btn { border: none; background: none; color: var(--accent); font-weight: 700; padding: 6px 4px; display: inline-flex; align-items: center; gap: 4px; }
@@ -119,7 +119,7 @@ main { max-width: 600px; margin: 0 auto; padding: 14px 14px 0; }
 }
 .tile:active { background: var(--bg); }
 .tile.sel { border-color: var(--accent); background: var(--accent-weak); box-shadow: 0 0 0 1px var(--accent) inset; }
-.tile.off { opacity: .55; background: #f3f0ec; }
+.tile.off { opacity: .55; background: var(--soft); }
 .tile .sub { font-size: 12px; font-weight: 500; color: var(--sub); }
 .tile .tag { font-size: 11px; font-weight: 700; color: var(--danger); display: inline-flex; align-items: center; gap: 2px; }
 .tile.menu { min-height: 70px; font-size: 14px; }
@@ -129,7 +129,7 @@ main { max-width: 600px; margin: 0 auto; padding: 14px 14px 0; }
 /* 注文状況（名前 + 状態） */
 .status-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 8px; }
 .member-chip { border: 1.5px solid var(--line); border-radius: var(--radius-sm); background: var(--card); overflow: hidden; text-align: center; padding: 0; }
-.member-chip .nm { display: block; background: #f6efe6; font-size: 12.5px; font-weight: 700; padding: 5px 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.member-chip .nm { display: block; background: var(--soft); font-size: 12.5px; font-weight: 700; padding: 5px 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .member-chip .st { display: flex; height: 28px; align-items: center; justify-content: center; color: var(--ok); }
 .member-chip .st.none { color: var(--danger); }
 .member-chip.sel { border-color: var(--accent); }
@@ -155,7 +155,7 @@ main { max-width: 600px; margin: 0 auto; padding: 14px 14px 0; }
 /* ---------- 予約 ---------- */
 .res-toggle { width: 100%; }
 .date-chips { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 12px; }
-.date-chip { border: 1px solid #bcd0f2; background: var(--card); border-radius: var(--radius-sm); padding: 8px 10px; }
+.date-chip { border: 1px solid var(--pri-line); background: var(--card); border-radius: var(--radius-sm); padding: 8px 10px; }
 .date-chip .top { display: flex; align-items: center; justify-content: space-between; font-weight: 700; color: var(--accent); font-size: 14px; }
 .date-chip .opts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .date-chip label { font-size: 12px; display: inline-flex; align-items: center; gap: 4px; background: var(--accent-weak); border-radius: 6px; padding: 3px 6px; }
@@ -169,13 +169,13 @@ main { max-width: 600px; margin: 0 auto; padding: 14px 14px 0; }
 .cal-nav b { font-size: 16px; }
 .cal-nav .spacer { width: 40px; }
 .cal { border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; background: var(--line); display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px; }
-.cal .h { background: #faf8f5; text-align: center; font-size: 12px; font-weight: 700; padding: 6px 0; color: var(--sub); }
+.cal .h { background: var(--soft); text-align: center; font-size: 12px; font-weight: 700; padding: 6px 0; color: var(--sub); }
 .cal .h.sun { color: var(--danger); } .cal .h.sat { color: var(--accent); }
 .cal .c { background: var(--card); min-height: 46px; position: relative; padding: 18px 2px 3px; text-align: center; font-size: 11px; overflow: hidden; border: none; display: block; width: 100%; }
 .cal .c.btn-cell { cursor: pointer; }
 .cal .c.btn-cell:active { background: var(--bg); }
-.cal .c.blank { background: #fbfaf8; }
-.cal .c.dim { background: #f7f5f2; color: var(--faint); cursor: default; }
+.cal .c.blank { background: var(--soft); }
+.cal .c.dim { background: var(--soft); color: var(--faint); cursor: default; }
 .cal .c.sel { background: var(--accent-weak); box-shadow: inset 0 0 0 2px var(--accent); }
 .cal .c .d { position: absolute; top: 3px; left: 5px; font-size: 11px; color: var(--sub); }
 .cal .c.today .d { color: var(--primary); font-weight: 800; text-decoration: underline; }
@@ -184,11 +184,11 @@ main { max-width: 600px; margin: 0 auto; padding: 14px 14px 0; }
 .cal .c .shop { display: block; color: #b4531c; font-weight: 700; font-size: 9.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cal .c .menu { display: block; font-weight: 700; font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cal .c .yen { display: block; color: var(--danger); font-weight: 700; font-size: 10.5px; }
-.cal .c .multi { position: absolute; top: 2px; right: 2px; background: var(--primary); color: #fff; border-radius: 99px; font-size: 9.5px; padding: 0 5px; font-weight: 700; }
+.cal .c .multi { position: absolute; top: 2px; right: 2px; background: var(--primary); color: var(--on-pri); border-radius: 99px; font-size: 9.5px; padding: 0 5px; font-weight: 700; }
 .cal .c .cnt { display: block; font-weight: 700; color: var(--sub); font-size: 10.5px; }
 
 /* ---------- タブ（切り替え） ---------- */
-.seg { display: flex; background: #ece8e3; border-radius: 12px; padding: 3px; gap: 3px; margin-bottom: 12px; }
+.seg { display: flex; background: var(--soft2); border-radius: 12px; padding: 3px; gap: 3px; margin-bottom: 12px; }
 .seg button { flex: 1; border: none; background: transparent; border-radius: 9px; padding: 9px 4px; font-weight: 700; font-size: 13.5px; color: var(--sub); display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
 .seg button.on { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.1); }
 .seg.sm button { padding: 7px 4px; font-size: 13px; }
@@ -202,7 +202,7 @@ main { max-width: 600px; margin: 0 auto; padding: 14px 14px 0; }
 .date-btn { width: 100%; border: 1.5px solid var(--accent); background: var(--accent-weak); color: var(--accent); border-radius: 99px; padding: 12px; font-weight: 800; font-size: 16px; display: flex; align-items: center; justify-content: center; gap: 8px; }
 .date-btn.other { border-color: var(--line); background: var(--card); color: var(--ink); }
 .tip { font-size: 13px; color: var(--danger); background: var(--danger-weak); border: 1px solid #f5c9c6; padding: 10px 12px; border-radius: var(--radius-sm); margin-bottom: 14px; display: flex; gap: 8px; }
-.tip.gray { color: var(--sub); background: #f1eeea; border-color: var(--line); }
+.tip.gray { color: var(--sub); background: var(--soft2); border-color: var(--line); }
 .shop-head { display: flex; align-items: center; gap: 8px; border-bottom: 2px solid #f6dfcf; padding-bottom: 10px; margin-bottom: 10px; }
 .shop-head .nm { font-weight: 800; font-size: 16px; color: #b4531c; flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; }
 .shop-head .tel { color: var(--sub); font-size: 13px; text-decoration: none; display: inline-flex; align-items: center; gap: 3px; }
@@ -215,8 +215,8 @@ main { max-width: 600px; margin: 0 auto; padding: 14px 14px 0; }
 .opt.fry { color: var(--primary); background: var(--primary-weak); }
 .opt.rice { color: var(--warn); background: var(--warn-weak); }
 .people { display: flex; flex-wrap: wrap; gap: 6px; }
-.person { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--line); background: #faf8f5; border-radius: 8px; padding: 3px 4px 3px 8px; font-size: 14px; }
-.person.checked { background: var(--accent-weak); border-color: #b9cff3; }
+.person { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--line); background: var(--soft); border-radius: 8px; padding: 3px 4px 3px 8px; font-size: 14px; }
+.person.checked { background: var(--accent-weak); border-color: var(--pri-line); }
 .person label { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; cursor: pointer; padding: 3px 0; }
 .person input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
 .person .proxy { font-size: 11px; color: var(--warn); font-weight: 500; }
@@ -239,16 +239,16 @@ main { max-width: 600px; margin: 0 auto; padding: 14px 14px 0; }
 .sum-head .tot { text-align: right; }
 .sum-head .tot small { display: block; color: var(--sub); font-size: 12px; font-weight: 700; }
 .sum-head .tot b { font-size: 22px; color: var(--danger); line-height: 1.1; }
-.split { display: grid; grid-template-columns: 1fr 1fr; gap: 0; background: #faf8f5; border: 1px solid var(--line); border-radius: var(--radius-sm); margin-bottom: 12px; }
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 0; background: var(--soft); border: 1px solid var(--line); border-radius: var(--radius-sm); margin-bottom: 12px; }
 .split > div { padding: 10px 12px; }
 .split > div + div { border-left: 1px solid var(--line); }
 .split .lb { font-size: 12px; color: var(--sub); font-weight: 700; display: flex; align-items: center; gap: 4px; }
 .split .vl { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-top: 2px; }
 .split .vl b { font-size: 17px; }
 .badge { display: inline-flex; align-items: center; gap: 2px; font-size: 11px; font-weight: 800; border-radius: 6px; padding: 2px 6px; border: 1px solid; white-space: nowrap; }
-.badge.ok { color: var(--accent); border-color: #a9c3ee; background: var(--accent-weak); }
+.badge.ok { color: var(--accent); border-color: var(--pri-line); background: var(--accent-weak); }
 .badge.ng { color: var(--danger); border-color: #f0b4b0; background: var(--danger-weak); }
-.badge.gray { color: var(--sub); border-color: var(--line); background: #faf8f5; }
+.badge.gray { color: var(--sub); border-color: var(--line); background: var(--soft); }
 .badge .ic { width: 12px; height: 12px; }
 .toolbar { display: flex; gap: 6px; align-items: center; margin-bottom: 10px; }
 .toolbar .seg { flex: 1; margin-bottom: 0; }
@@ -263,7 +263,7 @@ table.inv td.p, table.inv th.p { text-align: right; white-space: nowrap; }
 .list .nm { font-weight: 700; flex: 1; min-width: 0; }
 .list .meta { font-size: 12px; color: var(--sub); }
 .list .acts { display: flex; gap: 4px; flex-shrink: 0; }
-.detail-item { display: flex; align-items: center; gap: 10px; padding: 12px; background: #faf8f5; border-radius: var(--radius-sm); border-left: 4px solid var(--primary); margin-bottom: 8px; }
+.detail-item { display: flex; align-items: center; gap: 10px; padding: 12px; background: var(--soft); border-radius: var(--radius-sm); border-left: 4px solid var(--primary); margin-bottom: 8px; }
 .detail-item.none { border-left-color: var(--faint); }
 .detail-item .grow .s { font-size: 12px; color: var(--sub); font-weight: 700; }
 .detail-item .grow .m { font-weight: 800; }
@@ -324,7 +324,7 @@ textarea { resize: vertical; min-height: 80px; }
   .sheet-backdrop { align-items: center; }
   .sheet { border-radius: 20px; }
 }
-.confirm-box { background: #faf8f5; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 12px; margin-bottom: 10px; }
+.confirm-box { background: var(--soft); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 12px; margin-bottom: 10px; }
 .confirm-box dl { display: grid; grid-template-columns: 56px 1fr; gap: 6px 8px; margin: 0; }
 .confirm-box dt { color: var(--sub); font-size: 13px; padding-top: 2px; }
 .confirm-box dd { margin: 0; font-weight: 700; }
@@ -341,7 +341,7 @@ textarea { resize: vertical; min-height: 80px; }
 .pin-wrap { position: relative; margin: 8px 0 4px; }
 .pin-input { text-align: center; font-size: 28px !important; letter-spacing: .3em; padding-right: 44px !important; }
 .pin-wrap .icon-btn { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); }
-.qr-box { display: flex; justify-content: center; padding: 12px; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); margin: 6px auto 10px; width: fit-content; }
+.qr-box { display: flex; justify-content: center; padding: 12px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); margin: 6px auto 10px; width: fit-content; }
 .qr-box svg, .qr-box img { width: 200px; height: 200px; display: block; }
 
 /* ---------- 通知・処理中 ---------- */
@@ -355,7 +355,7 @@ textarea { resize: vertical; min-height: 80px; }
 .busy-box { text-align: center; padding: 20px; }
 .busy-text { font-weight: 800; font-size: 17px; margin: 12px 0 4px; }
 .busy-sub { color: var(--warn); font-weight: 700; font-size: 13.5px; white-space: pre-wrap; margin: 0; }
-.spinner { width: 44px; height: 44px; border: 4px solid #eee6dd; border-top-color: var(--primary); border-radius: 50%; animation: spin .9s linear infinite; margin: 0 auto; }
+.spinner { width: 44px; height: 44px; border: 4px solid var(--soft2); border-top-color: var(--primary); border-radius: 50%; animation: spin .9s linear infinite; margin: 0 auto; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); display: inline-block; }
 .sync-dot.off { background: var(--faint); }
@@ -377,7 +377,7 @@ textarea { resize: vertical; min-height: 80px; }
 .help h3 .ic { color: var(--primary); }
 .help ol, .help ul { padding-left: 20px; margin: 0 0 8px; }
 .help li { margin-bottom: 4px; }
-.help .hint { font-size: 13px; color: var(--sub); background: #faf8f5; border-radius: 8px; padding: 8px 10px; margin: 6px 0; }
+.help .hint { font-size: 13px; color: var(--sub); background: var(--soft); border-radius: 8px; padding: 8px 10px; margin: 6px 0; }
 
 @media (min-width: 900px) {
   body { font-size: 15.5px; }
@@ -405,11 +405,11 @@ body.fit main > .page:not([hidden]) { flex: 1; min-height: 0; display: flex; fle
 .one-line .txt { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .one-line .lnk { color: var(--accent); font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; }
 .one-line.notice { background: var(--warn-weak); border-color: #f3dcae; color: var(--warn); font-weight: 700; font-size: 13.5px; min-height: 40px; margin: 0; padding: 8px 10px; }
-.one-line.notice .more { font-size: 11px; background: #fff; border-radius: 99px; padding: 1px 7px; }
+.one-line.notice .more { font-size: 11px; background: var(--card); border-radius: 99px; padding: 1px 7px; }
 .notice-sch { color: var(--warn); font-weight: 700; }
 .st-badge { display: inline-flex; align-items: center; gap: 2px; font-size: 12px; font-weight: 800; border-radius: 6px; padding: 2px 7px; margin-left: 4px; vertical-align: 1px; }
 .st-badge .ic { width: 13px; height: 13px; }
-.st-badge.none { background: #f1eeea; color: var(--sub); }
+.st-badge.none { background: var(--soft2); color: var(--sub); }
 .st-badge.ok { background: var(--ok-weak); color: var(--ok); }
 .st-badge.no { background: var(--danger-weak); color: var(--danger); }
 .st-badge.proxy { background: var(--warn-weak); color: var(--warn); }
@@ -434,11 +434,11 @@ body.fit main > .page:not([hidden]) { flex: 1; min-height: 0; display: flex; fle
 .date-chip-btn { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 3px; border: 1.5px solid var(--line); background: var(--bg); border-radius: 99px; padding: 4px 10px; font-weight: 700; font-size: 13px; min-height: 32px; }
 .date-chip-btn.on { border-color: var(--warn); background: var(--warn-weak); color: var(--warn); }
 .date-chip-btn.static { cursor: default; }
-.done-card { background: var(--ok-weak); border: 1.5px solid #b8dfc9; border-radius: var(--radius); padding: 18px 14px; text-align: center; color: var(--ok); }
+.done-card { background: var(--ok-weak); border: 1.5px solid var(--ok-line); border-radius: var(--radius); padding: 18px 14px; text-align: center; color: var(--ok); }
 .done-card .t { font-weight: 800; margin-top: 2px; }
 .done-card .m { font-size: 17px; font-weight: 800; color: var(--ink); margin: 6px 0 2px; }
 .done-card .rc { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 30px; font-weight: 900; letter-spacing: .18em; color: var(--ink); line-height: 1.2; }
-.done-card.none { background: #f1eeea; border-color: var(--line); color: var(--sub); }
+.done-card.none { background: var(--soft2); border-color: var(--line); color: var(--sub); }
 .member-pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .member-pick .pick { border: 1.5px solid var(--line); background: var(--card); border-radius: var(--radius-sm); padding: 10px 4px; font-weight: 800; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 14.5px; min-height: 60px; position: relative; }
 .member-pick .pick.sel { border-color: var(--accent); background: var(--accent-weak); }
@@ -447,7 +447,7 @@ body.fit main > .page:not([hidden]) { flex: 1; min-height: 0; display: flex; fle
 .member-pick .pick .me { position: absolute; top: -7px; right: -4px; background: var(--accent); color: #fff; font-size: 10px; border-radius: 99px; padding: 0 6px; }
 
 /* ---------- お知らせ（電光掲示板） ---------- */
-.ticker { flex-shrink: 0; display: flex; align-items: center; gap: 8px; width: 100%; height: 40px; padding: 0 8px 0 0; border: none; border-radius: var(--radius-sm); background: #1f1b18; color: #fff; overflow: hidden; text-align: left; box-shadow: inset 0 0 0 1px #000; }
+.ticker { flex-shrink: 0; display: flex; align-items: center; gap: 8px; width: 100%; height: 40px; padding: 0 8px 0 0; border: none; border-radius: var(--radius-sm); background: var(--ink); color: #fff; overflow: hidden; text-align: left; box-shadow: inset 0 0 0 1px #000; }
 .tk-view { flex: 1; min-width: 0; overflow: hidden; height: 100%; display: flex; align-items: center;
   -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 10px, #000 calc(100% - 14px), transparent 100%);
   mask-image: linear-gradient(90deg, transparent 0, #000 10px, #000 calc(100% - 14px), transparent 100%); }
@@ -457,17 +457,17 @@ body.fit main > .page:not([hidden]) { flex: 1; min-height: 0; display: flex; fle
 @keyframes tk-move { from { transform: translateX(0); } to { transform: translateX(calc(-1 * var(--tk-w))); } }
 .tk-seg { display: inline-flex; align-items: center; padding-right: 48px; }
 .tk-item { display: inline-flex; align-items: center; gap: 7px; font-weight: 800; font-size: 14.5px; letter-spacing: .03em; }
-.tk-lb { font-size: 11px; font-weight: 900; border-radius: 4px; padding: 1px 6px; color: #1f1b18; letter-spacing: 0; }
+.tk-lb { font-size: 11px; font-weight: 900; border-radius: 4px; padding: 1px 6px; color: var(--ink); letter-spacing: 0; }
 .tk-item.info { color: #ffc54d; } .tk-item.info .tk-lb { background: #ffc54d; }
 .tk-item.sch { color: #6fe3a7; } .tk-item.sch .tk-lb { background: #6fe3a7; }
 .tk-item.hol { color: #ff8a7a; } .tk-item.hol .tk-lb { background: #ff8a7a; }
-.tk-sep { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #6d6660; margin: 0 16px; }
-.tk-count { flex-shrink: 0; display: inline-flex; align-items: center; gap: 1px; font-size: 11.5px; font-weight: 800; color: #cfc6bd; background: #36302b; border-radius: 99px; padding: 3px 4px 3px 8px; }
+.tk-sep { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--sub); margin: 0 16px; }
+.tk-count { flex-shrink: 0; display: inline-flex; align-items: center; gap: 1px; font-size: 11.5px; font-weight: 800; color: var(--line2); background: var(--ink); border-radius: 99px; padding: 3px 4px 3px 8px; }
 .notice-row { display: flex; gap: 8px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--line); }
 .notice-row:last-child { border-bottom: none; }
 .notice-row .nl { flex-shrink: 0; font-size: 11px; font-weight: 900; border-radius: 4px; padding: 2px 7px; margin-top: 2px; }
 .notice-row.info .nl { background: #ffe7ad; color: #7a4d00; }
-.notice-row.sch .nl { background: #c9f2dc; color: #0f6a3b; }
+.notice-row.sch .nl { background: var(--ok-weak); color: var(--ok-deep); }
 .notice-row.hol .nl { background: #ffd6cf; color: #9c2414; }
 .order-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
 
@@ -479,7 +479,7 @@ body.fit main > .page:not([hidden]) { flex: 1; min-height: 0; display: flex; fle
 .info-row { display: flex; align-items: center; gap: 6px; flex-shrink: 0; font-size: 13.5px; color: var(--sub); min-height: 32px; }
 .info-row b { color: var(--ink); }
 .shop-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; margin-bottom: 8px; }
-.shop-card.none { background: #faf8f5; }
+.shop-card.none { background: var(--soft); }
 .sc-head { display: flex; align-items: center; gap: 8px; border-bottom: 1.5px solid #f6dfcf; padding-bottom: 7px; margin-bottom: 4px; }
 .shop-card.none .sc-head { border-bottom: none; padding-bottom: 4px; }
 .sc-head .nm { flex: 1; min-width: 0; display: flex; flex-direction: column; }
@@ -517,3 +517,1469 @@ body.fit .toolbar .icon-btn.boxed { width: 40px; height: 38px; }
 .sum-mini .r2 b { color: var(--ink); }
 body.fit .cal .c { min-height: 44px; }
 body.fit .seg { margin-bottom: 0; flex-shrink: 0; }
+
+/* ==========================================================
+   v1.3.0 配色の整理（色は役割ごとに固定）
+   コーラル＝アプリの顔・主な操作 / 青＝選択中 / 緑＝済み・完了 / 赤＝取消・未集金・休業 / 黄＝お知らせ・代理・注意
+   ========================================================== */
+.app-header { background: var(--hdr-bg); border-bottom: none; color: var(--hdr-ink); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: 0 2px 10px rgba(150, 50, 35, .25); }
+.app-header h1 { gap: 7px; min-width: 0; }
+.app-header h1 .ic { color: #fff; }
+.app-header h1 .ttl { white-space: nowrap; }
+.app-header h1 .ver { font-size: 11px; font-weight: 700; color: rgba(255, 255, 255, .82); white-space: nowrap; letter-spacing: .02em; margin-top: 2px; }
+.app-header .who { background: rgba(255, 255, 255, .18); border-color: transparent; color: var(--hdr-ink); white-space: nowrap; }
+.app-header .icon-btn { color: #fff; }
+.app-header .icon-btn:active { background: rgba(255, 255, 255, .18); }
+.app-header .sync-dot { background: #b8f5d3; box-shadow: 0 0 0 2px rgba(255, 255, 255, .25); }
+.app-header .sync-dot.off { background: rgba(255, 255, 255, .45); }
+@media (max-width: 380px) { .app-header h1 .ver { font-size: 10px; } .app-header .who .ic { display: none; } }
+
+.bottom-nav button .nv-ic { display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 30px; border-radius: 99px; transition: background .2s, transform .2s; }
+.bottom-nav button.on { color: var(--primary); }
+.bottom-nav button.on .nv-ic { background: var(--primary-weak); }
+
+.seg button.on { color: var(--primary); }
+.foot-bar, .page-foot { box-shadow: 0 -6px 16px rgba(38, 34, 31, .06); }
+
+/* カードの見出しに薄い色を敷いて区切りを分かりやすく */
+.shop-card { overflow: hidden; padding-top: 0; }
+.shop-card .sc-head { margin: 0 -12px 6px; padding: 8px 12px; background: #fdf0e6; border-bottom: 1px solid #f4dcc8; }
+.shop-card.none .sc-head { background: var(--soft2); border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+.sum-mini { border-top: 3px solid var(--primary); }
+.one-line { box-shadow: 0 1px 2px rgba(38, 34, 31, .04); }
+.done-card { box-shadow: 0 6px 18px rgba(35, 136, 90, .12); }
+.card-title .ic { color: var(--primary); }
+.empty .ic { color: var(--line2); }
+.date-row .date-btn { box-shadow: 0 1px 2px rgba(37, 99, 201, .08); }
+
+/* ==========================================================
+   v1.3.0 アニメーション（位置と透明度だけを動かす。0.15〜0.35秒）
+   ========================================================== */
+:root { --ease-out: cubic-bezier(.2, .8, .2, 1); --ease-spring: cubic-bezier(.34, 1.3, .64, 1); }
+
+/* 押したときに軽く沈む */
+.btn, .tile, .shop-tab, .pill, .opt-chip, .member-pick .pick, .one-line, .icon-btn, .date-chip-btn, .person, .bottom-nav button, .seg button, .ticker {
+  transition: transform .14s var(--ease-out), background-color .2s, border-color .2s, color .2s, box-shadow .2s;
+}
+.btn:active:not(:disabled), .tile:active, .shop-tab:active, .pill:active, .opt-chip:active, .member-pick .pick:active,
+.one-line:active, .icon-btn:active:not(:disabled), .date-chip-btn:active, .ticker:active { transform: scale(.96); }
+.bottom-nav button:active .nv-ic { transform: scale(.9); }
+
+/* 画面（タブ）の切り替え：選んだ方向へ滑る */
+@keyframes pg-in-r { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+@keyframes pg-in-l { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
+.page.anim-r { animation: pg-in-r .26s var(--ease-out); }
+.page.anim-l { animation: pg-in-l .26s var(--ease-out); }
+
+/* 選んだものが小さく弾む */
+@keyframes pop { 0% { transform: scale(.92); } 55% { transform: scale(1.05); } 100% { transform: scale(1); } }
+.pop { animation: pop .3s var(--ease-spring); }
+@keyframes chk-in { from { transform: scale(0) rotate(-30deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.tile.sel .chk { animation: chk-in .28s var(--ease-spring); }
+
+/* 一覧がふわっと順に並ぶ */
+@keyframes rise { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: none; } }
+.stagger > * { animation: rise .34s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 32ms); }
+
+/* 中身の入れ替わり */
+@keyframes swap { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.swap { animation: swap .24s var(--ease-out); }
+@keyframes sl-r { from { opacity: 0; transform: translateX(36px); } to { opacity: 1; transform: none; } }
+@keyframes sl-l { from { opacity: 0; transform: translateX(-36px); } to { opacity: 1; transform: none; } }
+.slide-r { animation: sl-r .26s var(--ease-out); }
+.slide-l { animation: sl-l .26s var(--ease-out); }
+
+/* 消えるもの（取消など） */
+@keyframes leave { to { opacity: 0; transform: scale(.85); } }
+.leaving { animation: leave .24s var(--ease-out) forwards; pointer-events: none; }
+@keyframes leave-down { to { opacity: 0; transform: translateY(24px); } }
+.leaving-down { animation: leave-down .26s var(--ease-out) forwards; pointer-events: none; }
+@keyframes card-in { from { opacity: 0; transform: translateY(24px) scale(.96); } to { opacity: 1; transform: none; } }
+.card-in { animation: card-in .42s var(--ease-spring) both; }
+
+/* ダイアログ：バネのようにせり上がり、閉じるときは下へ沈む */
+.sheet-backdrop { transition: opacity .22s; }
+.sheet { transform: translateY(100%); transition: transform .38s var(--ease-spring); }
+.sheet-backdrop.show .sheet { transform: none; }
+.sheet-backdrop.closing { opacity: 0; }
+.sheet-backdrop.closing .sheet { transform: translateY(100%); transition: transform .22s cubic-bezier(.4, 0, 1, 1); }
+@media (min-width: 700px) {
+  .sheet { transform: translateY(24px) scale(.96); opacity: 0; transition: transform .32s var(--ease-spring), opacity .2s; }
+  .sheet-backdrop.show .sheet { opacity: 1; }
+  .sheet-backdrop.closing .sheet { transform: translateY(16px) scale(.97); opacity: 0; }
+}
+
+/* 受け付け完了：チェックの線を描き、受付番号を1文字ずつ */
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.draw circle { stroke-dasharray: 60; stroke-dashoffset: 60; animation: draw .5s var(--ease-out) forwards; }
+.draw path { stroke-dasharray: 20; stroke-dashoffset: 20; animation: draw .32s .38s var(--ease-out) forwards; }
+@keyframes ch-in { from { opacity: 0; transform: translateY(14px) rotateX(70deg); } to { opacity: 1; transform: none; } }
+.receipt .no .ch { display: inline-block; animation: ch-in .36s var(--ease-spring) both; animation-delay: calc(.45s + var(--i) * 80ms); }
+.sheet-icon.ok { animation: pop .45s var(--ease-spring); }
+
+/* チェックボックス */
+@keyframes chk-pop { 0% { transform: scale(.7); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
+input[type=checkbox].pop { animation: chk-pop .26s var(--ease-spring); }
+
+/* 処理中の表示はふわっと */
+.busy { display: flex; opacity: 0; visibility: hidden; transition: opacity .18s, visibility 0s .18s; }
+.busy.show { opacity: 1; visibility: visible; transition: opacity .18s; }
+.busy .busy-box { transform: scale(.94); transition: transform .25s var(--ease-spring); }
+.busy.show .busy-box { transform: none; }
+.toast { transform: translateY(14px) scale(.96); transition: opacity .25s, transform .3s var(--ease-spring); }
+.toast.show { transform: none; }
+.fullscreen .box { animation: card-in .45s var(--ease-spring); }
+
+/* 端末で「動きを減らす」がONなら動かさない。
+   ただし、目立たせて確認してもらうための動き（選ぶの波紋・注文するのドクン・お店を選んでの札・確認へ・前回の＜＜・
+   スクロールの案内・NEW・予約はここからの案内・予約モードの札・流れるお知らせ）は、いつでも動かす（v1.27.0） */
+@media (prefers-reduced-motion: reduce) {
+  *:not(.nb-new, .btn.ok.ripple, .pill-hl, .sh-arrow, .go-conf, .lnk.call, .qp-arr .ic, .hint-hop, .res-who .rt, .tk-one), *:not(.nb-new, .btn.ok.ripple, .pill-hl, .sh-arrow, .go-conf, .lnk.call, .qp-arr .ic, .hint-hop, .res-who .rt, .tk-one)::before, *:not(.nb-new, .btn.ok.ripple, .pill-hl, .sh-arrow, .go-conf, .lnk.call, .qp-arr .ic, .hint-hop, .res-who .rt, .tk-one)::after { animation-duration: .001ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+}
+/* 幅の狭いスマホでは、バージョンをアプリ名の下に小さく表示する（名前の表示と重ならないように） */
+@media (max-width: 400px) {
+  .app-header .inner { min-height: 58px; padding-top: 6px; padding-bottom: 6px; }
+  .app-header h1 { display: grid; grid-template-columns: auto 1fr; column-gap: 7px; row-gap: 0; align-items: center; }
+  .app-header h1 .ic { grid-row: 1 / 3; }
+  .app-header h1 .ttl { line-height: 1.2; }
+  .app-header h1 .ver { margin-top: 0; line-height: 1.2; font-size: 10.5px; }
+}
+
+/* ==========================================================
+   v1.3.0 動作テスト後の調整
+   ========================================================== */
+/* 動きは「横に滑る」だけにする（元の「ふわっと出る」と重なってチラついていた） */
+.page { animation: none; }
+
+/* お知らせ：淡いクリーム色の背景＋濃い文字。種類はラベルの色で見分ける */
+.ticker { background: #fff7e3; color: #3b2f20; box-shadow: inset 0 0 0 1px #efdcae; }
+.tk-item, .tk-item.info, .tk-item.sch, .tk-item.hol { color: #3b2f20; }
+.tk-lb { color: #fff; }
+.tk-item.info .tk-lb { background: #c98a00; }
+.tk-item.sch .tk-lb { background: var(--ok); }
+.tk-item.hol .tk-lb { background: #cf3e2e; }
+.tk-sep { background: #d9c48f; }
+.tk-count { background: #f3e3b8; color: #6e4f0b; }
+
+/* 通知はヘッダーのすぐ下に出す（画面下のボタンと重ならないように） */
+.toast-area { top: calc(var(--hdr-h, 55px) + 8px); bottom: auto; }
+.toast { transform: translateY(-14px) scale(.96); }
+.toast.show { transform: none; }
+.toast.cancel { background: rgba(48, 43, 39, .95); }
+.toast.cancel .ic { color: #ff8a7a; }
+
+/* 弾むアニメーションが枠の端で切れないよう、スクロールする枠の内側に余白をとる（並び位置は変えない） */
+.order-scroll { padding: 5px 5px 8px; margin: 0 -5px; }
+.shop-tabs { padding: 5px 5px 6px; margin: -3px -5px -2px; }
+.page-scroll { padding: 4px 5px 10px; margin: 0 -5px; }
+.scroll-x.tight { padding: 4px 5px 4px; margin: -2px -5px -2px; }
+.opt-row { padding: 2px 0; }
+
+/* ==========================================================
+   v1.4.0 配色（青系統）
+   青＝アプリの顔・主な操作・選択中 / 緑＝済み・完了 / 黄〜橙＝お知らせ・注意・休業・未集金
+   赤＝削除・取消・エラーだけ（ほかには使わない）
+   ========================================================== */
+:root {
+  --primary: #2f6bc9; --primary-ink: #ffffff; --primary-weak: #e7effb;
+  --accent: #2f6bc9; --accent-weak: #e7effb;
+  --price: #1f4f93;           /* 金額・個数 */
+  --shopname: #24508f;        /* 店名 */
+  --none: #6d6660;            /* 注文なし */
+  --orange: #c9701c;          /* 休業 */
+  --orange-weak: #fdf0e1;
+}
+.app-header { box-shadow: 0 2px 10px rgba(30, 70, 140, .25); }
+.btn.xl { box-shadow: 0 6px 16px rgba(47, 107, 201, .28); }
+.btn.xl.ok { box-shadow: 0 6px 16px rgba(35, 136, 90, .25); }
+/* 金額・個数は赤をやめて濃い青 */
+.price, .cal .c .yen, .bento-group .bh .n, .shop-total, .sum-head .tot b, .total-line, .sc-sum, .sc-group .bh .n { color: var(--price); }
+/* 店名 */
+.cal .c .shop, .shop-head .nm, .sc-head .n1, .sum-mini .r1 .shopname { color: var(--shopname); }
+.shop-card .sc-head { background: var(--primary-weak); border-bottom-color: var(--primary-weak); }
+.shop-head { border-bottom-color: var(--primary-weak); }
+/* 休業は橙 */
+.tile .tag, .shop-tab small, .cal .c .mk.ng { color: var(--orange); }
+.shop-tab.sel small { color: #fff; }
+/* 注文なしはグレー */
+.member-chip .st.none, .legend .ng, .member-pick .pick .s.no { color: var(--none); }
+.st-badge.no { background: var(--soft2); color: var(--none); }
+/* 未集金・未支払は黄（注意） */
+.badge.ng { color: #8a5a00; border-color: #f0d391; background: var(--warn-weak); }
+/* 予約の日付を外す（×）は削除なので赤 */
+.date-chip .rm { background: var(--danger-weak); color: var(--danger); }
+.opt.fry { color: #0f6f86; background: #e1f3f7; }
+.tag-mini.fry { background: #0f8aa6; }
+.spinner { border-color: var(--soft2); border-top-color: var(--primary); }
+.date-chip { border-color: var(--pri-line); }
+/* お知らせ（電光掲示板）：淡い青灰色の背景。種類はラベルの色で見分ける */
+.ticker { background: var(--soft); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line2); }
+.tk-item, .tk-item.info, .tk-item.sch, .tk-item.hol { color: var(--ink); }
+.tk-item.info .tk-lb { background: var(--primary); }
+.tk-item.sch .tk-lb { background: var(--ok); }
+.tk-item.hol .tk-lb { background: var(--orange); }
+.tk-sep { background: var(--line2); }
+.tk-count { background: var(--soft2); color: var(--pri-deep); }
+.notice-row.info .nl { background: var(--primary-weak); color: var(--pri-deep); }
+.notice-row.sch .nl { background: var(--ok-weak); color: var(--ok-deep); }
+.notice-row.hol .nl { background: var(--orange-weak); color: #8a4710; }
+/* 設定画面の上部タブは、スクロールしても上に固定 */
+.sticky-tabs { position: sticky; top: var(--hdr-h, 55px); z-index: 40; background: var(--bg); margin: -14px -14px 10px; padding: 10px 14px 8px; box-shadow: 0 6px 10px -8px rgba(38, 34, 31, .25); }
+.sticky-tabs .seg { margin-bottom: 0; }
+
+/* お知らせ v1.4.0：ループのつなぎ目でチラつかないよう、同じ並びを2つ並べて -50% ずらす */
+.tk-track { padding-left: 0; transform: translate3d(0, 0, 0); }
+.tk-seg { padding: 0 40px 0 10px; }
+@keyframes tk-loop { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
+.tk-track.run { animation: tk-loop linear infinite; }
+.tk-track.static .tk-seg { padding-right: 10px; }
+.ticker.two { height: 60px; align-items: center; }
+.tk-lanes { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: center; }
+.ticker.two .tk-view { height: 50%; }
+.ticker.two .tk-view + .tk-view { border-top: 1px dashed var(--line2); }
+.ticker.two .tk-item { font-size: 13.5px; }
+.ticker.rotate .tk-view { position: relative; }
+.tk-one { display: inline-flex; white-space: nowrap; padding-left: 10px; }
+.tk-one.in { animation: tk-in .32s var(--ease-out); }
+.tk-one.out { transition: opacity .22s !important; opacity: 0; }
+@keyframes tk-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.tk-count b { font-weight: 900; }
+
+/* ステップ式の注文画面 */
+.steps { display: flex; gap: 4px; flex-shrink: 0; }
+.step { flex: 1; display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 12.5px; font-weight: 800; padding: 6px 2px; border-radius: 8px; background: var(--soft2); color: var(--sub); transition: background .25s, color .25s; }
+.step .no { width: 18px; height: 18px; border-radius: 50%; background: rgba(0, 0, 0, .08); display: inline-flex; align-items: center; justify-content: center; font-size: 11px; }
+.step .no .ic { width: 12px; height: 12px; }
+.step.on { background: var(--primary); color: var(--on-pri); }
+.step.on .no { background: rgba(255, 255, 255, .25); }
+.step.done { background: var(--primary-weak); color: var(--primary); }
+.step-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.step-head { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.step-head b { font-size: 16px; }
+.big-list { display: grid; gap: 8px; }
+.big-tile { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 60px; padding: 12px 14px; border: 1.5px solid var(--line); background: var(--card); border-radius: var(--radius); font-weight: 800; font-size: 17px; text-align: left; }
+.big-tile > .ic:first-child { color: var(--primary); }
+.big-tile .nm { flex: 1; min-width: 0; }
+.big-tile .sub { font-size: 12px; color: var(--sub); font-weight: 700; }
+.big-tile.off { opacity: .55; }
+.big-tile.off .sub { color: var(--orange); }
+
+/* ==========================================================
+   v1.5.0 配色A（役割で色分け）
+   青＝アプリの顔・案内・選択中 / 緑＝決定ボタン（注文する・保存など）・済み
+   黄〜橙＝お知らせ・注意・休業・未集金 / 赤＝削除・取消・エラーだけ / それ以外は落ち着いたグレー
+   ========================================================== */
+:root {
+  --bg: #f3f6fa; --card: #ffffff; --ink: #1f2633; --sub: #5f6773; --faint: #9aa3ae; --line: #e2e7ee;
+  --ok: #2a9a5b; --ok-weak: #e3f4ea;
+  --price: #1f2633;           /* 金額は濃い墨色（青を減らす） */
+  --shopname: #1f2633;
+}
+.btn.ok { background: var(--ok); color: var(--on-ok); }
+.btn.xl.ok { box-shadow: 0 6px 16px rgba(42, 154, 91, .30); }
+.btn.muted-state { background: var(--soft2); color: var(--sub); }
+.st-badge.none { background: var(--soft2); }
+.st-badge.no { background: var(--soft2); }
+.shop-card .sc-head { background: var(--soft); border-bottom-color: var(--line); }
+.shop-card.none .sc-head { background: var(--soft); }
+.sum-mini { border-top-color: var(--primary); }
+.empty .ic { color: var(--line2); }
+.detail-item { background: var(--soft); }
+.foot-bar, .page-foot { box-shadow: 0 -6px 16px rgba(31, 38, 51, .06); }
+
+/* ---------- 注文画面：横スライド式 ---------- */
+.steps { display: flex; gap: 4px; flex-shrink: 0; }
+.step { flex: 1; display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 13px; font-weight: 800; padding: 7px 2px; min-height: 36px; border: none; border-radius: 9px; background: var(--soft2); color: var(--faint); font-family: inherit; transition: background .25s, color .25s; }
+.step .no { width: 19px; height: 19px; border-radius: 50%; background: rgba(0, 0, 0, .07); display: inline-flex; align-items: center; justify-content: center; font-size: 11px; }
+.step .no .ic { width: 12px; height: 12px; }
+.step.can { background: var(--card); color: var(--sub); box-shadow: inset 0 0 0 1px var(--line); }
+.step.on { background: var(--primary); color: var(--on-pri); }
+.step.on .no { background: rgba(255, 255, 255, .25); }
+.step.done { background: var(--primary-weak); color: var(--primary); }
+.step.done .no { background: var(--primary); color: var(--on-pri); }
+
+.sl-vp { flex: 1; min-height: 0; overflow: hidden; margin: 0 -12px; touch-action: pan-y; }
+.sl-track { display: flex; width: 300%; height: 100%; will-change: transform; }
+.sl-track.anim { transition: transform .32s cubic-bezier(.25, .8, .25, 1); }
+.sl-pane { width: calc(100% / 3); height: 100%; display: flex; flex-direction: column; gap: 8px; padding: 0 12px; min-width: 0; }
+.sl-scroll { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 4px 5px 10px; margin: 0 -5px; }
+.sl-foot { flex-shrink: 0; margin: 0 -12px; background: var(--card); border-top: 1px solid var(--line); padding: 8px 12px 10px; box-shadow: 0 -6px 16px rgba(31, 38, 51, .06); }
+.sl-foot .btn.xl { min-height: 58px; font-size: 19px; }
+.sl-head { display: flex; align-items: center; gap: 10px; flex-shrink: 0; padding-top: 2px; }
+.sl-head b { font-size: 16px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sl-hint { flex-shrink: 0; margin: 0 0 8px; text-align: center; font-size: 12px; color: var(--faint); }
+
+.shop-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.shop-pick { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 78px; padding: 12px 8px; border: 1.5px solid var(--line); background: var(--card); border-radius: var(--radius); font-family: inherit; color: var(--ink); box-shadow: 0 1px 2px rgba(31, 38, 51, .05); }
+.shop-pick .nm { font-size: 16.5px; font-weight: 800; line-height: 1.3; text-align: center; word-break: break-all; }
+.shop-pick .sub { font-size: 12px; font-weight: 700; color: var(--faint); }
+.shop-pick.sel { border-color: var(--primary); background: var(--primary-weak); color: var(--pri-deep); box-shadow: 0 0 0 1px var(--primary) inset; }
+.shop-pick.off { background: var(--soft); color: var(--faint); box-shadow: none; }
+.shop-pick.off .sub { color: var(--orange); }
+.shop-pick:active { transform: scale(.97); }
+
+.cf-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 2px 14px; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(31, 38, 51, .05); }
+.cf-row { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 8px 0; border-bottom: 1px dashed var(--line); width: 100%; text-align: left; font-family: inherit; color: var(--ink); background: none; border-left: none; border-right: none; border-top: none; }
+.cf-row:last-child { border-bottom: none; }
+.cf-row .k { flex: 0 0 66px; display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; color: var(--sub); font-weight: 700; }
+.cf-row .v { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 15px; }
+.cf-row .v .small { color: var(--sub); }
+.cf-row .lnk { flex-shrink: 0; color: var(--primary); font-weight: 800; font-size: 13px; display: inline-flex; align-items: center; gap: 2px; }
+.cf-row.date { margin: 6px -8px 0; padding: 8px; width: calc(100% + 16px); border-radius: 10px; background: var(--soft); border-bottom: none; }
+.cf-row.date + .cf-row { border-top: none; }
+.cf-row.date.res { background: var(--warn-weak); }
+.cf-row.date.res .k, .cf-row.date.res .lnk { color: var(--warn); }
+.cf-row.total .v { flex-direction: row; align-items: baseline; gap: 8px; }
+.cf-row.total .price { font-size: 22px; font-weight: 900; }
+.cf-row .need { color: var(--orange); }
+.opt-row.col { flex-direction: column; gap: 7px; }
+.opt-row.col .opt-chip { width: 100%; justify-content: flex-start; border-radius: 12px; min-height: 46px; font-size: 14.5px; padding: 10px 14px; }
+
+/* ---------- お知らせ：1行バー（流さない。新着だけ黄色で目立たせる） ---------- */
+.nbar-wrap { flex-shrink: 0; display: flex; flex-direction: column; gap: 6px; }
+.nbar { display: flex; align-items: center; gap: 7px; width: 100%; min-height: 38px; padding: 6px 10px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--card); color: var(--sub); font-family: inherit; font-size: 13px; font-weight: 700; text-align: left; }
+.nbar > .ic { color: var(--faint); }
+.nbar.new { background: #fdf1d8; border-color: #efd598; color: #5e3f06; }
+.nb-new { flex-shrink: 0; background: #c27c0e; color: #fff; font-size: 11px; font-weight: 900; border-radius: 99px; padding: 2px 8px; animation: nb-blink 2.4s ease-in-out infinite; }
+@keyframes nb-blink { 50% { opacity: .55; } }
+.nb-lb { flex-shrink: 0; font-size: 11px; font-weight: 900; border-radius: 4px; padding: 1px 6px; }
+.nb-lb.info { background: var(--primary-weak); color: var(--pri-deep); }
+.nb-lb.sch { background: var(--ok-weak); color: var(--ok-deep); }
+.nb-lb.hol { background: var(--orange-weak); color: #8a4710; }
+.nb-txt { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nb-more { flex-shrink: 0; font-size: 11px; background: rgba(255, 255, 255, .8); border-radius: 99px; padding: 1px 7px; }
+.nb-chev { flex-shrink: 0; display: inline-flex; transition: transform .25s; }
+.nbar-wrap.open .nb-chev { transform: rotate(180deg); }
+.nb-list { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 0 12px; max-height: 38vh; overflow-y: auto; box-shadow: 0 6px 16px rgba(31, 38, 51, .08); }
+.nb-drop { animation: nb-drop .26s var(--ease-out); transform-origin: top; }
+@keyframes nb-drop { from { opacity: 0; transform: translateY(-6px) scaleY(.96); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .sl-track.anim { transition: none; } }
+
+/* ==========================================================
+   v1.6.0 お知らせ：1件ずつ。種類のラベルは左に固定し、文章だけ動かす
+   ========================================================== */
+.ticker.rotate { padding: 0 6px 0 8px; gap: 8px; }
+.ticker.rotate > .tk-lb { flex-shrink: 0; color: #fff; font-size: 11.5px; padding: 2px 7px; }
+.ticker.rotate > .tk-lb.info { background: var(--primary); }
+.ticker.rotate > .tk-lb.sch { background: var(--ok); }
+.ticker.rotate > .tk-lb.hol { background: var(--orange); }
+.ticker.rotate .tk-one { padding-left: 0; font-weight: 800; font-size: 14.5px; color: var(--ink); }
+.tk-lb-in { animation: tk-lb-in .3s var(--ease-out); }
+@keyframes tk-lb-in { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
+
+/* 履歴（個人別・管理者）：左に固定した「一覧」ボタン＋横に並ぶ名前 */
+.pick-row { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.pick-row .scroll-x { flex: 1; min-width: 0; }
+.list-btn { flex-shrink: 0; display: inline-flex; align-items: center; gap: 4px; border: none; border-radius: 99px; background: #0f7f72; color: #fff; font-family: inherit; font-weight: 800; font-size: 13.5px; padding: 8px 13px; min-height: 38px; box-shadow: 0 2px 6px rgba(15, 127, 114, .3); }
+.list-btn:active { transform: scale(.96); }
+/* 確認画面の名前の行（管理者端末で未選択のとき、ここからも選べる） */
+.cf-row.pick { cursor: pointer; }
+.cf-row.pick .lnk { margin-left: auto; }
+
+/* ==========================================================
+   v1.6.1 動作テスト後の調整
+   ========================================================== */
+/* お知らせ：文章の書き出しがラベル側でぼかされて欠けないよう、ぼかしは右端だけ */
+.ticker.rotate .tk-view { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 14px), transparent 100%); mask-image: linear-gradient(90deg, #000 calc(100% - 14px), transparent 100%); padding-left: 1px; }
+
+/* 人を選ぶ一覧：注文済＝緑 / 注文なし＝薄いピンク / 未注文＝そのまま */
+.member-pick .pick.st-ok { background: var(--ok-weak); border-color: var(--ok-line); color: var(--ok-deep); }
+.member-pick .pick.st-no { background: #fdecef; border-color: #f3c6cf; color: #8a3a4a; }
+.member-pick .pick.st-no .s.no { color: #a8566a; }
+.member-pick .pick.sel { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent) inset; }
+
+/* 発注一覧の日付カレンダー：注文がある日の丸を大きく */
+.cal .c .mk.big-dot, .big-dot { display: block; width: 14px; height: 14px; border-radius: 50%; background: var(--ok); margin: 3px auto 0; box-shadow: 0 0 0 3px var(--ok-weak); }
+.big-dot.inline { display: inline-block; width: 12px; height: 12px; margin: 0 2px; vertical-align: -1px; }
+
+/* 人気ランキングの王冠（お弁当の左上） */
+.crown { position: absolute; top: 4px; left: 5px; display: inline-flex; transform: rotate(-14deg); filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .18)); }
+.crown .ic { width: 22px; height: 22px; stroke-width: 1.4; }
+.crown.r1 { color: #e2a500; } .crown.r1 .ic { stroke: #b07d00; }
+.crown.r2 { color: #aab4bf; } .crown.r2 .ic { stroke: #7d8894; }
+.crown.r3 { color: #c47a3d; } .crown.r3 .ic { stroke: #93582a; }
+.rank-note { margin-left: auto; flex-shrink: 0; display: inline-flex; align-items: center; gap: 2px; font-size: 11.5px; font-weight: 700; color: var(--sub); }
+.rank-note .crown { position: static; transform: none; }
+.rank-note .crown .ic { width: 16px; height: 16px; }
+
+/* ==========================================================
+   v1.8.0 選択中の印（楕円）が伸びながら移動する（下のメニュー・タブ）
+   ========================================================== */
+.bottom-nav .inner, .seg { position: relative; }
+.mv-ind { position: absolute; z-index: 0; pointer-events: none; opacity: 0; }
+.seg > button, .bottom-nav .inner > button { position: relative; z-index: 1; transition: color .25s; }
+.seg > .mv-ind { border-radius: 9px; background: var(--card); box-shadow: 0 1px 3px rgba(0, 0, 0, .1); }
+.seg.mv-ready > button.on { background: transparent; box-shadow: none; }
+.bottom-nav .inner > .mv-ind { border-radius: 99px; background: var(--primary-weak); }
+.bottom-nav .inner.mv-ready > button.on .nv-ic { background: transparent; }
+.bottom-nav button .nv-ic { transition: transform .2s; }
+
+/* 確認画面のオプション：見出し付きの枠＋スイッチ。カードの行は少し詰めて、スクロールせずに見えるように */
+.cf-card .cf-row { min-height: 40px; padding: 6px 0; }
+.cf-card .cf-row.date { padding: 7px 8px; }
+.cf-row.total .price { font-size: 21px; }
+.opt-box { margin: 4px -6px 6px; padding: 8px 10px 10px; border-radius: 12px; background: var(--primary-weak); border: 1px solid var(--pri-line); display: grid; gap: 6px; }
+.opt-title { display: flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 900; color: var(--pri-deep); }
+.opt-title span { margin-left: auto; font-size: 11px; font-weight: 700; color: var(--sub); }
+.opt-sw { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 8px 10px; border: 1.5px solid var(--pri-line); border-radius: 10px; background: var(--card); font-family: inherit; font-size: 15px; font-weight: 800; color: var(--ink); text-align: left; transition: background .2s, border-color .2s; }
+.opt-sw > .ic { color: var(--sub); flex-shrink: 0; }
+.opt-sw .t { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.opt-sw .t small { font-size: 11px; font-weight: 700; color: var(--sub); }
+.opt-sw .sw { flex-shrink: 0; position: relative; width: 44px; height: 26px; border-radius: 99px; background: var(--line2); transition: background .22s; }
+.opt-sw .sw::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--card); box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: transform .22s var(--ease-out); }
+.opt-sw.on { background: var(--ok-weak); border-color: var(--ok-line); }
+.opt-sw.on > .ic { color: var(--ok); }
+.opt-sw.on .sw { background: var(--ok); }
+.opt-sw.on .sw::after { transform: translateX(18px); }
+/* 背の低いスマホ（iPhone SE など）でも、確認画面がスクロールせずに収まるよう少し詰める */
+@media (max-height: 700px) {
+  .cf-card .cf-row { min-height: 34px; padding: 4px 0; font-size: 14px; }
+  .cf-card .cf-row.date { padding: 5px 8px; margin-top: 4px; }
+  .cf-row .v { font-size: 14px; }
+  .cf-row.total .price { font-size: 19px; }
+  .opt-box { padding: 6px 8px 8px; gap: 5px; margin-bottom: 4px; }
+  .opt-sw { min-height: 40px; padding: 5px 10px; font-size: 14px; }
+  .sl-foot .btn.xl { min-height: 52px; font-size: 18px; }
+  .sl-head .btn.sm { padding-top: 4px; padding-bottom: 4px; }
+}
+
+/* ==========================================================
+   v1.9.0 確認画面の合計・代理の表示 / 共有ページ
+   ========================================================== */
+.sl-head .total-tag { margin-left: auto; flex-shrink: 0; display: inline-flex; align-items: baseline; gap: 4px; background: var(--primary-weak); color: var(--pri-deep); border: 1px solid var(--pri-line); border-radius: 10px; padding: 4px 10px; font-size: 20px; font-weight: 900; line-height: 1.2; }
+.sl-head .total-tag .lb { font-size: 11.5px; font-weight: 800; color: var(--pri-deep); }
+.sl-head .total-tag small { font-size: 11px; font-weight: 700; color: var(--pri-deep); }
+.cf-row.proxy { background: var(--warn-weak); margin: 0 -8px; padding-left: 8px; padding-right: 8px; width: calc(100% + 16px); border-radius: 8px; border-bottom-color: transparent; }
+.cf-row .v small.op { font-size: 11.5px; font-weight: 700; color: var(--warn); }
+.cf-row .v b .st-badge { font-size: 11px; }
+
+.share-card { text-align: center; }
+.share-card .card-title { justify-content: center; }
+.share-card .qr-box svg { width: 220px; height: 220px; }
+.url-box { display: flex; flex-direction: column; gap: 3px; margin: 4px 0 12px; padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-sm); text-align: left; }
+.url-box .lb { font-size: 11.5px; font-weight: 700; color: var(--sub); }
+.url-box .url { font-size: 13.5px; font-weight: 700; word-break: break-all; user-select: all; -webkit-user-select: all; }
+
+/* ==========================================================
+   v1.10.0 情報修正のタブ / 注文済みカードはフェードアップで出す
+   ========================================================== */
+.edit-sub { margin-bottom: 10px; }
+@keyframes fade-up { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+/* お弁当のカード：下から1枚ずつフェードアップ */
+/* なめらかにするため：位置は translate3d、動いている間だけ独立した層にして（王冠の影などを毎フレーム描き直さない）、
+   横に滑るのが終わってから出し始める（2つの動きを重ねない） */
+@keyframes fade-up-s { from { opacity: 0; transform: translate3d(0, 14px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+.fade-up-list > *, .fade-up-late > * { animation: fade-up-s var(--fu-dur, .15s) cubic-bezier(.22, .61, .36, 1) both; animation-delay: calc(var(--i, 0) * var(--fu-gap, 30ms)); will-change: transform, opacity; backface-visibility: hidden; }
+.fade-up-late > * { animation-delay: calc(var(--fu-wait, 200ms) + var(--i, 0) * var(--fu-gap, 30ms)); }
+/* 設定ページ「UI」タブ：カードの出方の調整（スライダー＋プラスマイナス） */
+.fade-tune .tune { margin: 10px 0 12px; }
+.fade-tune .tune-head { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; font-size: 14px; }
+.fade-tune .tune-head small { font-size: 11px; color: var(--sub); }
+.fade-tune .tune-head output { margin-left: auto; font-size: 15px; font-weight: 900; color: var(--primary); font-variant-numeric: tabular-nums; }
+.fade-tune .tune-ctl { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.fade-tune .tune-ctl input { flex: 1; min-width: 0; accent-color: var(--primary); }
+.step-btn { flex-shrink: 0; width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--card); color: var(--primary); display: inline-flex; align-items: center; justify-content: center; font-family: inherit; }
+.step-btn:active { transform: scale(.92); background: var(--primary-weak); }
+.fade-tune .demo-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 10px 0; }
+.fade-tune .demo-grid span { display: block; height: 34px; border-radius: 8px; background: var(--primary-weak); border: 1px solid var(--pri-line); }
+@media (prefers-reduced-motion: reduce) { .fade-up-list > *, .fade-up-late > * { animation: none; } }
+
+/* ==========================================================
+   v1.11.0 配色D：お金と「気づいてほしい所」を朱赤で目立たせる
+   テーマ用の色の名前（あとで配色テーマを足すときは、この組み合わせを1セット作る）
+     --primary  アプリの顔・選択中（青）      --ok   決定ボタン・済み（緑）
+     --em       お金・未注文・休業など強調（朱赤） --warn お知らせ・注意（黄）
+     --danger   削除・取消・エラー（赤）       --bg / --card / --ink / --sub / --line 背景・面・文字・線
+   ========================================================== */
+:root {
+  --em: #d6401f; --em-ink: #b2361a; --em-weak: #fdece6; --em-line: #f4c3b2;
+  --price: var(--em);
+}
+/* 金額（お弁当・合計・発注一覧・履歴の金額はすべて --price） */
+.sl-head .total-tag { background: var(--em-weak); color: var(--em-ink); border-color: var(--em-line); }
+.sl-head .total-tag .lb, .sl-head .total-tag small { color: var(--em-ink); }
+.sl-head .total-tag { color: var(--em); }
+/* 未注文・未集金 */
+.st-badge.none { background: var(--em-weak); color: var(--em-ink); font-weight: 800; }
+.badge.ng { color: var(--em-ink); border-color: var(--em-line); background: var(--em-weak); }
+/* 休業 */
+.ticker.rotate > .tk-lb.hol, .tk-item.hol .tk-lb { background: var(--em); }
+.notice-row.hol .nl, .nb-lb.hol { background: var(--em-weak); color: var(--em-ink); }
+.tile .tag, .shop-tab small, .cal .c .mk.ng, .shop-pick.off .sub, .big-tile.off .sub { color: var(--em); }
+
+/* ---------- 前回の注文・よく頼むお弁当 ---------- */
+.quick { display: grid; gap: 8px; margin-bottom: 10px; }
+.quick-last { display: flex; align-items: center; gap: 8px; width: 100%; padding: 9px 10px; border: 1.5px solid var(--pri-line); border-radius: var(--radius); background: var(--primary-weak); font-family: inherit; color: var(--ink); text-align: left; }
+.quick-last:active { transform: scale(.98); }
+.ql-lb { flex-shrink: 0; display: inline-flex; align-items: center; gap: 3px; font-size: 11.5px; font-weight: 900; color: var(--on-pri); background: var(--primary); border-radius: 99px; padding: 3px 8px; }
+.ql-main { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.ql-main b { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ql-main small { font-size: 11px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.quick-last .price { flex-shrink: 0; font-size: 15px; font-weight: 900; }
+.ql-go { flex-shrink: 0; display: inline-flex; align-items: center; font-size: 12px; font-weight: 900; color: var(--on-ok); background: var(--ok); border-radius: 8px; padding: 6px 4px 6px 8px; }
+.quick-rank { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 7px 10px 4px; }
+.qr-title { display: flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 900; color: var(--ink); margin-bottom: 2px; }
+.qr-title small { margin-left: auto; font-size: 11px; font-weight: 700; color: var(--sub); }
+.qr-row { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; padding: 4px 0; border: none; border-top: 1px dashed var(--line); background: none; font-family: inherit; color: var(--ink); text-align: left; }
+.qr-row:first-of-type { border-top: none; }
+.qr-row:active { background: var(--bg); }
+.qr-row .no { flex-shrink: 0; width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 900; color: #fff; background: var(--faint); }
+.qr-row .no.n1 { background: #e2a500; } .qr-row .no.n2 { background: #9aa6b2; } .qr-row .no.n3 { background: #c47a3d; }
+.qr-row .nm { flex: 0 0 40%; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
+.qr-row .nm b { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qr-row .nm small { font-size: 10.5px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qr-row .bar { flex: 1; height: 10px; border-radius: 99px; background: var(--soft2); overflow: hidden; }
+.qr-row .bar i { display: block; height: 100%; border-radius: 99px; background: var(--em); transform-origin: left; animation: bar-grow .6s var(--ease-out) both; }
+@keyframes bar-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.qr-row .cnt { flex-shrink: 0; width: 2.8em; text-align: right; font-size: 13px; font-weight: 900; color: var(--em-ink); font-variant-numeric: tabular-nums; }
+.sec-lb { display: flex; align-items: center; gap: 4px; font-size: 12.5px; font-weight: 800; color: var(--sub); margin: 2px 2px 6px; }
+@media (prefers-reduced-motion: reduce) { .qr-row .bar i { animation: none; } }
+
+
+/* ==========================================================
+   v1.12.0 配色テーマ用の色の名前（標準の値）。テーマは js/themes.js が <html> に上書きする
+   ========================================================== */
+:root {
+  --soft: #f5f7fa; --soft2: #e8ecf1; --line2: #d9e1ee;
+  --pri-deep: #1f4f93; --pri-line: #c6d8f3;
+  --ok-deep: #17663d; --ok-line: #9fd6b5; --on-ok: #ffffff;
+  --hdr-bg: var(--primary); --hdr-ink: #ffffff; --on-pri: #ffffff;
+}
+
+/* マイページ */
+button.who { font-family: inherit; cursor: pointer; }
+button.who > .ic:last-child { width: 12px; height: 12px; margin-left: -2px; opacity: .8; }
+.my-head { display: flex; align-items: center; gap: 12px; }
+.my-av { width: 46px; height: 46px; border-radius: 50%; background: var(--primary-weak); color: var(--primary); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.my-nm { font-size: 18px; font-weight: 900; }
+.theme-cur-wrap { margin-left: auto; font-size: 12px; font-weight: 700; color: var(--sub); }
+.theme-cur { color: var(--primary); display: inline-block; }
+.theme-cat { font-size: 12.5px; font-weight: 800; color: var(--sub); margin: 12px 2px 6px; }
+.theme-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.theme-sw { display: flex; flex-direction: column; align-items: stretch; gap: 5px; padding: 5px; border: 2px solid transparent; border-radius: 12px; background: none; font-family: inherit; color: var(--ink); }
+.theme-sw.on { border-color: var(--primary); background: var(--primary-weak); }
+.ts-prev { display: block; border: 1px solid; border-radius: 8px; overflow: hidden; height: 64px; }
+.ts-hd { display: block; height: 14px; }
+.ts-row { display: flex; gap: 4px; padding: 5px 6px 0; }
+.ts-row i { width: 12px; height: 12px; border-radius: 50%; }
+.ts-card { display: block; margin: 5px 6px 0; border: 1px solid; border-radius: 5px; padding: 2px 5px; font-size: 11px; text-align: right; }
+.ts-nm { display: flex; align-items: center; justify-content: center; gap: 2px; font-size: 12px; font-weight: 800; line-height: 1.2; text-align: center; min-height: 2.4em; }
+.ts-nm .ic { width: 13px; height: 13px; color: var(--primary); flex-shrink: 0; }
+
+/* 履歴（個人別）：よく頼んだお弁当（たたんで1行） */
+.fav { flex-shrink: 0; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-sm); margin-bottom: 8px; }
+.fav-head { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 40px; padding: 6px 10px; border: none; background: none; font-family: inherit; color: var(--ink); text-align: left; font-size: 13px; font-weight: 800; }
+.fav-head .ft { flex-shrink: 0; }
+.fv1 { flex: 1; min-width: 0; display: inline-flex; align-items: center; gap: 4px; justify-content: flex-end; white-space: nowrap; overflow: hidden; font-weight: 700; color: var(--sub); }
+.fv1 b { color: var(--em-ink); }
+.fv1 .no { width: 18px; height: 18px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; color: #fff; background: #e2a500; flex-shrink: 0; }
+.fav.open .fav-head .ft { flex: 1; }
+.fav.open .nb-chev { transform: rotate(180deg); }
+.fav-list { padding: 0 10px 4px; border-top: 1px dashed var(--line); }
+/* 黒い画面のテーマ：下のメニュー・読み込み中の幕など、白の半透明を使っている所を面の色に */
+.theme-dark .bottom-nav { background: color-mix(in srgb, var(--card) 96%, transparent); border-top-color: var(--line); }
+.theme-dark .busy { background: rgba(0, 0, 0, .55); }
+.theme-dark .sheet, .theme-dark .sheet-actions { background: var(--card); color: var(--ink); }
+.theme-dark input, .theme-dark select, .theme-dark textarea { background: var(--soft); color: var(--ink); border-color: var(--line2); }
+.theme-dark .toast { background: rgba(240, 244, 248, .95); color: #111; }
+.theme-dark .shop-pick.sel { color: var(--pri-deep); }
+
+/* ==========================================================
+   v1.14.0 履歴（個人別・店舗別）：カレンダー ⇔ ランキング（横スライド）
+   ========================================================== */
+.face-seg { flex-shrink: 0; margin: 0 0 8px; }
+.face-vp { position: relative; flex: 1; min-height: 0; overflow: hidden; margin: 0 -2px; }
+.face { position: absolute; inset: 0 2px; display: flex; flex-direction: column; }
+.face > .page-scroll { flex: 1; min-height: 0; }
+.face-out-l { animation: faceOutL .32s cubic-bezier(.25, .8, .25, 1) both; }
+.face-in-l { animation: faceInL .32s cubic-bezier(.25, .8, .25, 1) both; }
+.face-out-r { animation: faceOutR .32s cubic-bezier(.25, .8, .25, 1) both; }
+.face-in-r { animation: faceInR .32s cubic-bezier(.25, .8, .25, 1) both; }
+@keyframes faceOutL { to { transform: translate3d(-100%, 0, 0); } }
+@keyframes faceInL { from { transform: translate3d(100%, 0, 0); } }
+@keyframes faceOutR { to { transform: translate3d(100%, 0, 0); } }
+@keyframes faceInR { from { transform: translate3d(-100%, 0, 0); } }
+.toolbar .face-btn { flex-shrink: 0; display: inline-flex; align-items: center; gap: 4px; padding: 6px 10px; white-space: nowrap; }
+
+/* ランキングの一覧 */
+.rk-head { display: flex; align-items: center; gap: 5px; font-size: 14px; font-weight: 900; margin: 2px 2px 8px; }
+.rk-head span { margin-left: auto; font-size: 12px; font-weight: 700; color: var(--sub); }
+.rk-list { display: grid; gap: 6px; padding-bottom: 8px; }
+.rk-row { display: flex; align-items: center; gap: 10px; padding: 9px 12px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.rk-row .no { flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 900; color: var(--sub); background: var(--soft2); }
+.rk-row .nm { flex: 0 0 38%; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.rk-row .nm b { font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rk-row .nm small { font-size: 11px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rk-row .bar { flex: 1; height: 10px; border-radius: 99px; background: var(--soft2); overflow: hidden; }
+.rk-row .bar i { display: block; height: 100%; border-radius: 99px; background: var(--em); transform-origin: left; }
+.rk-row .cnt { flex-shrink: 0; width: 3em; text-align: right; font-size: 14px; font-weight: 900; color: var(--em-ink); font-variant-numeric: tabular-nums; }
+.rk-row.top { padding: 11px 12px; }
+.rk-row.top .no { width: 30px; height: 30px; font-size: 14px; color: #fff; }
+.rk-row.r1 { border: 2px solid #e2a500; background: linear-gradient(90deg, #fff6d6, var(--card) 60%); }
+.rk-row.r1 .no { background: #e2a500; } .rk-row.r1 .nm b { font-size: 16px; }
+.rk-row.r2 .no { background: #9aa6b2; } .rk-row.r2 { border-color: #c9d1da; }
+.rk-row.r3 .no { background: #c47a3d; } .rk-row.r3 { border-color: #e6c3a3; }
+.theme-dark .rk-row.r1 { background: linear-gradient(90deg, #3a3110, var(--card) 60%); }
+/* 下の順位から順に出す（--d は js で入れる） */
+.rk-reveal .rk-row { animation: rk-in .35s var(--ease-out) both; animation-delay: var(--d, 0ms); }
+.rk-reveal .rk-row.top { animation: rk-in-big .75s cubic-bezier(.2, 1.35, .4, 1) both; animation-delay: var(--d, 0ms); }
+.rk-reveal .rk-row .bar i { animation: bar-grow .6s var(--ease-out) both; animation-delay: calc(var(--d, 0ms) + 120ms); }
+.rk-reveal .rk-row.r1 { animation-name: rk-in-first; animation-duration: .9s; }
+@keyframes rk-in { from { opacity: 0; transform: translate3d(0, 12px, 0); } to { opacity: 1; transform: none; } }
+@keyframes rk-in-big { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
+@keyframes rk-in-first { 0% { opacity: 0; transform: scale(.7); } 60% { opacity: 1; transform: scale(1.04); box-shadow: 0 0 0 6px rgba(226, 165, 0, .25); } 100% { transform: none; box-shadow: 0 0 0 0 rgba(226, 165, 0, 0); } }
+@media (prefers-reduced-motion: reduce) { .rk-reveal .rk-row, .rk-reveal .rk-row .bar i { animation: none; } .face-out-l, .face-in-l, .face-out-r, .face-in-r { animation: none; } }
+
+/* ヘッダー：アプリ名とバージョンはいつも2段。バージョンは一番長い形（v10.10.10(2026-12-31)）でも名前のボタンにかぶらない大きさ。名前は長いと「…」 */
+.app-header .inner { min-height: 56px; padding-top: 6px; padding-bottom: 6px; }
+.app-header h1 { display: grid; grid-template-columns: auto 1fr; column-gap: 7px; row-gap: 0; align-items: center; flex: 1; min-width: 0; }
+.app-header h1 .ic { grid-row: 1 / 3; }
+.app-header h1 .ttl { line-height: 1.2; }
+.app-header h1 .ver { margin-top: 0; line-height: 1.2; font-size: 10px; letter-spacing: 0; overflow: hidden; text-overflow: ellipsis; }
+.app-header .who { flex-shrink: 1; min-width: 0; max-width: 42vw; }
+.app-header .who .wn { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-header .icon-btn { flex-shrink: 0; }
+
+/* 注文画面：注文できるときだけ「注文する」をドクンと鼓動させ、ボタンの色の光の輪を広げる（テーマの決定ボタンの色に合わせる） */
+.btn.ok.ripple { position: relative; overflow: visible; animation: ok-beat 1.6s ease-in-out infinite; }
+.btn.ok.ripple::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; animation: ok-glow 1.6s ease-out infinite; }
+@keyframes ok-beat { 0%, 40%, 100% { transform: scale(1); } 10% { transform: scale(1.05); } 20% { transform: scale(1); } 30% { transform: scale(1.035); } }
+@keyframes ok-glow { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ok) 60%, transparent); } 100% { box-shadow: 0 0 0 14px color-mix(in srgb, var(--ok) 0%, transparent); } }
+.btn.ok.ripple:active { animation: none; }
+@media (max-width: 380px) { .app-header .who > .ic:last-child { display: inline-block; } }
+
+/* 予約する日のシート：はじめから一番高い状態で開く（日付を足してもカレンダーが動かない） */
+.sheet.fixed-h { height: min(88vh, 780px); }
+.sheet.fixed-h .sheet-body { flex: 1; min-height: 0; }
+
+/* ==========================================================
+   v1.15.0 お店の画面の見出し / 支払・請求の合計 / スクロールの案内
+   ========================================================== */
+.shop-hl { display: flex; justify-content: center; margin: 4px 0 10px; }
+.pill-hl { display: inline-flex; align-items: center; gap: 6px; background: var(--em); color: #fff; font-weight: 900; font-size: 14px; border-radius: 99px; padding: 7px 16px; animation: hl-beat 1.6s ease-in-out infinite; }
+.pill-hl .ic { width: 16px; height: 16px; }
+@keyframes hl-beat { 0%, 40%, 100% { transform: scale(1); } 10% { transform: scale(1.05); } 20% { transform: scale(1); } 30% { transform: scale(1.035); } }
+
+.pay-top { display: flex; align-items: center; gap: 8px; flex-shrink: 0; margin-bottom: 10px; }
+.pay-top > .seg { flex: 0 0 72%; margin: 0; }
+.pay-total { flex: 1; min-width: 0; text-align: right; line-height: 1.15; }
+.pay-total small { display: block; font-size: 10.5px; font-weight: 700; color: var(--sub); }
+.pay-total b { font-size: 17px; font-weight: 900; white-space: nowrap; }
+
+/* スクロールの案内：枠の下をうっすらぼかして、二重の矢印が跳ねる（枠の親に重ねて置く。位置は js で合わせる） */
+.scroll-hint { position: absolute; z-index: 6; height: 54px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px; pointer-events: none;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--hint-bg, var(--bg)) 0%, transparent), var(--hint-bg, var(--bg)) 78%); transition: opacity .3s; }
+.scroll-hint.off { opacity: 0; }
+.scroll-hint.off .sh-arrow { pointer-events: none; }
+.scroll-hint.on-card { --hint-bg: var(--card); }
+.sh-arrow { pointer-events: auto; cursor: pointer; display: flex; flex-direction: column; align-items: center; padding: 2px 10px; animation: sh-bounce 1.2s ease-in-out infinite; }
+.sh-arrow i { display: block; width: 11px; height: 11px; border-right: 3px solid var(--primary); border-bottom: 3px solid var(--primary); transform: rotate(45deg); border-radius: 1px; }
+.sh-arrow i + i { margin-top: -5px; }
+@keyframes sh-bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
+
+/* ==========================================================
+   v1.15.1 設定・使い方・共有・マイページも、ヘッダーと下のメニューの間だけをスクロール（body.pane）
+   iPhoneでページ全体を引っぱると、下のメニューごと動いて下に黒い部分が出るのを防ぐ
+   ========================================================== */
+body.pane { padding-bottom: 0; overflow: hidden; }
+body.pane main {
+  position: fixed; left: 0; right: 0; margin: 0 auto; max-width: 600px;
+  top: var(--hdr-h, 55px); bottom: calc(var(--nav-h) + env(safe-area-inset-bottom));
+  padding: 0; display: flex; flex-direction: column;
+}
+body.pane main > .page:not([hidden]) { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 14px 14px 18px; }
+.page-scroll, .sl-scroll, .sheet-body, .nb-list { overscroll-behavior: contain; }
+body.pane .sticky-tabs { top: -14px; margin: -14px -14px 10px; padding: 24px 14px 8px; }
+
+/* ==========================================================
+   v1.16.0 お店の見出しから線が伸びて、お店のカード全体を囲む
+   ========================================================== */
+.shop-frame { position: relative; padding: 0 10px 12px; margin: 2px 0 6px; }
+.shop-frame .shop-hl { position: relative; z-index: 1; margin: 0 0 10px; }
+.sf-line { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.sf-line path { fill: none; stroke: var(--em); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.sf-line.anim path { transition: stroke-dashoffset .9s cubic-bezier(.45, .05, .25, 1) .35s; }
+/* 履歴（個人別・店舗別）の月の切り替えは同じ幅。右側は同じ幅の場所に切り替えボタン（店舗別は印刷も） */
+#page-history .toolbar > .seg { flex: 1; min-width: 0; margin: 0; }
+.tb-right { flex: 0 0 152px; display: flex; gap: 6px; justify-content: flex-end; }
+.tb-right .face-btn { flex: 1; justify-content: center; }
+
+/* ==========================================================
+   v1.17.0 オプションは② お弁当の中で横に進んで選ぶ / 予約カレンダーの説明 / 注文の途中の確認
+   ========================================================== */
+/* 上の段の②：お弁当 ⇔ オプション（文字がくるっと回る） */
+.step .roll-w { display: inline-block; height: 1.3em; line-height: 1.3em; overflow: hidden; vertical-align: middle; }
+.step .roll { display: flex; flex-direction: column; align-items: center; }
+.step .roll.anim { transition: transform .38s cubic-bezier(.3, 1.4, .5, 1); }
+.step .roll b { display: block; height: 1.3em; line-height: 1.3em; font-weight: inherit; white-space: nowrap; }
+.step .roll.alt { transform: translateY(-1.3em); }
+/* お弁当のカードの「オプションあり」 */
+.tile.menu .opt-badge { position: absolute; top: 5px; right: 6px; font-size: 9.5px; font-weight: 800; color: var(--pri-deep); background: var(--primary-weak); border-radius: 4px; padding: 1px 5px; line-height: 1.4; }
+.tile.menu.sel .opt-badge { display: none; }
+/* オプションの画面：お店・お弁当と同じ形のカード */
+.opt-lead { margin: 2px 2px 10px; font-size: 13px; font-weight: 700; color: var(--sub); text-align: center; }
+.opt-grid .tile { gap: 3px; }
+.opt-grid .tile > .ic { color: var(--primary); }
+.opt-grid .tile small { font-size: 11px; font-weight: 700; color: var(--sub); }
+.opt-grid .tile .chk { display: none; }
+.opt-grid .tile.sel .chk { display: inline-flex; }
+.opt-grid .tile.opt-none { color: var(--sub); border-style: dashed; }
+.opt-grid .tile.opt-none > .ic { color: var(--faint); }
+.opt-foot { transition: opacity .25s, transform .3s var(--ease-out); }
+.opt-foot:not(.ready) { opacity: 0; transform: translateY(100%); pointer-events: none; }
+.opt-foot.ready .go-conf { animation: ok-beat 1.6s ease-in-out .3s infinite; }
+/* 確認画面の「オプション」の行 */
+.cf-row.optrow .otags { display: flex; flex-wrap: wrap; gap: 4px; }
+.otag { display: inline-block; background: var(--ok-weak); color: var(--ok-deep); border-radius: 6px; padding: 2px 8px; font-size: 12.5px; font-weight: 800; }
+/* 予約カレンダーの説明 */
+.res-note { display: flex; align-items: flex-start; gap: 6px; margin: 0 0 10px; padding: 9px 11px; border-radius: 10px; background: var(--primary-weak); border: 1px solid var(--pri-line); color: var(--pri-deep); font-size: 13px; font-weight: 700; line-height: 1.5; }
+.res-note .ic { flex-shrink: 0; margin-top: 2px; }
+/* 横スライドは4画面（お店・お弁当・オプション・確認） */
+.sl-track { width: 400%; }
+.sl-pane { width: 25%; flex: 0 0 25%; }
+.tile.menu:has(.opt-badge) { padding-top: 22px; }
+/* オプションのカードは、お弁当のカードと同じ文字の濃さ・大きさ */
+.opt-grid .tile { color: var(--ink); font-size: 15.5px; font-weight: 800; min-height: 92px; justify-content: center; }
+.opt-grid .tile.sel { color: var(--pri-deep); }
+.opt-grid .tile.opt-none { color: var(--ink); }
+
+/* ==========================================================
+   v1.18.0 予約の流れ（予約はこちら → お店 → お弁当 → オプション → カレンダー → 確認）
+   ========================================================== */
+.home-foot { display: flex; gap: 8px; }
+.home-foot .btn { min-height: 46px; }
+.home-foot .no-sm { flex: 0 0 auto; font-size: 13px; padding-left: 10px; padding-right: 10px; }
+.home-foot .res-btn { font-size: 15px; }
+.res-band { flex-shrink: 0; display: flex; align-items: center; gap: 6px; margin: -2px 0 6px; padding: 6px 8px 6px 10px; border-radius: 10px; background: #fff6d6; border: 1px solid #efd598; color: #6b4a00; font-size: 12.5px; }
+.res-band .t { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.res-band .stop { flex-shrink: 0; border: 1px solid #e2c370; background: #fff; color: #6b4a00; border-radius: 99px; padding: 3px 10px; font-family: inherit; font-size: 12px; font-weight: 800; }
+.theme-dark .res-band { background: #3a3020; border-color: #6b5520; color: #f3d37a; }
+.quick-days { display: flex; gap: 6px; margin: 0 0 8px; }
+.quick-days .qd { flex: 1; border: 1px solid var(--pri-line); background: var(--primary-weak); color: var(--pri-deep); border-radius: 99px; padding: 7px 4px; font-family: inherit; font-size: 12px; font-weight: 800; }
+.quick-days .qd.clear { flex: 0 0 auto; padding: 7px 12px; background: var(--card); color: var(--sub); border-color: var(--line2); }
+.quick-days .qd:active { transform: scale(.96); }
+.sheet .cal .c.red .d { color: var(--danger); }
+.sheet .cal .c.rice-day::after { content: ''; position: absolute; bottom: 4px; left: 50%; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: #e2a500; }
+.sheet .cal .c.sel.rice-day::after { background: #ffd76a; }
+.sheet .cal .c { position: relative; }
+.cal-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 8px 2px 0; font-size: 11px; color: var(--sub); }
+.cal-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+.cal-legend .lg-sel { background: var(--primary); }
+.cal-legend .lg-dim { background: var(--soft2); border: 1px solid var(--line2); }
+.cal-legend .lg-rice { background: #e2a500; border-radius: 50%; }
+.otag.none { background: var(--soft2); color: var(--faint); }
+.cf-row.date.res .v .small { white-space: normal; }
+.oh-add { display: flex; gap: 8px; }
+.oh-add input { flex: 1; min-width: 0; }
+.oh-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.oh-chip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 4px 4px 10px; border-radius: 99px; background: var(--soft2); font-size: 13px; font-weight: 700; }
+.oh-chip button { border: none; background: transparent; color: var(--sub); padding: 2px; display: inline-flex; }
+
+/* ==========================================================
+   v1.18.1 予約モードは名前の行で表す・予約ボタンは強調色・フリック
+   ========================================================== */
+.btn.em { background: var(--em); color: #fff; border-color: var(--em); }
+.home-foot .res-btn { font-size: 14px; white-space: nowrap; }
+.one-line.res-who { background: #fff3c9; border-color: #e9c75c; color: #6b4a00; transition: background .3s, border-color .3s; }
+.one-line.res-who .rt { display: inline-flex; align-items: center; gap: 4px; font-weight: 800; font-size: 13px; white-space: nowrap; }
+.one-line.res-who .stop { flex-shrink: 0; border: 1px solid #d9b24a; background: #fff; color: #6b4a00; border-radius: 99px; padding: 4px 12px; font-family: inherit; font-size: 12.5px; font-weight: 800; }
+.theme-dark .one-line.res-who { background: #3a3020; border-color: #6b5520; color: #f3d37a; }
+.theme-dark .one-line.res-who .stop { background: transparent; color: #f3d37a; border-color: #8a6d24; }
+.btn.nowrap { white-space: nowrap; flex-shrink: 0; }
+.opt-grid .tile .sub, .opt-pane .tile small, .opt-pane .tile .s { white-space: normal; overflow-wrap: anywhere; line-height: 1.35; }
+@keyframes sl-in-r { from { opacity: .2; transform: translateX(70%); } to { opacity: 1; transform: none; } }
+@keyframes sl-in-l { from { opacity: .2; transform: translateX(-70%); } to { opacity: 1; transform: none; } }
+.slide-in-r { animation: sl-in-r .24s var(--ease-out); }
+.slide-in-l { animation: sl-in-l .24s var(--ease-out); }
+#page-summary { overflow-x: hidden; }
+/* v1.18.2 予約モードの行を、いつもの名前の行と同じ高さに（「やめる」は行の高さを押し広げない） */
+.one-line.res-who .stop { padding: 0 12px; height: 26px; margin: -4px 0; line-height: 24px; }
+.one-line[data-act="pickMember"], .one-line[data-act="backToMe"], .one-line.res-who { height: 45px; min-height: 45px; }
+
+/* ==========================================================
+   v1.19.0 デザインの切り替え（マイページ）
+   ========================================================== */
+.badge-try { margin-left: 6px; font-size: 10.5px; font-weight: 800; color: var(--em-ink); background: var(--em-weak); border-radius: 99px; padding: 1px 8px; }
+.design-sw { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.ds-opt { border: 1px solid var(--line2); background: var(--card); border-radius: 12px; padding: 12px 8px; font-family: inherit; color: var(--ink); text-align: center; }
+.ds-opt b { display: block; font-size: 15px; }
+.ds-opt span { display: block; font-size: 11.5px; color: var(--sub); margin-top: 2px; }
+.ds-opt.on { border: 2px solid var(--primary); background: var(--primary-weak); }
+.ds-opt.on b { color: var(--pri-deep); }
+
+/* ==========================================================
+   v1.19.0 新しい形（お試し）— <html class="ui-new"> のときだけ。注文の画面のみ。
+   今の形では、足した部品（お店の丸・大きな合計）は出さない
+   ========================================================== */
+.sh-ic, .big-total { display: none; }
+
+/* --- 上の部分：お知らせ・名前は箱に入れない --- */
+.ui-new #page-order .ticker { background: transparent; box-shadow: none; border-bottom: 1px solid var(--line); border-radius: 0; height: 34px; }
+.ui-new #page-order .ticker.rotate .tk-one { font-size: 13px; font-weight: 700; color: var(--sub); }
+.ui-new #page-order .ticker.rotate > .tk-lb { border-radius: 99px; font-size: 10.5px; padding: 1px 8px; }
+.ui-new #page-order .one-line[data-act="pickMember"], .ui-new #page-order .one-line[data-act="backToMe"] { background: transparent; border-color: transparent; box-shadow: none; padding-left: 2px; padding-right: 2px; }
+.ui-new #page-order .one-line[data-act="pickMember"] .txt, .ui-new #page-order .one-line[data-act="backToMe"] .txt { font-size: 15px; }
+.ui-new #page-order .one-line[data-act="pickMember"] .txt b, .ui-new #page-order .one-line[data-act="backToMe"] .txt b { font-size: 20px; font-weight: 900; }
+.ui-new #page-order .one-line .st-badge, .ui-new #page-order .one-line .tag { border-radius: 99px; }
+
+/* --- 段：線でつないだ丸 --- */
+.ui-new .steps { position: relative; gap: 0; padding: 2px 0 4px; }
+.ui-new .steps::before { content: ''; position: absolute; left: 16.6%; right: 16.6%; top: 15px; height: 2px; background: var(--line2); border-radius: 2px; }
+.ui-new .steps .step { position: relative; flex: 1; flex-direction: column; gap: 3px; background: transparent !important; border: none !important; box-shadow: none !important; color: var(--faint); font-size: 11.5px; min-height: 0; padding: 0; height: auto; }
+.ui-new .steps .step .no { width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--bg); border: 2px solid var(--line2); color: var(--faint); font-size: 12px; font-weight: 900; margin: 0; }
+.ui-new .steps .step.can { color: var(--sub); }
+.ui-new .steps .step.done { color: var(--primary); }
+.ui-new .steps .step.done .no, .ui-new .steps .step.on .no { background: var(--primary); border-color: var(--primary); color: var(--on-pri); }
+.ui-new .steps .step.on { color: var(--pri-deep); font-weight: 900; }
+.ui-new .steps .step.on .no { box-shadow: 0 0 0 4px var(--primary-weak); }
+
+/* --- ① お店：見出しは大きな文字。お店だけがカード（枠線なし・影） --- */
+.ui-new .shop-frame { padding: 0; margin: 4px 0 6px; }
+.ui-new .shop-frame .sf-line { display: none; }
+.ui-new .shop-hl { justify-content: flex-start; margin: 2px 2px 12px; }
+.ui-new .pill-hl { background: transparent; color: var(--ink); font-size: 20px; font-weight: 900; padding: 0; animation: none; border-radius: 0; gap: 0; }
+.ui-new .pill-hl .ic { display: none; }
+.ui-new .shop-grid { gap: 10px; }
+.ui-new .shop-pick { border: none; border-radius: 18px; box-shadow: 0 2px 10px rgba(31, 50, 90, .10); padding: 14px 8px 12px; min-height: 0; }
+.ui-new .shop-pick.sel { box-shadow: 0 0 0 2px var(--primary), 0 2px 10px rgba(31, 50, 90, .10); }
+.ui-new .shop-pick.off { box-shadow: none; }
+.ui-new .sh-ic { display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 50%; margin-bottom: 4px; font-size: 19px; font-weight: 900; background: hsl(var(--h) 70% 92%); color: hsl(var(--h) 55% 34%); }
+.ui-new.theme-dark .sh-ic { background: hsl(var(--h) 35% 26%); color: hsl(var(--h) 70% 80%); }
+.ui-new .shop-pick.off .sh-ic { filter: grayscale(1); opacity: .6; }
+
+/* --- 下のボタン：主役は1つ（丸い大きなボタン）。ほかは文字のリンク --- */
+.ui-new #page-order .sl-foot { background: var(--bg); border-top: none; box-shadow: none; }
+.ui-new #page-order .sl-foot .btn { border-radius: 99px; }
+/* お店の画面の下：「今日は注文しない」と「明日以降の予約はこちら」は同じ行の文字だけ。押し間違えないよう左右に離す */
+.ui-new .home-foot { flex-direction: row; justify-content: space-between; align-items: center; gap: 28px; padding-top: 6px; padding-bottom: 8px; }
+.ui-new .home-foot .btn { flex: 0 0 auto; background: transparent; border-color: transparent; box-shadow: none; min-height: 40px; font-size: 13.5px; padding-left: 6px; padding-right: 6px; }
+.ui-new .home-foot .btn.ghost { color: var(--sub); }
+.ui-new .home-foot .btn.em { color: var(--em); font-weight: 900; }
+.ui-new .home-foot .btn.em .ic { color: var(--em); }
+.ui-new .done-acts .btn.outline { background: transparent; border-color: transparent; box-shadow: none; color: var(--sub); }
+.ui-new #page-order .res-btn { border-radius: 99px; min-height: 50px; }
+
+/* --- ② お弁当：お店・オプションと同じカード（枠線なし・影） --- */
+.ui-new .sl-head .btn.sm.outline { background: transparent; border-color: transparent; box-shadow: none; color: var(--primary); padding-left: 0; padding-right: 4px; }
+.ui-new .sl-head b { font-size: 18px; font-weight: 900; }
+.ui-new .sl-pane .menu-grid:not(.opt-grid) { gap: 10px; }
+.ui-new .tile.menu { border: none; border-radius: 16px; background: var(--card); box-shadow: 0 2px 10px rgba(31, 50, 90, .10); min-height: 78px; }
+.ui-new .tile.menu.sel { box-shadow: 0 0 0 2px var(--primary), 0 2px 10px rgba(31, 50, 90, .10); background: var(--primary-weak); }
+.ui-new .tile.menu .price { font-size: 16px; font-weight: 900; }
+.ui-new .tile.menu .opt-badge { border-radius: 99px; padding: 1px 7px; }
+
+/* --- オプション：選ぶものなのでカード（枠線なし・影） --- */
+.ui-new .opt-grid .tile { border: none; border-radius: 16px; box-shadow: 0 2px 10px rgba(31, 50, 90, .10); }
+.ui-new .opt-grid .tile.sel { box-shadow: 0 0 0 2px var(--primary), 0 2px 10px rgba(31, 50, 90, .10); }
+.ui-new .opt-grid .tile.opt-none { box-shadow: none; border: 1.5px dashed var(--line2); }
+
+/* --- ③ 確認：合計を大きく。中身は箱に入れない --- */
+.ui-new .total-tag { display: none; }
+.ui-new .big-total { display: flex; flex-direction: column; align-items: center; margin: 2px 0 8px; }
+.ui-new .big-total .lb { font-size: 12px; color: var(--sub); font-weight: 700; }
+.ui-new .big-total b { font-size: 36px; font-weight: 900; color: var(--price); line-height: 1.1; letter-spacing: .01em; }
+.ui-new .cf-card { background: transparent; border: none; box-shadow: none; padding: 0 2px; }
+.ui-new .cf-card .cf-row { border-bottom: 1px solid var(--line); min-height: 48px; }
+.ui-new .cf-card .cf-row:last-child { border-bottom: none; }
+.ui-new .cf-row.date:not(.res) { background: transparent; margin: 0; width: 100%; padding: 8px 0; border-radius: 0; border-bottom: 1px solid var(--line); }
+.ui-new .cf-row.date.res { border-radius: 14px; }
+.ui-new .cf-row .v b { font-size: 16px; }
+.ui-new .otag { border-radius: 99px; padding: 2px 9px; }
+
+/* --- 受付済み：大きな丸いチェック。受付番号だけ浮いたカード --- */
+.ui-new .done-card { background: transparent; border: none; box-shadow: none; padding: 6px 4px 4px; color: var(--ink); }
+.ui-new .done-card:not(.none) > .ic { width: 76px; height: 76px; padding: 14px; border-radius: 50%; background: var(--ok); color: #fff; stroke-width: 2.4; }
+.ui-new .done-card .t { font-size: 18px; font-weight: 900; margin-top: 8px; }
+.ui-new .done-card .m { font-size: 15px; font-weight: 700; color: var(--sub); }
+.ui-new .done-card .price { font-size: 24px !important; font-weight: 900; }
+.ui-new .rc-box { display: inline-block; margin-top: 10px; padding: 6px 22px 8px; border-radius: 16px; background: var(--card); box-shadow: 0 2px 10px rgba(31, 50, 90, .10); }
+.ui-new .rc-box .small { margin-top: 0 !important; color: var(--sub); }
+.ui-new .done-card.none { background: transparent; }
+
+/* 予約モードの名前の行（新しい形）：箱なし。「予約モード」は黄色い小さな札、「やめる」は小さな丸いボタン */
+.ui-new #page-order .one-line.res-who { background: transparent; border-color: transparent; box-shadow: none; border-radius: 0; padding-left: 2px; padding-right: 2px; color: var(--ink); }
+.ui-new #page-order .one-line.res-who .rt { order: 2; background: #ffe7a3; color: #6b4a00; border-radius: 99px; padding: 3px 10px 3px 8px; font-size: 12px; }
+.ui-new #page-order .one-line.res-who .txt { order: 1; flex: 0 1 auto; font-size: 15px; }
+.ui-new #page-order .one-line.res-who .txt b { font-size: 20px; font-weight: 900; }
+.ui-new #page-order .one-line.res-who .stop { order: 3; margin-left: auto; border-color: var(--line2); background: var(--card); color: var(--sub); }
+.ui-new.theme-dark #page-order .one-line.res-who .rt { background: #4a3c18; color: #f3d37a; }
+/* 前回の注文（新しい形）：枠線なし・影のカード。「これにする」は丸いボタン */
+.ui-new .quick-last { border: none; border-radius: 16px; background: var(--card); box-shadow: 0 2px 10px rgba(31, 50, 90, .10); padding: 10px 10px 10px 12px; }
+.ui-new .ql-lb { background: var(--primary-weak); color: var(--pri-deep); }
+.ui-new .ql-go { border-radius: 99px; padding: 7px 8px 7px 12px; }
+
+/* ==========================================================
+   v1.19.2 新しい形：お店のボタンは「丸いアイコン｜名前と品数」の横並び（低く）。前回の注文は一番左上のボタン
+   ========================================================== */
+.quick-pick { display: none; }
+.ui-new .quick { display: none; }
+.ui-new .shop-pick { display: grid; grid-template-columns: 40px minmax(0, 1fr); grid-template-areas: "ic nm" "ic sub"; align-items: center; column-gap: 10px; row-gap: 1px; text-align: left; padding: 10px 10px 10px 10px; min-height: 64px; }
+.ui-new .shop-pick .sh-ic { grid-area: ic; width: 40px; height: 40px; margin: 0; font-size: 18px; align-self: center; }
+.ui-new .shop-pick .nm { grid-area: nm; align-self: end; text-align: left; font-size: 15px; line-height: 1.25; word-break: normal; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ui-new .shop-pick .sub { grid-area: sub; align-self: start; text-align: left; font-size: 11.5px; }
+.ui-new .quick-pick { display: grid; grid-template-columns: 40px minmax(0, 1fr); grid-template-areas: "ic nm" "ic sub"; align-items: center; column-gap: 10px; row-gap: 1px; text-align: left; padding: 10px; min-height: 64px; border: none; border-radius: 18px; font-family: inherit; color: var(--ink); }
+.ui-new .quick-pick:active:not(:disabled) { transform: scale(.97); }
+.ui-new .quick-pick .sh-ic { display: inline-flex; align-items: center; justify-content: center; grid-area: ic; width: 40px; height: 40px; border-radius: 50%; }
+.ui-new .quick-pick .nm { grid-area: nm; align-self: end; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ui-new .quick-pick .sub { grid-area: sub; align-self: start; font-size: 11.5px; font-weight: 700; }
+.ui-new .quick-pick { display: grid; background: var(--primary-weak); box-shadow: 0 2px 10px rgba(31, 50, 90, .10), inset 0 0 0 1.5px var(--pri-line); }
+.ui-new .quick-pick .sh-ic { background: var(--primary); color: var(--on-pri); }
+.ui-new .quick-pick .sh-ic .ic { width: 20px; height: 20px; }
+.ui-new .quick-pick .nm { font-size: 14px; }
+.ui-new .quick-pick .qp-lb { display: block; font-size: 10.5px; font-weight: 900; color: var(--primary); line-height: 1.2; }
+.ui-new .quick-pick .sub { color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ui-new .quick-pick.off { background: var(--soft); box-shadow: none; }
+.ui-new .quick-pick.off .sh-ic { background: var(--line2); }
+.ui-new .quick-pick.off .qp-lb, .ui-new .quick-pick.off .nm { color: var(--faint); }
+
+/* 予約モードの名前の行：名前の前の人のアイコン（新しい形では名前の前へ） */
+.one-line.res-who > .ic { flex-shrink: 0; }
+.ui-new #page-order .one-line.res-who > .ic { order: 0; }
+
+/* 人を選んでいないとき、「選ぶ」のまわりに強調色の波紋 */
+.lnk.call { position: relative; color: var(--em) !important; border-radius: 99px; padding: 3px 6px 3px 10px; background: var(--em-weak); overflow: visible; }
+.lnk.call::before, .lnk.call::after { content: ''; position: absolute; inset: 0; border-radius: 99px; border: 2px solid var(--em); opacity: 0; animation: call-ripple 1.8s ease-out infinite; pointer-events: none; }
+.lnk.call::after { animation-delay: .9s; }
+@keyframes call-ripple { 0% { transform: scale(1); opacity: .7; } 100% { transform: scale(1.35, 1.7); opacity: 0; } }
+/* v1.19.3 前回の注文は1段目に単独。右どなりは案内（お店のボタンの並びは前回があってもなくても同じ） */
+.qp-hint { display: none; }
+.ui-new .qp-hint { display: flex; align-items: center; gap: 4px; padding: 0 4px 0 2px; color: var(--pri-deep); font-size: 12.5px; font-weight: 800; line-height: 1.4; }
+.ui-new .qp-hint .qp-t { min-width: 0; }
+.ui-new .qp-arr { flex-shrink: 0; display: inline-flex; color: var(--primary); }
+.ui-new .qp-arr .ic { width: 18px; height: 18px; margin-right: -9px; stroke-width: 2.6; animation: qp-poke 1.2s ease-in-out infinite; }
+.ui-new .qp-arr .ic + .ic { animation-delay: .15s; opacity: .55; margin-right: 0; }
+@keyframes qp-poke { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-6px); } }
+.ui-new .quick-pick.off + .qp-hint { color: var(--faint); }
+
+/* ==========================================================
+   v1.19.4 発注一覧の新しい形（.ui-new のときだけ）。今の形では、足した部品（.d-md .d-dd .sc-prog）は出さない
+   ========================================================== */
+.d-md, .d-dd, .sc-prog { display: none; }
+
+/* 日付：大きな文字＋「今日」の札＋▼（押すとカレンダー）。矢印は丸いボタン */
+.ui-new #page-summary .date-row { gap: 8px; margin-top: 2px; }
+.ui-new #page-summary .date-row .icon-btn.boxed { width: 36px; height: 36px; min-height: 0; border: none; border-radius: 50%; background: var(--card); color: var(--primary); box-shadow: 0 1px 6px rgba(31, 50, 90, .12); }
+.ui-new #page-summary .date-btn { border: none; background: transparent; box-shadow: none; color: var(--ink); padding: 4px 0; min-height: 40px; gap: 5px; white-space: nowrap; }
+.ui-new #page-summary .date-btn > .ic, .ui-new #page-summary .date-btn .d-full { display: none; }
+.ui-new #page-summary .date-btn .d-md { display: inline; font-size: 19px; font-weight: 900; order: 1; }
+.ui-new #page-summary .date-btn .d-today { order: 2; font-size: 11px; font-weight: 800; background: var(--primary); color: var(--on-pri); border-radius: 99px; padding: 1px 8px; }
+.ui-new #page-summary .date-btn .d-dd { display: inline-flex; order: 3; color: var(--faint); }
+
+/* 合計：大きな数字を1行で（注文なしの人数は一番下の欄に出す） */
+.ui-new #page-summary .info-row { white-space: nowrap; min-height: 40px; gap: 8px; }
+.ui-new #page-summary .info-row > .ic, .ui-new #page-summary .info-row .i-sep, .ui-new #page-summary .info-row .i-none { display: none; }
+.ui-new #page-summary .info-row .grow { display: flex; align-items: baseline; gap: 10px; }
+.ui-new #page-summary .info-row .i-lb { font-size: 11.5px; font-weight: 700; }
+.ui-new #page-summary .info-row .i-n, .ui-new #page-summary .info-row .i-y { font-size: 22px; font-weight: 900; line-height: 1; }
+.ui-new #page-summary .info-row .i-y { color: var(--price); }
+.ui-new #page-summary .info-row .btn.outline-danger { background: transparent; border-color: transparent; box-shadow: none; padding-left: 4px; padding-right: 0; font-weight: 800; }
+
+/* お店ごと（C案）：店名の前にお店の色の丸、店名の下にお店の色の太い線。お店とお店の間は広めに空ける */
+.ui-new #page-summary .page-scroll { overflow-x: hidden; }
+.ui-new #page-summary .shop-card { background: transparent; border: none; border-radius: 0; box-shadow: none; padding: 0; margin: 4px 0 18px; overflow: visible; }
+.ui-new #page-summary .shop-card .sc-head { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "n1 sum cp" "line line line" "tel prog badge"; align-items: center; column-gap: 8px; row-gap: 0; margin: 0; padding: 0; background: transparent; border: none; }
+.ui-new #page-summary .shop-card .sc-head::before { content: ''; grid-area: line; height: 3px; border-radius: 3px; background: hsl(var(--h) 60% 62%); margin: 4px 0 2px; }
+.ui-new #page-summary .shop-card .sc-head .nm, .ui-new #page-summary .shop-card .sc-head .sc-r { display: contents; }
+.ui-new #page-summary .sc-head .n1 { grid-area: n1; min-height: 36px; font-size: 17px; font-weight: 900; color: var(--ink); gap: 7px; }
+.ui-new #page-summary .sc-head .n1 > .ic { display: none; }
+.ui-new #page-summary .sc-head .n1::before { content: ''; width: 12px; height: 12px; border-radius: 50%; background: hsl(var(--h) 60% 62%); flex-shrink: 0; }
+.ui-new #page-summary .sc-head .sc-sum { grid-area: sum; font-size: 17px; font-weight: 900; color: var(--em); white-space: nowrap; }
+.ui-new #page-summary .sc-head .btn[data-act="copy"] { grid-area: cp; width: 32px; height: 32px; min-height: 0; padding: 0; border: none; border-radius: 50%; background: var(--card); color: var(--sub); font-size: 0; gap: 0; box-shadow: 0 1px 5px rgba(31, 50, 90, .14); }
+.ui-new #page-summary .sc-head .btn[data-act="copy"] .ic { width: 16px; height: 16px; }
+.ui-new #page-summary .sc-head .tel { grid-area: tel; padding: 4px 0 2px; color: var(--primary); font-weight: 800; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+.ui-new #page-summary .sc-head .tel .ic { width: 15px; height: 15px; }
+.ui-new #page-summary .sc-head .badge[data-badge] { grid-area: badge; justify-self: end; display: inline-flex; align-items: center; background: var(--soft2); color: var(--sub); border: none; border-radius: 99px; padding: 3px 10px; font-size: 11.5px; font-weight: 800; margin-top: 4px; }
+.ui-new #page-summary .sc-head .badge[data-badge].ok { background: var(--ok-weak); color: var(--ok-deep); }
+.ui-new #page-summary .sc-prog { grid-area: prog; display: block; width: 76px; height: 6px; margin-top: 4px; border-radius: 99px; background: var(--line); overflow: hidden; justify-self: end; align-self: center; }
+.ui-new #page-summary .sc-prog i { display: block; height: 100%; border-radius: 99px; background: var(--ok); transition: width .3s; }
+.ui-new #page-summary .sc-head .btn[data-act="copy"] { justify-self: end; }
+.ui-new.theme-dark #page-summary .sc-head .sc-sum { color: var(--em); }
+
+/* お弁当ごと：名前・オプション・値段・個数の1行。注文者はその1段下に横並び */
+.ui-new #page-summary .sc-group { padding: 8px 12px 9px; border-bottom: 1px dashed var(--line2); }
+.ui-new #page-summary .sc-group:last-child { border-bottom: none; }
+.ui-new #page-summary .sc-group .bh { align-items: center; margin-bottom: 6px; }
+.ui-new #page-summary .sc-group .bh .t { font-weight: 800; }
+.ui-new #page-summary .sc-group .bh .n { min-width: 28px; height: 22px; border-radius: 99px; background: var(--em-weak); display: inline-flex; align-items: center; justify-content: center; padding: 0 7px; font-size: 12.5px; font-weight: 900; }
+.ui-new #page-summary .person { border: none; border-radius: 99px; background: var(--card); box-shadow: 0 1px 4px rgba(31, 50, 90, .14); padding: 1px 2px 1px 5px; }
+.ui-new #page-summary .person.checked { background: var(--ok-weak); box-shadow: none; color: var(--ok-deep); }
+.ui-new #page-summary .person input[type="checkbox"] { -webkit-appearance: none; appearance: none; width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--line2); background: var(--card) center / 12px 12px no-repeat; flex-shrink: 0; }
+.ui-new #page-summary .person input[type="checkbox"]:checked { border-color: var(--ok); background-color: var(--ok); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E"); }
+.ui-new #page-summary .person.bulk { padding: 5px 12px; }
+.ui-new #page-summary .person.bulk.on { background: var(--danger-weak); }
+
+/* 注文なし：灰色の丸と灰色の線（お店と同じ形） */
+.ui-new #page-summary .shop-card.none .sc-head { grid-template-columns: 1fr; grid-template-areas: "n1" "line"; }
+.ui-new #page-summary .shop-card.none .sc-head::before { background: var(--line2); }
+.ui-new #page-summary .shop-card.none .sc-head .nm { display: flex; flex-direction: row; justify-content: flex-start; align-items: center; min-height: 32px; gap: 6px; font-size: 14px; font-weight: 800; color: var(--sub); }
+.ui-new #page-summary .shop-card.none .people { padding: 8px 0; }
+
+/* 下のボタン：丸い大きなボタン */
+.ui-new #page-summary .page-foot { background: var(--bg); border-top: none; box-shadow: none; }
+.ui-new #page-summary .page-foot .btn.xl, .ui-new #page-summary .page-foot .btn.block { border-radius: 99px; }
+
+/* 確認画面などのスクロールする部分は、横には動かさない（はみ出しを切り、指の操作も縦だけ） */
+.sl-scroll { overflow-x: hidden; touch-action: pan-y; }
+.lnk.call::before, .lnk.call::after { animation-name: call-ripple-in; }
+@keyframes call-ripple-in { 0% { transform: scale(1); opacity: .7; } 100% { transform: scale(1.12, 1.6); opacity: 0; } }
+.none-n { display: none; }
+.ui-new #page-summary .none-n { display: inline; margin-left: 4px; }
+.ui-new #page-summary .shop-card.none .sc-head .nm { flex-direction: row; justify-content: flex-start; }
+
+/* v1.19.5 発注一覧（新しい形）：お弁当の値段は「×n」の隣。名前の札は右にも余白（締め切り後も） */
+.ui-new #page-summary .sc-group { padding: 8px 0 9px; }
+.ui-new #page-summary .sc-group .bh .t { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 4px; }
+.ui-new #page-summary .sc-group .bh .t > .small.muted { margin-left: auto; font-size: 12.5px; font-weight: 700; }
+.ui-new #page-summary .person { padding: 1px 4px 1px 5px; }
+.ui-new #page-summary .person > label:last-child, .ui-new #page-summary .person > b:last-child { padding-right: 8px !important; }
+.ui-new #page-summary .person > .proxy:last-child { margin-right: 8px; }
+
+/* ==========================================================
+   v1.19.6 発注一覧（新しい形）：色を減らす。文字は黒と灰色、金額（合計・お店ごと）だけ強調色、
+   確認済み・完了は緑、取消は赤。太字はお店・お弁当の名前と個数だけ
+   ========================================================== */
+.ui-new #page-summary .date-btn .d-today { background: var(--soft2); color: var(--ink); }
+.ui-new #page-summary .info-row .i-n { color: var(--ink); }
+.ui-new #page-summary .info-row .i-y { color: var(--em); }
+.ui-new #page-summary .info-row .btn[data-act="bulkOn"] { font-size: 0; gap: 0; width: 36px; height: 36px; min-height: 0; padding: 0; justify-content: center; border-radius: 50%; color: var(--danger); }
+.ui-new #page-summary .info-row .btn[data-act="bulkOn"] .ic { width: 20px; height: 20px; }
+/* お店の区切り：色の丸と色の線をやめて、黒の線。店名は少し大きく */
+.ui-new #page-summary .sc-head .n1::before { display: none; }
+.ui-new #page-summary .sc-head .n1 { font-size: 18px; }
+.ui-new #page-summary .shop-card .sc-head::before { height: 2px; background: var(--ink); }
+.ui-new #page-summary .shop-card.none .sc-head::before { background: var(--line2); }
+.ui-new #page-summary .sc-head .sc-sum { font-size: 15px; color: var(--ink); }
+.ui-new #page-summary .sc-head .sc-sum .ss-y { color: var(--em); }
+.ui-new #page-summary .sc-head .tel { color: var(--ink); font-weight: 500; pointer-events: none; }
+/* お弁当の行：値段は黒の普通の太さ、個数は黒の太字、オプションは灰色の札 */
+.ui-new #page-summary .sc-group .bh .t > .small.muted { color: var(--ink); font-weight: 400; }
+.ui-new #page-summary .sc-group .bh .n { background: transparent; color: var(--ink); font-size: 15px; padding: 0; min-width: 30px; justify-content: flex-end; }
+.ui-new #page-summary .sc-group .opt { background: var(--soft2) !important; color: var(--sub) !important; border: none !important; border-radius: 99px; font-weight: 500; }
+.ui-new #page-summary .sc-group .opt .ic { display: none; }
+/* 名前の札は普通の太さ。代理の名前は灰色 */
+.ui-new #page-summary .person label, .ui-new #page-summary .person b { font-weight: 500; }
+.ui-new #page-summary .person .proxy { color: var(--faint); }
+
+/* ==========================================================
+   v1.19.7 履歴の新しい形（.ui-new のときだけ）。足した部品 .mnav .fsw は今の形では出さない
+   ========================================================== */
+.mnav, .fsw { display: none; }
+
+/* 上のタブ（個人別・店舗別・支払と請求）：下線のタブ。動く印は下線になる */
+.ui-new #page-history > .seg { background: transparent; border-radius: 0; padding: 0; gap: 0; border-bottom: 1px solid var(--line); margin: -4px -12px 8px; }
+.ui-new #page-history > .seg > button { border-radius: 0; padding: 11px 2px 10px; font-size: 13.5px; color: var(--faint); background: transparent !important; box-shadow: none !important; white-space: nowrap; }
+.ui-new #page-history > .seg > button.on { color: var(--ink); font-weight: 900; }
+.ui-new #page-history > .seg > .mv-ind { top: auto !important; bottom: -1px; height: 3px !important; border-radius: 3px; background: var(--hdr-bg); box-shadow: none; }
+.ui-new #page-history > .seg:not(.mv-ready) > button.on { box-shadow: inset 0 -3px 0 var(--hdr-bg) !important; }
+
+/* 名前・お店の選択：選んでいるものだけヘッダーと同じ色の札。ほかは文字だけ。一覧は丸いボタン */
+.ui-new #page-history .scroll-x.tight .pill { border-color: transparent; background: transparent; color: var(--sub); box-shadow: none; }
+.ui-new #page-history .scroll-x.tight .pill.sel { background: var(--hdr-bg); border-color: var(--hdr-bg); color: var(--hdr-ink, #fff); }
+.ui-new #page-history .list-btn { width: 36px; height: 36px; min-height: 0; padding: 0; justify-content: center; border-radius: 50%; background: var(--card); color: var(--ink); font-size: 0; gap: 0; box-shadow: 0 1px 6px rgba(31, 50, 90, .12); }
+.ui-new #page-history .list-btn .ic { width: 18px; height: 18px; }
+
+/* 月：「‹ 12月 ›」。カレンダー／ランキングはアイコン2つの切り替え */
+.ui-new #page-history .toolbar > .seg.sm, .ui-new #page-history .pay-top > .seg.sm, .ui-new #page-history .face-btn { display: none; }
+.ui-new #page-history .mnav { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; }
+.ui-new #page-history .mn-ar { width: 34px; height: 34px; border-radius: 50%; border: none; background: var(--card); color: var(--primary); box-shadow: 0 1px 6px rgba(31, 50, 90, .12); display: inline-flex; align-items: center; justify-content: center; padding: 0; flex-shrink: 0; }
+.ui-new #page-history .mn-ar.off { opacity: .3; box-shadow: none; }
+.ui-new #page-history .mn-m { font-size: 19px; font-weight: 900; min-width: 52px; text-align: center; }
+.ui-new #page-history .tb-right { flex: 0 0 auto; align-items: center; }
+.ui-new #page-history .fsw { display: flex; background: var(--soft2); border-radius: 99px; padding: 3px; }
+.ui-new #page-history .fsw button { width: 40px; height: 30px; border: none; border-radius: 99px; background: transparent; color: var(--sub); display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+.ui-new #page-history .fsw button.on { background: var(--card); color: var(--ink); box-shadow: 0 1px 4px rgba(31, 50, 90, .15); }
+.ui-new #page-history .tb-right .icon-btn.boxed { width: 34px; height: 34px; min-height: 0; border: none; border-radius: 50%; background: var(--card); color: var(--sub); box-shadow: 0 1px 6px rgba(31, 50, 90, .12); }
+
+/* 合計：箱をやめて、下に黒の線。月払い・都度払いは今までどおり横並び */
+.ui-new #page-history .sum-mini { background: transparent; border: none; border-top: none; border-radius: 0; box-shadow: none; padding: 4px 2px 8px; border-bottom: 2px solid var(--ink); margin-bottom: 4px; }
+.ui-new #page-history .sum-mini .r1 b { font-size: 15.5px; }
+.ui-new #page-history .sum-mini .price.big { font-size: 24px; font-weight: 900; color: var(--em); }
+.ui-new #page-history .sum-mini .r2 b { color: var(--em); }
+.ui-new #page-history .sum-mini .badge { border-radius: 99px; padding: 1px 8px; }
+
+/* カレンダー：外の箱とマスの縦線をやめて、横の細い線だけ。お店は灰色、お弁当は黒、金額は強調色、件数は黒の太字 */
+.ui-new #page-history .cal { border: none; border-radius: 0; background: transparent; gap: 0; }
+.ui-new #page-history .cal .h { background: transparent; color: var(--faint); }
+.ui-new #page-history .cal .c { background: transparent; border-top: 1px solid var(--line); text-align: left; padding: 22px 2px 3px; }
+.ui-new #page-history .cal .c.blank { background: transparent; }
+.ui-new #page-history .cal .c .d { left: 2px; top: 2px; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; border-radius: 50%; color: var(--faint); font-weight: 700; }
+.ui-new #page-history .cal .c.today .d { background: var(--primary); color: var(--on-pri); text-decoration: none; }
+.ui-new #page-history .cal .c .shop { color: var(--faint); font-weight: 500; font-size: 10px; }
+.ui-new #page-history .cal .c .menu { color: var(--ink); }
+.ui-new #page-history .cal .c .yen { color: var(--em); font-weight: 800; }
+.ui-new #page-history .cal .c .cnt { color: var(--ink); font-weight: 900; font-size: 12px; }
+.ui-new #page-history .cal .c .multi { background: var(--ink); }
+
+/* ランキング：行の箱をやめて線で区切る。色は今までどおり（1位の黄色・棒と回数の赤系・金銀銅の丸）。見出しの左にアイコン */
+.ui-new #page-history .rk-head { font-size: 15px; padding: 2px 2px 6px; margin: 2px 0 0; border-bottom: 2px solid var(--ink); }
+.ui-new #page-history .rk-list { gap: 0; }
+.ui-new #page-history .rk-row { border: none; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; padding: 11px 4px; }
+.ui-new #page-history .rk-row.top { padding: 13px 4px; }
+.ui-new #page-history .rk-row.r1 { border-top: 2px solid #e2a500; border-bottom: 2px solid #e2a500; margin: 0 -2px; padding-left: 6px; padding-right: 6px; }
+.ui-new #page-history .rk-row.r2, .ui-new #page-history .rk-row.r3 { border-color: var(--line); }
+
+/* 支払・請求：箱をやめて、見出しの下に黒の線。集金済・支払済は丸いチェックの札 */
+.ui-new #page-history .pay-top { gap: 10px; }
+.ui-new #page-history .pay-total b { font-size: 20px; color: var(--em); }
+.ui-new #page-history .page-scroll > .card { background: transparent; border: none; box-shadow: none; padding: 0; margin: 6px 0 16px; }
+.ui-new #page-history .page-scroll > .card .card-title { padding: 4px 2px 6px; margin: 0; border-bottom: 2px solid var(--ink); font-size: 15.5px; font-weight: 900; }
+.ui-new #page-history .page-scroll > .card .card-title .badge { border-radius: 99px; }
+.ui-new #page-history .list li .nm { font-weight: 500; }
+.ui-new #page-history .list li .price { font-weight: 800; color: var(--em); }
+.ui-new #page-history .pay-check { border-radius: 99px; padding: 4px 11px 4px 4px; background: var(--card); box-shadow: 0 1px 4px rgba(31, 50, 90, .14); color: var(--sub); gap: 6px; }
+.ui-new #page-history .pay-check:has(input:checked) { background: var(--ok-weak); box-shadow: none; color: var(--ok-deep); }
+.ui-new #page-history .pay-check input { -webkit-appearance: none; appearance: none; width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--line2); background: var(--card) center / 12px 12px no-repeat; }
+.ui-new #page-history .pay-check input:checked { border-color: var(--ok); background-color: var(--ok); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E"); }
+.ui-new #page-history .page-foot { background: var(--bg); border-top: none; box-shadow: none; }
+.ui-new #page-history .page-foot .btn { border-radius: 99px; }
+
+/* 発注一覧：店名の左のお店のアイコンを戻す */
+.ui-new #page-summary .sc-head .n1 > .ic { display: inline-block; width: 18px; height: 18px; color: var(--sub); flex-shrink: 0; }
+.ui-new #page-history .rk-row.r1 { background: linear-gradient(90deg, #fff6d6, var(--bg) 70%); }
+.ui-new.theme-dark #page-history .rk-row.r1 { background: linear-gradient(90deg, #3a3110, var(--bg) 70%); }
+
+/* ==========================================================
+   v1.19.8 大きな決定ボタン（注文する・電話注文を完了する など）はテーマの okBtn の色（チェック済みなどの印は --ok のまま）
+   ========================================================== */
+.btn.ok { background: var(--ok-btn, var(--ok)); color: var(--on-ok-btn, var(--on-ok)); }
+@keyframes ok-glow { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ok-btn, var(--ok)) 60%, transparent); } 100% { box-shadow: 0 0 0 14px color-mix(in srgb, var(--ok-btn, var(--ok)) 0%, transparent); } }
+
+/* 履歴：ランキングの1位の行は画面に収め、見出しの黒い線と重ならないよう少し空ける */
+.ui-new #page-history .rk-list { padding-top: 6px; }
+.ui-new #page-history .rk-row.r1 { margin: 0; padding-left: 6px; padding-right: 6px; }
+
+/* 履歴（新しい形）：名前・お店の札とカレンダー／ランキングの切り替えにも、下のメニューと同じ動く印 */
+.ui-new #page-history .scroll-x.tight, .ui-new #page-history .fsw { position: relative; }
+.ui-new #page-history .scroll-x.tight > .pill, .ui-new #page-history .fsw > button { position: relative; z-index: 1; transition: color .25s; }
+.ui-new #page-history .scroll-x.tight > .mv-ind { border-radius: 99px; background: var(--hdr-bg); }
+.ui-new #page-history .scroll-x.tight.mv-ready > .pill.sel { background: transparent; border-color: transparent; }
+.ui-new #page-history .fsw > .mv-ind { border-radius: 99px; background: var(--card); box-shadow: 0 1px 4px rgba(31, 50, 90, .15); }
+.ui-new #page-history .fsw.mv-ready > button.on { background: transparent; box-shadow: none; }
+
+/* 月・日付の文字を切り替えたとき、押した向きに横へスライド */
+@keyframes lbl-in-r { from { opacity: 0; transform: translateX(40%); } to { opacity: 1; transform: none; } }
+@keyframes lbl-in-l { from { opacity: 0; transform: translateX(-40%); } to { opacity: 1; transform: none; } }
+.lbl-in-r { animation: lbl-in-r .28s var(--ease-out); }
+.lbl-in-l { animation: lbl-in-l .28s var(--ease-out); }
+.ui-new #page-history .mnav, .ui-new #page-summary .date-btn { overflow: hidden; }
+.ui-new #page-history .mn-m, .ui-new #page-summary .date-btn .d-md { display: inline-block; }
+
+/* ==========================================================
+   v1.20.1 日付・月の文字：スロットのリール（reel.js）。変わる数字以外は一切動かない
+   ========================================================== */
+.reel { display: inline-flex; font-variant-numeric: tabular-nums; line-height: 1.2; white-space: pre; }
+.reel .rl-in, .reel .rl-g { display: inline-flex; }
+.reel .rl-c { position: relative; display: inline-block; height: 1.2em; overflow: hidden; vertical-align: top; }
+.reel .rl-sz { visibility: hidden; }
+.reel .rl-sz::before { content: attr(data-c); }
+.reel .rl-t { position: absolute; left: 0; right: 0; top: 0; text-align: center; }
+.ui-new #page-history .mn-m { display: inline-flex; justify-content: center; }
+.d-today2 { display: none; }
+.ui-new #page-summary .date-btn .d-today { display: none; }
+.ui-new #page-summary .date-btn .d-today2 { display: inline-block; order: 2; font-size: 11px; font-weight: 800; background: var(--soft2); color: var(--ink); border-radius: 99px; padding: 1px 8px; visibility: hidden; }
+.ui-new #page-summary .date-btn .d-today2.is { visibility: visible; }
+.d-today2::before { content: attr(data-t); } /* 文字は CSS で出す（無い日も場所だけ取っておく） */
+
+/* 履歴：ランキング1位は四方を金色の線で囲んだ角丸の枠にして、画面の幅の内側に収める */
+.ui-new #page-history .rk-list { padding: 8px 4px 8px; }
+.ui-new #page-history .rk-row.r1 { border: 2px solid #e2a500; border-radius: 12px; margin: 2px 0 4px; padding-left: 8px; padding-right: 8px; }
+
+/* 発注一覧：「注文なし」もお店と同じ黒の太い線 */
+.ui-new #page-summary .shop-card.none .sc-head::before { background: var(--ink); }
+
+/* v1.20.2 スクロールの案内：上にもスクロールできるときは、枠の上に上向きの矢印 */
+.scroll-hint.up { align-items: flex-start; padding-top: 6px; padding-bottom: 0; background: linear-gradient(0deg, color-mix(in srgb, var(--hint-bg, var(--bg)) 0%, transparent), var(--hint-bg, var(--bg)) 78%); }
+.scroll-hint.up .sh-arrow { flex-direction: column-reverse; animation-name: sh-bounce-up; }
+.scroll-hint.up .sh-arrow i { transform: rotate(-135deg); }
+.scroll-hint.up .sh-arrow i + i { margin-top: 0; margin-bottom: -5px; }
+@keyframes sh-bounce-up { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+
+/* v1.21.0 職場の休み：開始日〜終了日 */
+.oh-add { align-items: center; }
+.oh-add input { flex: 1 1 0; min-width: 0; }
+.oh-sep { flex-shrink: 0; color: var(--sub); font-weight: 800; }
+
+/* ==========================================================
+   v1.21.0 設定：情報修正のタブは上に固定・カードの出方は「編集」で開く（両方の形）
+   ========================================================== */
+.nb-ic { display: none; }
+#page-admin .edit-sub { position: sticky; top: var(--stk-h, 52px); z-index: 4; background: var(--bg); margin: 0 -2px 8px; padding: 6px 2px; box-shadow: 0 6px 8px -8px rgba(0, 0, 0, .25); }
+.fade-tune .card-title { align-items: center; }
+.fade-tune .fade-edit { margin-left: auto; min-height: 32px; padding: 4px 12px; }
+.fade-note { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--sub); margin: -4px 0 6px; }
+.fade-note.on { color: var(--pri-deep); font-weight: 800; }
+.fade-tune { transition: box-shadow .25s; }
+.fade-tune.editing { box-shadow: 0 0 0 2px var(--primary), var(--shadow-card, 0 1px 6px rgba(0, 0, 0, .06)); }
+.fade-tune:not(.editing) .tune-ctl { opacity: .45; }
+.fade-tune:not(.editing) .tune-ctl input[type="range"] { pointer-events: none; }
+body.pane #page-admin .edit-sub { top: calc(var(--stk-h, 66px) - 14px); }
+
+/* ==========================================================
+   v1.21.0 設定の新しい形（.ui-new #page-admin）。見出しは黒の線、一覧は線で区切る。
+   入力のまとまり（フォーム・追加欄）は分かりやすいよう白い四角で囲う
+   ========================================================== */
+/* 上のタブ：下線のタブ（動く印が下線になる） */
+.ui-new #page-admin .sticky-tabs { box-shadow: none; border-bottom: 1px solid var(--line); padding-bottom: 0; }
+.ui-new #page-admin .sticky-tabs .seg { background: transparent; border-radius: 0; padding: 0; gap: 0; }
+.ui-new #page-admin .sticky-tabs .seg > button { border-radius: 0; padding: 10px 2px 11px; font-size: 13.5px; color: var(--faint); background: transparent !important; box-shadow: none !important; white-space: nowrap; }
+.ui-new #page-admin .sticky-tabs .seg > button.on { color: var(--ink); font-weight: 900; }
+.ui-new #page-admin .sticky-tabs .seg > .mv-ind { top: auto !important; bottom: 0; height: 3px !important; border-radius: 3px; background: var(--hdr-bg); box-shadow: none; }
+.ui-new #page-admin .sticky-tabs .seg:not(.mv-ready) > button.on { box-shadow: inset 0 -3px 0 var(--hdr-bg) !important; }
+
+/* 情報修正のタブ（メンバー・お店・メニュー）：選んでいるものだけ黒い札 */
+.ui-new #page-admin .edit-sub { background: var(--bg); border-radius: 0; gap: 4px; }
+.ui-new #page-admin .edit-sub > button { border-radius: 99px; background: transparent !important; box-shadow: none !important; color: var(--sub); font-weight: 800; }
+.ui-new #page-admin .edit-sub > .mv-ind { border-radius: 99px; background: var(--ink); box-shadow: none; }
+.ui-new #page-admin .edit-sub > button.on { color: #fff; }
+.ui-new #page-admin .edit-sub:not(.mv-ready) > button.on { background: var(--ink) !important; }
+
+/* 見出しと区切り：箱をやめて、見出しの下に黒の線 */
+.ui-new #page-admin .card { background: transparent; border: none; box-shadow: none; padding: 0; margin: 16px 0 8px; border-radius: 0; }
+.ui-new #page-admin .card-title { font-size: 15.5px; font-weight: 900; padding: 0 2px 7px; margin: 0 0 10px; border-bottom: 2px solid var(--ink); }
+.ui-new #page-admin .card.fade-tune { background: var(--card); border-radius: 16px; padding: 12px; box-shadow: 0 1px 8px rgba(31, 50, 90, .08); }
+.ui-new #page-admin .card.fade-tune .card-title { border-bottom: none; padding-bottom: 2px; margin-bottom: 6px; }
+.ui-new #page-admin .card.fade-tune.editing { box-shadow: 0 0 0 2px var(--primary), 0 1px 8px rgba(31, 50, 90, .08); }
+
+/* 一覧：線で区切り、修正・削除は丸いアイコンのボタン */
+.ui-new #page-admin .admin-list { border: none; border-radius: 0; padding: 0 2px; background: transparent; }
+.ui-new #page-admin .admin-list li { border-bottom: 1px solid var(--line); }
+.ui-new #page-admin .acts .btn.sm { width: 34px; height: 34px; min-height: 0; padding: 0; border-radius: 50%; border: none; background: var(--card); box-shadow: 0 1px 5px rgba(31, 50, 90, .14); justify-content: center; }
+.ui-new #page-admin .acts .btn.sm .nb-ic { display: inline-flex; }
+.ui-new #page-admin .acts .btn.sm .nb-t { display: none; }
+.ui-new #page-admin .acts .btn.outline { color: var(--sub); }
+.ui-new #page-admin .acts .btn.outline-danger { color: var(--danger); }
+
+/* 入力のまとまりは白い四角で囲う */
+.ui-new #page-admin .form, .ui-new #page-admin .nf-box, .ui-new #page-admin .oh-box { background: var(--card); border-radius: 16px; padding: 12px; box-shadow: 0 1px 8px rgba(31, 50, 90, .08); }
+.ui-new #page-admin .card > textarea { border-radius: 12px; }
+.ui-new #page-admin .btn.block, .ui-new #page-admin .card .btn.primary, .ui-new #page-admin .card .btn.ok { border-radius: 99px; }
+
+/* オン・オフはスイッチの形（メンテナンスモードなど） */
+.ui-new #page-admin .toggle-row { border: none; background: var(--card); border-radius: 16px; box-shadow: 0 1px 8px rgba(31, 50, 90, .08); justify-content: space-between; }
+.ui-new #page-admin .toggle-row input[type="checkbox"] { order: 2; -webkit-appearance: none; appearance: none; width: 48px; height: 28px; border-radius: 99px; background: var(--line2); position: relative; flex-shrink: 0; transition: background .2s; cursor: pointer; }
+.ui-new #page-admin .toggle-row input[type="checkbox"]::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: left .2s; }
+.ui-new #page-admin .toggle-row input[type="checkbox"]:checked { background: var(--primary); }
+.ui-new #page-admin .toggle-row.warm input[type="checkbox"]:checked { background: var(--warn); }
+.ui-new #page-admin .toggle-row input[type="checkbox"]:checked::after { left: 23px; }
+
+/* 職場の休み・カードの出方 */
+.ui-new #page-admin .oh-chip { background: var(--card); box-shadow: 0 1px 4px rgba(31, 50, 90, .12); }
+.ui-new #page-admin .step-btn { border: none; box-shadow: 0 1px 5px rgba(31, 50, 90, .14); }
+.ui-new #page-admin .form { background: var(--card) !important; }
+.ui-new #page-admin .oh-list { margin-top: 10px; }
+
+/* v1.21.0 自分の色 */
+.cc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.cc-pick { display: flex; align-items: center; gap: 8px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 7px 8px; font-size: 12.5px; font-weight: 800; cursor: pointer; }
+.cc-pick input[type="color"] { width: 34px; height: 34px; border: none; border-radius: 50%; padding: 0; background: none; cursor: pointer; flex-shrink: 0; }
+.cc-pick input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+.cc-pick input[type="color"]::-webkit-color-swatch { border: 1px solid rgba(0, 0, 0, .15); border-radius: 50%; }
+.cc-prev { margin-top: 10px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); }
+.cc-ph { padding: 8px 10px; font-weight: 800; font-size: 13px; }
+.cc-pb { padding: 10px; display: flex; align-items: center; gap: 8px; }
+.cc-btn { margin-left: auto; border-radius: 99px; padding: 7px 14px; font-weight: 800; font-size: 13px; }
+.ui-new #page-admin .cc-pick { border: none; box-shadow: 0 1px 5px rgba(31, 50, 90, .1); }
+/* 自分の色：枠1〜3・もとにするテーマ（v1.22.0） */
+.cc-slots button { gap: 4px; }
+.cc-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, .15); flex-shrink: 0; }
+.cc-empty { font-size: 11px; font-weight: 700; opacity: .7; }
+.cc-lb { font-size: 12.5px; font-weight: 800; color: var(--sub); margin: 10px 0 6px; }
+.cc-bases { margin-bottom: 4px; }
+.cc-bases .ts-prev { height: 52px; }
+
+/* ===== v1.23.0 新しい形：発注一覧はお弁当ごとのチェック。行を裏返すと注文した人（行の高さは変わらない） ===== */
+.ui-new #page-summary .bx { position: relative; perspective: 900px; min-height: 68px; border-bottom: 1px dashed var(--line2); }
+.ui-new #page-summary .bx:last-child { border-bottom: none; }
+.ui-new #page-summary .bx-f, .ui-new #page-summary .bx-b { -webkit-backface-visibility: hidden; backface-visibility: hidden; transition: transform .45s cubic-bezier(.3, .75, .3, 1); transform-origin: 50% 50%; }
+.ui-new #page-summary .bx-f { display: flex; align-items: center; gap: 10px; min-height: 68px; padding: 6px 0; transform: rotateX(0deg); }
+.ui-new #page-summary .bx-b { position: absolute; inset: 0; display: flex; align-items: center; gap: 6px; padding: 4px 0; transform: rotateX(-180deg); pointer-events: none; }
+.ui-new #page-summary .bx.flip .bx-f { transform: rotateX(180deg); pointer-events: none; }
+.ui-new #page-summary .bx.flip .bx-b { transform: rotateX(0deg); pointer-events: auto; }
+.ui-new #page-summary .bx-ck { flex-shrink: 0; width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--line2); background: var(--card); color: transparent; display: inline-flex; align-items: center; justify-content: center; padding: 0; transition: background .2s, border-color .2s, color .2s; }
+.ui-new #page-summary .bx-ck .ic { width: 20px; height: 20px; stroke-width: 3; }
+.ui-new #page-summary .bx-ck.on { background: var(--ok); border-color: var(--ok); color: #fff; }
+.ui-new #page-summary .bx-ck:disabled { opacity: 1; }
+.ui-new #page-summary .bx-ck.sel { border-radius: 10px; color: var(--sub); }
+.ui-new #page-summary .bx-ck.sel.on, .ui-new #page-summary .bx-ck.sel.part { border-color: var(--danger); color: var(--danger); background: var(--danger-weak); }
+.ui-new #page-summary .bx-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ui-new #page-summary .bx-m { font-size: 17px; font-weight: 900; line-height: 1.25; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.ui-new #page-summary .bx-s { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; font-size: 12.5px; color: var(--sub); }
+.ui-new #page-summary .bx-p { font-weight: 700; }
+.ui-new #page-summary .bx-chg { display: flex; align-items: center; gap: 3px; font-size: 12px; font-weight: 800; color: var(--warn); }
+.ui-new #page-summary .bx-chg .ic { width: 14px; height: 14px; flex-shrink: 0; }
+.ui-new #page-summary .bx-n { flex-shrink: 0; font-size: 26px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; color: var(--ink); }
+.ui-new #page-summary .bx-n small { font-size: 13px; font-weight: 800; margin-left: 1px; color: var(--sub); }
+.ui-new #page-summary .bx.on .bx-m, .ui-new #page-summary .bx.on .bx-n { color: var(--ok-deep); }
+.ui-new #page-summary .bx.chg .bx-ck { border-color: var(--warn); background: var(--warn-weak); }
+.ui-new #page-summary .bx.ghost .bx-m, .ui-new #page-summary .bx.ghost .bx-n { color: var(--faint); }
+.ui-new #page-summary .bx-ppl { position: relative; flex: 1; min-width: 0; height: 60px; display: flex; flex-wrap: wrap; align-content: center; gap: 4px; overflow: hidden; }
+.ui-new #page-summary .bp { display: inline-flex; align-items: center; gap: 2px; height: 28px; border-radius: 99px; background: var(--card); box-shadow: 0 1px 4px rgba(31, 50, 90, .14); padding: 0 2px 0 10px; font-size: 13px; white-space: nowrap; border: none; color: var(--ink); }
+.ui-new #page-summary .bp b { font-weight: 800; }
+.ui-new #page-summary .bp .proxy { font-size: 11px; color: var(--sub); }
+.ui-new #page-summary .bp .del { width: 24px; height: 24px; border: none; background: none; color: var(--danger); display: inline-flex; align-items: center; justify-content: center; padding: 0; border-radius: 50%; }
+.ui-new #page-summary .bp-more { padding: 0 10px; color: var(--primary); font-weight: 800; font-family: inherit; }
+.ui-new #page-summary .bp.bulk { padding: 0 10px 0 7px; gap: 4px; cursor: pointer; }
+.ui-new #page-summary .bp.bulk.on { background: var(--danger-weak); color: var(--danger); }
+.ui-new #page-summary .bp.gone { display: none !important; }
+.ap-list { display: grid; gap: 0; }
+.ap-row { display: flex; align-items: center; gap: 8px; padding: 9px 2px; border-bottom: 1px solid var(--line); font-weight: 800; }
+.ap-row:last-child { border-bottom: none; }
+.ap-row .proxy { font-size: 12px; color: var(--sub); font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .ui-new #page-summary .bx-f, .ui-new #page-summary .bx-b { transition: none; } }
+
+/* ===== v1.24.0 新しい形：ランキング。1位は枠なし・同じ濃さの背景。光が左から右へ走る（rankFx.js）。順位の丸の横位置はそろえる ===== */
+.rk-shn { display: none; }
+.ui-new #page-history .rk-list .rk-row { position: relative; overflow: hidden; perspective: 600px; }
+.ui-new #page-history .rk-list .rk-row > :not(.rk-shn) { position: relative; z-index: 1; }
+.ui-new #page-history .rk-list .rk-row:not(.top) .no { margin: 0 2px; }
+.ui-new #page-history .rk-list .rk-row.r1 { border: none; border-bottom: 1px solid var(--line); border-radius: 0; margin: 0; padding-left: 4px; padding-right: 4px; background: #fff3cc; box-shadow: none; }
+.ui-new.theme-dark #page-history .rk-list .rk-row.r1 { background: #3a3110; }
+.ui-new #page-history .rk-shn { display: block; position: absolute; top: 0; bottom: 0; left: 0; width: 45%; z-index: 0; pointer-events: none; transform: translateX(-120%); background: linear-gradient(100deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .95) 50%, rgba(255, 255, 255, 0)); }
+.ui-new.theme-dark #page-history .rk-shn { background: linear-gradient(100deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .3) 50%, rgba(255, 255, 255, 0)); }
+
+/* ===== v1.23.0 自分の色：色を選ぶ画面（色相・彩度・明度のバー、HEX・RGB） ===== */
+button.cc-pick { width: 100%; font-family: inherit; color: var(--ink); text-align: left; }
+.cc-sw { width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, .15); flex-shrink: 0; }
+.cc-pl { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
+.cc-pl small { font-size: 11px; font-weight: 700; color: var(--sub); font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.cp { display: grid; gap: 12px; }
+.cp-prev { display: flex; align-items: stretch; gap: 8px; height: 56px; }
+.cp-new { flex: 1; border-radius: 12px; border: 1px solid rgba(0, 0, 0, .12); }
+.cp-old { width: 72px; border-radius: 12px; border: 1px solid rgba(0, 0, 0, .12); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 3px; }
+.cp-old small { font-size: 10.5px; font-weight: 800; background: rgba(255, 255, 255, .85); color: #333; border-radius: 99px; padding: 0 6px; }
+.cp-row { display: grid; grid-template-columns: 3em minmax(0, 1fr) 2.6em; align-items: center; gap: 8px; font-size: 13px; font-weight: 800; }
+.cp-val { text-align: right; font-variant-numeric: tabular-nums; color: var(--sub); }
+.cp-rng { -webkit-appearance: none; appearance: none; width: 100%; height: 22px; border-radius: 99px; border: 1px solid rgba(0, 0, 0, .12); margin: 0; padding: 0; outline: none; touch-action: none; }
+.cp-rng[data-hsv="h"] { background: linear-gradient(90deg, #f00, #ff0 16.67%, #0f0 33.33%, #0ff 50%, #00f 66.67%, #f0f 83.33%, #f00); }
+.cp-rng::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 28px; height: 28px; border-radius: 50%; background: #fff; border: 3px solid #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .25), 0 2px 6px rgba(0, 0, 0, .3); }
+.cp-rng::-moz-range-thumb { width: 24px; height: 24px; border-radius: 50%; background: #fff; border: 3px solid #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .25), 0 2px 6px rgba(0, 0, 0, .3); }
+.cp-ins { display: grid; grid-template-columns: 1.7fr 1fr 1fr 1fr; gap: 6px; }
+.cp-in { display: flex; flex-direction: column; gap: 3px; font-size: 11.5px; font-weight: 800; color: var(--sub); min-width: 0; }
+.cp-in input { width: 100%; min-width: 0; box-sizing: border-box; height: 40px; border: 1px solid var(--line2); border-radius: 10px; padding: 0 8px; font-size: 16px; font-weight: 700; font-family: inherit; color: var(--ink); background: var(--card); font-variant-numeric: tabular-nums; }
+.cp-in.hex input { text-transform: uppercase; letter-spacing: .02em; }
+.cp-err { color: var(--danger); margin: 0; }
+
+/* 設定 → UI：ランキングの出方の見本（新しい形のランキングと同じ見た目） */
+.rk-prev { margin: 10px 0; border-radius: 12px; background: var(--bg); padding: 2px 8px; }
+.rk-prev .rk-list { gap: 0; padding: 0; }
+.rk-prev .rk-row { position: relative; overflow: hidden; perspective: 600px; border: none; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; padding: 9px 4px; box-shadow: none; }
+.rk-prev .rk-row:last-child { border-bottom: none; }
+.rk-prev .rk-row > :not(.rk-shn) { position: relative; z-index: 1; }
+.rk-prev .rk-row:not(.top) .no { margin: 0 2px; }
+.rk-prev .rk-row.r1 { border: none; border-bottom: 1px solid var(--line); background: #fff3cc; margin: 0; }
+.theme-dark .rk-prev .rk-row.r1 { background: #3a3110; }
+.rk-prev .rk-shn { display: block; position: absolute; top: 0; bottom: 0; left: 0; width: 45%; z-index: 0; pointer-events: none; transform: translateX(-120%); background: linear-gradient(100deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .95) 50%, rgba(255, 255, 255, 0)); }
+.theme-dark .rk-prev .rk-shn { background: linear-gradient(100deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .3) 50%, rgba(255, 255, 255, 0)); }
+.rk-tune .rk-pat button:disabled { opacity: .55; }
+
+/* ===== v1.25.0 新しい形：発注一覧の見直し ===== */
+/* お店の区切り：見出しを薄いテーマ色の帯にする（C） */
+.ui-new #page-summary .shop-card { margin: 4px 0 16px; }
+.ui-new #page-summary .shop-card .sc-head { background: var(--primary-weak); border-radius: 12px; padding: 6px 10px 7px; margin-bottom: 2px; }
+.ui-new #page-summary .shop-card .sc-head::before { display: none; }
+.ui-new #page-summary .shop-card .sc-head .n1 { color: var(--pri-deep); }
+.ui-new #page-summary .shop-card.none .sc-head { background: var(--soft2); }
+/* チェックの丸は小さく。行のどこを押してもチェック */
+.ui-new #page-summary .bx-f { cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+.ui-new #page-summary .bx-f:active .bx-ck { transform: scale(.88); }
+.ui-new #page-summary .bx-ck { width: 28px; height: 28px; border-width: 2px; transition: background .2s, border-color .2s, color .2s, transform .12s; }
+.ui-new #page-summary .bx-ck .ic { width: 16px; height: 16px; }
+.ui-new #page-summary .bx-n { min-width: 2.6em; text-align: right; }
+/* 裏：左にお弁当名・オプション・金額、右に名前 */
+.ui-new #page-summary .bx-b { gap: 8px; }
+.ui-new #page-summary .bx-bl { flex: 0 0 34%; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.ui-new #page-summary .bx-bl .bx-bm { font-size: 13px; font-weight: 900; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-new #page-summary .bx-bl .bx-s { font-size: 11px; gap: 1px 3px; }
+.ui-new #page-summary .bx-bl .opt-tag, .ui-new #page-summary .bx-bl .tag { font-size: 10px; }
+/* 名前のバランス：×がないときは左右の余白をそろえる。代理の［ ］は小さく。「ほか○人」は色を付ける */
+.ui-new #page-summary .bp.nodel { padding: 0 10px; }
+.ui-new #page-summary .bp .proxy { font-size: 10px; margin-left: 1px; }
+.ui-new #page-summary .bp-more { background: var(--primary-weak); color: var(--pri-deep); box-shadow: none; padding: 0 11px; }
+/* 名前を全部出すボタン（合計の行・ゴミ箱の左） */
+.ui-new #page-summary .names-all { flex-shrink: 0; width: 36px; height: 36px; border-radius: 50%; border: none; background: var(--card); color: var(--primary); box-shadow: 0 1px 5px rgba(31, 50, 90, .14); display: inline-flex; align-items: center; justify-content: center; padding: 0; transition: background .2s, color .2s; }
+.ui-new #page-summary .names-all .ic { width: 19px; height: 19px; }
+.ui-new #page-summary .names-all.on { background: var(--primary); color: var(--on-primary, #fff); }
+.names-all { display: none; }
+.ui-new .names-all { display: inline-flex; }
+/* 別ページ（ほか○人・まとめて取消）：名前は横に並べ、名前そのものを押して選ぶ */
+.pp-top { position: sticky; top: -1px; z-index: 2; display: flex; align-items: center; gap: 6px; background: var(--card); padding: 2px 0 8px; margin-bottom: 4px; border-bottom: 1px solid var(--line); }
+.pp-cnt { flex: 1; font-size: 13px; font-weight: 800; color: var(--sub); }
+.pp-cnt b { font-size: 17px; color: var(--danger); margin: 0 2px; }
+.pp-shop { display: flex; align-items: center; gap: 6px; margin: 12px 0 4px; padding: 6px 10px; border-radius: 10px; background: var(--primary-weak); color: var(--pri-deep); font-weight: 900; font-size: 14px; }
+.pp-shop.none { background: var(--soft2); color: var(--sub); }
+.pp-g { padding: 6px 2px 8px; border-bottom: 1px dashed var(--line2); }
+.pp-g:last-child { border-bottom: none; }
+.pp-gh { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 5px; font-size: 14px; margin-bottom: 6px; }
+.pp-gh b { font-weight: 900; }
+.pp-p { font-size: 12px; color: var(--sub); font-weight: 700; }
+.pp-c { margin-left: auto; font-size: 13px; font-weight: 900; }
+.pp-ns { display: flex; flex-wrap: wrap; gap: 6px; }
+.pp-n { display: inline-flex; align-items: center; gap: 3px; height: 34px; border-radius: 99px; border: 1.5px solid var(--line2); background: var(--card); color: var(--ink); padding: 0 13px; font-family: inherit; font-size: 14px; transition: background .15s, border-color .15s, color .15s; }
+.pp-n b { font-weight: 800; }
+.pp-n small { font-size: 10.5px; color: var(--sub); }
+.pp-n.on { background: var(--danger-weak); border-color: var(--danger); color: var(--danger); }
+.pp-n:disabled { opacity: 1; }
+
+/* ===== v1.25.0 設定：修正は押した行のすぐ下、追加は「＋追加」のすぐ下に入力欄が開く ===== */
+.admin-list > li.edit-li { display: block; padding: 4px 0 10px; border-bottom: 1px solid var(--line); }
+.admin-list:has(.edit-li) { max-height: none; overflow: visible; }
+.admin-list > li.editing { background: var(--primary-weak); border-radius: 10px; }
+.ui-new #page-admin .admin-list > li.editing { background: var(--primary-weak); }
+.add-btn { margin: 0 0 8px; }
+.add-slot { margin: 0 0 10px; }
+.form.iform { background: var(--soft, #faf8f5); border-radius: 12px; padding: 12px; box-shadow: 0 0 0 2px var(--primary); animation: iform-in .28s var(--ease-out) both; }
+.editing-banner.add { background: var(--primary-weak); color: var(--pri-deep); }
+@keyframes iform-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .form.iform { animation: none; } }
+.ui-new #page-admin .form.iform { background: var(--card) !important; box-shadow: 0 0 0 2px var(--primary), 0 1px 8px rgba(31, 50, 90, .08); }
+.ui-new #page-admin .add-btn { border-style: dashed; }
+
+/* ===== v1.26.0 注文画面 ===== */
+/* 「今日は注文しない／明日以降の予約はこちら」と「予約する日は不要／予約をやめる」の行の高さをそろえる */
+.ui-new #page-order .home-foot .btn, .ui-new #page-order .home-foot .res-btn { min-height: 40px; height: 40px; border-radius: 99px; }
+.home-foot .btn { height: 46px; }
+/* 予約モードの札は、ゆっくり光ったり消えたりする（明るさだけが変わり、位置は動かない。端末の「動きを減らす」がオンでも光る） */
+.one-line.res-who .rt { position: relative; overflow: visible; }
+.one-line.res-who .rt::before, .one-line.res-who .rt::after { content: ''; position: absolute; inset: 0; border-radius: 99px; border: 2px solid #e2a500; opacity: 0; pointer-events: none; animation: call-ripple-in 1.8s ease-out infinite; }
+.one-line.res-who .rt::after { animation-delay: .9s; }
+/* 休みのお店は選べない（押すと「予約はここから」の案内） */
+.shop-pick.off, .shop-tab.off { cursor: not-allowed; }
+/* 「予約はここから」の案内：ボタンの上に下向きの矢印、ボタンが跳ねる（次に画面を押すまで） */
+.hint-hop { position: relative; overflow: visible !important; animation: hint-hop 1.1s ease-in-out infinite; z-index: 3; }
+@keyframes hint-hop { 0%, 40%, 100% { transform: translateY(0); } 12% { transform: translateY(-7px); } 22% { transform: translateY(0); } 30% { transform: translateY(-4px); } }
+.hint-arrow { position: absolute; left: 50%; bottom: calc(100% + 4px); display: flex; flex-direction: column; align-items: center; margin-left: -12px; color: var(--em); pointer-events: none; }
+/* 矢印がお店のカードの下に隠れないように、下の行ごと前に出す */
+.sl-foot:has(.hint-hop), .home-foot:has(.hint-hop), .foot-bar:has(.hint-hop) { position: relative; z-index: 30; overflow: visible; }
+.hint-arrow .ic { width: 24px; height: 24px; stroke-width: 3; }
+.hint-arrow .ic + .ic { margin-top: -14px; }
+
+
+/* ===== v1.26.0 設定 › UI：タブで分ける・自分の色の「使う」ボタンを目立たせる ===== */
+.cc-reset-row { align-items: center; gap: 8px; margin-top: 8px; }
+.cc-reset-row .small { flex: 1; min-width: 0; line-height: 1.4; }
+.cc-use { margin-top: 14px; padding-top: 14px; border-top: 2px dashed var(--line2); }
+.cc-use .btn.xl { min-height: 56px; font-size: 17px; }
+.cc-using { display: flex; align-items: center; justify-content: center; gap: 5px; margin-bottom: 8px; font-size: 13px; font-weight: 800; color: var(--ok-deep, var(--pri-deep)); }
+.cc-use-tag { margin-left: 4px; font-size: 10.5px; font-weight: 900; background: var(--ok); color: var(--on-ok-btn, #fff); border-radius: 99px; padding: 1px 6px; }
+#page-admin .ui-sub > button { white-space: nowrap; font-size: 12.5px; padding-left: 4px; padding-right: 4px; gap: 3px; min-width: 0; }
+#page-admin .ui-sub > button .ic { width: 14px; height: 14px; flex-shrink: 0; }
+
+/* ===== v1.28.0 設定：情報修正・UI の中のタブは、上のタブとの間のすき間をタブ自身の余白にする（貼り付くときに上へずれない） ===== */
+#page-admin .sticky-tabs:has(+ .edit-sub) { margin-bottom: 0; }
+#page-admin .sticky-tabs + .edit-sub { padding-top: 16px; }
+
+/* ===== v1.28.0 新しい形：発注一覧のお弁当の行は、お店の名前の文字の左端にそろえて一段下げる ===== */
+.ui-new #page-summary .shop-card:not(.none) .bx { margin-left: 35px; }
+.ui-new #page-summary .shop-card.none .people { padding-left: 32px; }
+/* 注文なしの人の名前：お弁当の行の名前と同じ形（左右の余白をそろえる。×があるときは×の分だけ右を詰める） */
+.ui-new #page-summary .shop-card.none .person { display: inline-flex; align-items: center; gap: 2px; height: 30px; padding: 0 12px; font-size: 13.5px; }
+.ui-new #page-summary .shop-card.none .person > b { padding: 0 !important; font-weight: 800; }
+.ui-new #page-summary .shop-card.none .person:has(.del) { padding: 0 3px 0 12px; }
+.ui-new #page-summary .shop-card.none .person .del { width: 24px; height: 24px; border: none; background: none; color: var(--danger); display: inline-flex; align-items: center; justify-content: center; padding: 0; border-radius: 50%; margin: 0; }
+.ui-new #page-summary .shop-card.none .person .proxy { font-size: 10px; margin: 0 !important; }
+
+/* 注文画面：「まずはお店を選んでください」「予約するお店を選んでください」は、お店が多くてスクロールしても上に固定 */
+.sl-scroll .shop-frame .shop-hl { position: sticky; top: -4px; z-index: 6; background: var(--bg); margin: 0 -10px 10px; padding: 8px 10px 6px; }
+.ui-new .sl-scroll .shop-frame .shop-hl { background: var(--bg); margin: 0 -5px 12px; padding: 6px 7px 6px; }
+/* 設定の一覧：入力欄を開け閉めしたとき、ブラウザが勝手にスクロール位置を調整しないように（押したときの位置へ正確に戻す） */
+#page-admin, #page-admin .admin-list { overflow-anchor: none; }

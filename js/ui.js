@@ -8,15 +8,25 @@ const root = () => document.getElementById('overlayRoot');
 
 /* ---------- 画面下の短い通知 ---------- */
 
+const TOAST_MAX = 2; // 一度に出しておくお知らせは2つまで。それより多くなったら古いものから消す
+function dropToast(t) {
+  if (t.__gone) return;
+  t.__gone = true;
+  clearTimeout(t.__timer);
+  t.classList.remove('show');
+  setTimeout(() => t.remove(), 300);
+}
 export function toast(message, kind) {
   const area = document.getElementById('toastArea');
   const el = document.createElement('div');
   el.className = 'toast ' + (kind || '');
-  const ic = kind === 'error' ? 'alert' : kind === 'ok' ? 'checkCircle' : 'info';
+  const ic = kind === 'error' ? 'alert' : kind === 'ok' ? 'checkCircle' : kind === 'cancel' ? 'xCircle' : 'info';
   el.innerHTML = icon(ic) + '<span>' + esc(message) + '</span>';
   area.appendChild(el);
+  const live = [...area.children].filter((t) => !t.__gone);
+  live.slice(0, Math.max(0, live.length - TOAST_MAX)).forEach(dropToast);
   requestAnimationFrame(() => el.classList.add('show'));
-  setTimeout(() => { el.classList.remove('show'); setTimeout(() => el.remove(), 300); }, kind === 'error' ? 4500 : 2600);
+  el.__timer = setTimeout(() => dropToast(el), kind === 'error' ? 4500 : 2600);
 }
 
 /* ---------- ダイアログ（下からせり上がるシート） ---------- */
@@ -34,20 +44,24 @@ export function openSheet(opt) {
   const acts = (opt.actions || []).map((a, i) =>
     `<button type="button" class="btn ${a.kind || 'ghost'}" data-sheet-action="${i}" ${a.disabled ? 'disabled' : ''}>${a.icon ? icon(a.icon) : ''}<span>${esc(a.label)}</span></button>`).join('');
   wrap.innerHTML = `
-    <div class="sheet ${opt.wide ? 'wide' : ''}" role="dialog" aria-modal="true">
+    <div class="sheet ${opt.wide ? 'wide' : ''} ${opt.cls || ''}" role="dialog" aria-modal="true">
       ${opt.title ? `<div class="sheet-head"><h3>${opt.titleHtml || esc(opt.title)}</h3>${opt.dismissible === false ? '' : `<button type="button" class="icon-btn" data-sheet-close aria-label="閉じる">${icon('x')}</button>`}</div>` : ''}
       <div class="sheet-body">${opt.html || ''}</div>
       ${acts ? `<div class="sheet-actions ${(opt.actions || []).length > 2 ? 'stack' : ''}">${acts}</div>` : ''}
     </div>`;
   const handle = { el: wrap, close };
   function close(result) {
+    if (wrap.classList.contains('closing')) return; // 2回閉じない（onClose も1回だけ）
     const i = stack.indexOf(handle);
     if (i >= 0) stack.splice(i, 1);
+    wrap.classList.add('closing'); // 下へ沈んで閉じる
     wrap.classList.remove('show');
-    setTimeout(() => wrap.remove(), 200);
+    setTimeout(() => wrap.remove(), 240);
     if (opt.onClose) opt.onClose(result);
   }
   wrap.addEventListener('click', (ev) => {
+    // 閉じ始めたシートのボタンは受け付けない（「確定する」を素早く2回押しても1回分だけ）
+    if (wrap.classList.contains('closing')) return;
     if (ev.target === wrap && opt.dismissible !== false) { close(null); return; }
     const closeBtn = ev.target.closest('[data-sheet-close]');
     if (closeBtn) { close(null); return; }
@@ -63,6 +77,7 @@ export function openSheet(opt) {
   });
   root().appendChild(wrap);
   stack.push(handle);
+  void wrap.offsetHeight; // 最初の位置を確定させてから動かす（でないと、下から出ずにパッと出ることがある）
   requestAnimationFrame(() => wrap.classList.add('show'));
   return handle;
 }
@@ -140,6 +155,26 @@ export function promptPin(message) {
       if (e.key === 'Enter') { done = true; resolve(input.value.trim()); h.close('ok'); }
     });
   });
+}
+
+/* ---------- アニメーションの小さな道具 ---------- */
+
+/** 要素に一度だけアニメーション用のクラスを付ける（終わったら外す） */
+export function animate(el, cls) {
+  if (!el) return;
+  el.classList.remove(cls);
+  void el.offsetWidth; // もう一度最初から動かすため
+  el.classList.add(cls);
+  el.addEventListener('animationend', function done(e) {
+    if (e.target !== el) return;
+    el.classList.remove(cls);
+    el.removeEventListener('animationend', done);
+  });
+}
+
+/** 受付番号を1文字ずつ出すための HTML */
+export function receiptHtml(no) {
+  return String(no || '').split('').map((c, i) => `<span class="ch" style="--i:${i}">${esc(c)}</span>`).join('');
 }
 
 /* ---------- 処理中の表示（画面全体を覆い、二重操作を防ぐ） ---------- */

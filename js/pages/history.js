@@ -3,19 +3,23 @@
  */
 import { state, shop, member, visibleShops, isAdmin, isAdminDevice, paymentPaid } from '../store.js';
 import { write } from '../api.js';
-import { esc, todayKey, ymOf, fmtMD, fmtFull, yen, shortName, parseKey, WEEK } from '../util.js';
+import { esc, todayKey, ymOf, fmtMD, fmtFull, yen, shortName, parseKey, WEEK, monthStart } from '../util.js';
 import { icon } from '../icons.js';
-import { openSheet, confirmBox, withBusy, retryProgress, showError, toast, alertBox } from '../ui.js';
+import { openSheet, confirmBox, withBusy, retryProgress, showError, toast, alertBox, animate } from '../ui.js';
 import { ensureAdmin } from '../guard.js';
 import { optTags, calendarHtml, monthSeg, monthKeyOfIdx } from './shared.js';
+import { reelSwap, reelHtml, pad2 } from '../reel.js';
+import { countTotal } from '../countUp.js';
+import { playRank, keepShining } from '../rankFx.js';
 
 let el = null;
 let tab = 'personal';
 let monthIdx = 1;
 let memberId = '';
 let storeShopId = '';
-let storeView = 'calendar';
 let pendingPay = [];   // 支払・請求の未保存の変更
+// 次の描画で付けるアニメーション（操作したときだけ）
+const fx = { scroll: '', pop: '' };
 
 export const historyPage = {
   id: 'history',
@@ -23,6 +27,8 @@ export const historyPage = {
     el = root;
     el.addEventListener('click', onClick);
     el.addEventListener('change', onChange);
+    el.addEventListener('touchstart', onTouchStart, { passive: true });
+    el.addEventListener('touchend', onTouchEnd, { passive: true });
   },
   show() {
     if (!isAdminDevice()) memberId = state.me || '';
@@ -45,6 +51,74 @@ function render() {
   else if (tab === 'store') h += renderStore();
   else h += renderPay();
   el.innerHTML = h;
+  afterRender();
+}
+
+/** 人・お店を選んだとき：画面全体は描き直さない。上の並び（横スクロール）はそのまま残し、選んだ印と下の部分だけ入れ替える */
+function renderBelowPicker() {
+  if (!el || !state.snap || tab === 'pay') { render(); return; }
+  const tmp = document.createElement('div');
+  tmp.innerHTML = tab === 'personal' ? renderPersonal() : renderStore();
+  const isPicker = (n) => n.classList && (n.classList.contains('pick-row') || n.classList.contains('scroll-x'));
+  const olds = [...el.children].slice(1); // 先頭は 個人別・店舗別 のタブ
+  const news = [...tmp.children];
+  if (olds.length !== news.length || !olds.length || !isPicker(olds[0]) || !isPicker(news[0])) { render(); return; }
+  const sel = tab === 'personal' ? memberId : storeShopId;
+  olds[0].querySelectorAll('.pill[data-id]').forEach((b) => b.classList.toggle('sel', b.getAttribute('data-id') === sel));
+  for (let i = 1; i < olds.length; i++) el.replaceChild(news[i], olds[i]);
+  // 選んだ人・お店が端で切れているときだけ、見えるところまで少し寄せる
+  const sx = olds[0].classList.contains('scroll-x') ? olds[0] : olds[0].querySelector('.scroll-x');
+  const pill = sx && sx.querySelector('.pill.sel');
+  if (pill) {
+    const a = sx.getBoundingClientRect(), b = pill.getBoundingClientRect();
+    const d = b.left < a.left + 8 ? b.left - a.left - 8 : b.right > a.right - 8 ? b.right - a.right + 8 : 0;
+    if (Math.abs(d) > 1) sx.scrollBy({ left: d, behavior: 'smooth' });
+  }
+  afterRender();
+}
+
+function afterRender() {
+  countTotals();
+  updateFaceBtn();
+  faceBusy = false;
+  // 新しい形：月の文字はスロットのリールのように縦に入れ替わる（次の月＝下から上がる）
+  if (prevMonIdx !== null && prevMonIdx !== monthIdx) reelSwap(el.querySelector('.mn-m'), [pad2(monthNoOf(prevMonIdx)), '月'], [pad2(monthNoOf(monthIdx)), '月'], monthIdx > prevMonIdx ? 1 : -1);
+  prevMonIdx = monthIdx;
+  const rankFace = tab !== 'pay' && el.querySelector('.face.rank .rk-list');
+  const nuRank = rankFace && isNewUi();
+  if (nuRank && !rankSeen.has(tab)) revealRank(rankFace, 120); // 新しい形：アプリを開いて初回だけ
+  else if (nuRank) keepShining(rankFace, 0);
+  else if (fx.scroll && rankFace && !nuRank) revealRank(rankFace, 120); // ランキング面で月や人を変えたときは、もう一度下から出す
+  else if (fx.scroll) { animate(el.querySelector('.page-scroll'), fx.scroll); animate(el.querySelector('.sum-mini'), 'swap'); }
+  if (fx.pop) animate(el.querySelector(fx.pop), 'pop');
+  fx.scroll = ''; fx.pop = '';
+}
+
+/** 新しい形：大きな合計をカウントアップ（タブごとに、アプリを開いて初回だけ。取消などで変わったら短く。月・人・お店を変えたときは動かさない） */
+function countTotals() {
+  const num = (n) => Number(String(n.textContent).replace(/[^\d-]/g, '')) || 0;
+  const node = tab === 'pay' ? el.querySelector('.pay-total .price') : el.querySelector('.face .sum-mini .price.big');
+  if (!node) return;
+  const ctx = monthIdx + '|' + (tab === 'personal' ? memberId : tab === 'store' ? storeShopId : '');
+  countTotal(node, 'history:' + tab, ctx, num(node));
+}
+
+/* ---------- 新しい形（お試し）だけで使う部品。今の形では CSS で隠す ---------- */
+let prevMonIdx = null;
+function monthNoOf(i) { return parseKey(monthStart(todayKey(), i - 1)).getMonth() + 1; }
+/** 「‹ 12月 ›」：前月・今月・翌月の3つの中を矢印で動く（今の形の月の切り替えと同じ data-act="month"） */
+function monthNavNew() {
+  const t = todayKey();
+  const m = parseKey(monthStart(t, monthIdx - 1)).getMonth() + 1;
+  const arrow = (i, dir) => i < 0 || i > 2
+    ? `<span class="mn-ar off">${icon(dir < 0 ? 'chevronLeft' : 'chevronRight')}</span>`
+    : `<button type="button" class="mn-ar" data-act="month" data-i="${i}" aria-label="${dir < 0 ? '前の月' : '次の月'}">${icon(dir < 0 ? 'chevronLeft' : 'chevronRight')}</button>`;
+  return `<div class="mnav">${arrow(monthIdx - 1, -1)}<b class="mn-m">${reelHtml([pad2(m), '月'])}</b>${arrow(monthIdx + 1, 1)}</div>`;
+}
+/** カレンダー／ランキングの切り替え（アイコン2つ） */
+function faceSwitchNew() {
+  const f = faces[tab === 'store' ? 'store' : 'personal'];
+  return `<div class="fsw" data-mv-key="history-fsw-${tab}"><button type="button" class="${f === 'cal' ? 'on' : ''}" data-act="faceTo" data-f="cal" aria-label="カレンダー">${icon('calendar', 'sm')}</button><button type="button" class="${f === 'rank' ? 'on' : ''}" data-act="faceTo" data-f="rank" aria-label="ランキング">${icon('barChart', 'sm')}</button></div>`;
 }
 
 /* ---------- 個人別 ---------- */
@@ -52,21 +126,41 @@ function render() {
 function renderPersonal() {
   let h = '';
   if (isAdminDevice()) {
-    h += `<div class="scroll-x tight">${state.members.map((m) => `<button type="button" class="pill ${m.id === memberId ? 'sel' : ''}" data-act="member" data-id="${esc(m.id)}">${esc(shortName(m.name))}</button>`).join('')}</div>`;
+    h += `<div class="pick-row"><button type="button" class="list-btn" data-act="memberList">${icon('list', 'sm')}一覧</button>
+      <div class="scroll-x tight">${state.members.map((m) => `<button type="button" class="pill ${m.id === memberId ? 'sel' : ''}" data-act="member" data-id="${esc(m.id)}">${esc(shortName(m.name))}</button>`).join('')}</div></div>`;
   }
-  h += monthSeg('month', monthIdx);
+  // 月の切り替えは店舗別と同じ大きさ・位置。右にランキング⇔カレンダーの切り替え
+  h += `<div class="toolbar">${monthSeg('month', monthIdx)}${monthNavNew()}<div class="tb-right">${memberId ? '<button type="button" class="btn sm outline face-btn" data-act="faceBtn"></button>' + faceSwitchNew() : ''}</div></div>`;
   if (!memberId) return h + `<div class="page-scroll"><div class="empty">${icon('user')}名前を選んでください</div></div>`;
+  return h + `<div class="face-vp">${faceHtml(faces.personal)}</div>`;
+}
+
+/** 個人別の表示中の月の注文 */
+function personalData() {
   const m = member(memberId);
   const mk = monthKeyOfIdx(monthIdx);
   const ym = ymOf(mk);
   const list = state.orders.filter((o) => o.memberId === memberId && ymOf(o.date) === ym);
+  return { m, mk, ym, list, monthNo: parseKey(mk).getMonth() + 1 };
+}
+
+/** 面（カレンダー／ランキング）の中身。横にスライドさせるのは、この中（名前・合計の帯も含む） */
+function faceHtml(f) {
+  if (tab === 'store') {
+    const d = storeData();
+    return f === 'rank' ? `<div class="face rank">${storeRankHtml(d)}</div>` : `<div class="face">${storeCalendarHtml(d)}</div>`;
+  }
+  const d = personalData();
+  return f === 'rank' ? `<div class="face rank">${personalRankHtml(d)}</div>` : `<div class="face">${calendarFaceHtml(d)}</div>`;
+}
+
+function calendarFaceHtml({ m, mk, ym, list, monthNo }) {
   const total = list.reduce((a, o) => a + o.price, 0);
   const ppo = list.filter((o) => isPPO(o.shopId)).reduce((a, o) => a + o.price, 0);
   const monthly = total - ppo;
   const paid = paymentPaid(ym, '個人', memberId);
-  const monthNo = parseKey(mk).getMonth() + 1;
   // 合計は2行に詰める（総合計・月払い・都度払い・集金状況）
-  h += `<div class="sum-mini">
+  let h = `<div class="sum-mini">
       <div class="r1">${icon('user', 'sm')}<b>${esc(shortName(m ? m.name : (list[0] || {}).name || ''))}</b><span class="muted">${monthNo}月 ${list.filter((o) => !o.isNone).length}個</span><span class="grow"></span><span class="muted small">合計</span><b class="price big">${yen(total)}</b></div>
       <div class="r2"><span>${icon('wallet', 'sm')}月払い <b>${yen(monthly)}</b> ${paid ? `<span class="badge ok">${icon('check')}集金済</span>` : '<span class="badge ng">未集金</span>'}</span>
         <span>${icon('yen', 'sm')}都度払い <b>${yen(ppo)}</b> <span class="badge gray">支払済</span></span></div></div>`;
@@ -85,6 +179,147 @@ function renderPersonal() {
     });
   }
   return h + `<div class="page-scroll">${body}</div>`;
+}
+
+/* ---------- ランキング面（その月のお弁当を全部、多い順。同じ回数は同じ順位） ---------- */
+function personalRankHtml({ list, monthNo }) {
+  const cnt = {};
+  list.forEach((o) => {
+    if (o.isNone) return;
+    const k = o.shopId + '|' + o.menu;
+    (cnt[k] = cnt[k] || { n: 0, menu: o.menu, sub: o.shopName }).n++;
+  });
+  return rankListHtml(Object.values(cnt), `${monthNo}月に頼んだお弁当`, '個');
+}
+
+/** 店舗別：そのお店のその月のお弁当（全員分）。小さい字は注文した人数 */
+function storeRankHtml(d) {
+  const cnt = {};
+  d.list.forEach((o) => {
+    if (o.isNone) return;
+    const c = (cnt[o.menu] = cnt[o.menu] || { n: 0, menu: o.menu, people: new Set() });
+    c.n++; c.people.add(o.memberId);
+  });
+  const rows = Object.values(cnt).map((c) => ({ n: c.n, menu: c.menu, sub: `${c.people.size}人が注文` }));
+  const s = shop(storeShopId);
+  return rankListHtml(rows, `${parseKey(d.mk).getMonth() + 1}月の${esc(s ? s.name : '')}の人気`, '個');
+}
+
+function rankListHtml(rows, title, unit) {
+  rows.sort((a, b) => b.n - a.n);
+  if (!rows.length) return `<div class="page-scroll"><div class="empty">${icon('barChart')}この月の注文はありません</div></div>`;
+  let rank = 0, prev = -1;
+  rows.forEach((r, i) => { if (r.n !== prev) { rank = i + 1; prev = r.n; } r.rank = rank; });
+  const max = rows[0].n;
+  const sum = rows.reduce((a, r) => a + r.n, 0);
+  return `<div class="page-scroll"><div class="rk-head">${icon('barChart', 'sm')}${title}<span>${rows.length}種類・${sum}${unit}</span></div>
+    <div class="rk-list">${rows.map((r) => `<div class="rk-row ${r.rank <= 3 ? 'top r' + r.rank : ''}" data-rank="${r.rank}">
+      ${r.rank === 1 ? '<span class="rk-shn" aria-hidden="true"></span>' : ''}<span class="no">${r.rank}</span><span class="nm"><b>${esc(r.menu)}</b><small>${esc(r.sub)}</small></span>
+      <span class="bar"><i style="width:${Math.max(6, Math.round(r.n / max * 100))}%"></i></span><span class="cnt">${r.n}回</span></div>`).join('')}</div></div>`;
+}
+
+/* 新しい形：ランキングはアプリを開いて初回だけ動かす（個人別・店舗別それぞれ）。
+   ランキングのところをタップすると、もう一度再生する（再生中のタップは受け付けない） */
+const isNewUi = () => document.documentElement.classList.contains('ui-new');
+const rankSeen = new Set();
+let rankBusyUntil = 0;
+/** 新しい形：順位の丸いバッジを下の順位から叩きつけるように置き、お弁当名が遅れて出る。1位は溜めてから出て光が走る（rankFx.js） */
+function revealRankNew(listEl, base) {
+  rankSeen.add(tab);
+  const ms = playRank(listEl, base);
+  rankBusyUntil = Date.now() + ms;
+  keepShining(listEl, ms);
+}
+
+/** 下の順位から順に出す。4位以下はさっと、3位→2位→1位はゆっくり（1位の前は少しためる） */
+function revealRank(listEl, base) {
+  if (!listEl) return;
+  if (isNewUi()) { revealRankNew(listEl, base); return; }
+  const rows = [...listEl.querySelectorAll('.rk-row')];
+  const low = rows.filter((r) => Number(r.dataset.rank) > 3).reverse();
+  const gap = low.length ? Math.min(90, Math.round(900 / low.length)) : 0;
+  let t = base;
+  low.forEach((r, i) => { r.style.setProperty('--d', (t + i * gap) + 'ms'); });
+  t += low.length * gap + (low.length ? 250 : 0);
+  [3, 2, 1].forEach((k) => {
+    const g = rows.filter((r) => Number(r.dataset.rank) === k);
+    if (!g.length) return;
+    if (k === 1) t += 300;
+    g.forEach((r) => r.style.setProperty('--d', t + 'ms'));
+    t += 700;
+  });
+  listEl.classList.remove('rk-reveal');
+  void listEl.offsetWidth;
+  listEl.classList.add('rk-reveal');
+}
+
+/** カレンダー ⇔ ランキング を横スライドで切り替える。dir='l' は右から入ってくる（左へ流れる）、'r' はその逆 */
+const faces = { personal: 'cal', store: 'cal' };
+let faceBusy = false;
+function switchFace(to, dir) {
+  const key = tab === 'store' ? 'store' : 'personal';
+  if (to === faces[key] || faceBusy) return;
+  dir = dir || (to === 'rank' ? 'l' : 'r');
+  faces[key] = to;
+  updateFaceBtn();
+  const vp = el.querySelector('.face-vp');
+  if (!vp) { render(); return; }
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const old = vp.firstElementChild;
+  const tmp = document.createElement('div');
+  tmp.innerHTML = faceHtml(to);
+  const nf = tmp.firstElementChild;
+  const play = to === 'rank' && (!isNewUi() || !rankSeen.has(tab));
+  if (reduce || !old) {
+    vp.innerHTML = ''; vp.appendChild(nf);
+    if (play) revealRank(nf.querySelector('.rk-list'), 0);
+    else if (to === 'rank' && isNewUi()) keepShining(nf.querySelector('.rk-list'), 0);
+    return;
+  }
+  faceBusy = true;
+  vp.appendChild(nf);
+  old.classList.add('face-out-' + dir);
+  nf.classList.add('face-in-' + dir);
+  if (play) revealRank(nf.querySelector('.rk-list'), 280); // 滑り終わる頃から出し始める
+  else if (to === 'rank' && isNewUi()) keepShining(nf.querySelector('.rk-list'), 0);
+  let finished = false;
+  const done = () => { if (finished) return; finished = true; old.remove(); nf.classList.remove('face-in-' + dir); faceBusy = false; };
+  nf.addEventListener('animationend', (ev) => { if (ev.target === nf) done(); });
+  setTimeout(done, 600); // 念のため
+}
+
+/** 切り替えボタン：カレンダーを見ているときは「ランキング」、ランキングのときは「カレンダー」（個人別・店舗別とも） */
+function updateFaceBtn() {
+  const b = el.querySelector('[data-act="faceBtn"]');
+  if (!b) return;
+  const rank = faces[tab === 'store' ? 'store' : 'personal'] === 'rank';
+  b.innerHTML = icon(rank ? 'calendar' : 'barChart') + `<span>${rank ? 'カレンダー' : 'ランキング'}</span>`;
+  el.querySelectorAll('[data-act="faceTo"]').forEach((x) => x.classList.toggle('on', (x.getAttribute('data-f') === 'rank') === rank));
+  b.setAttribute('aria-label', rank ? 'カレンダーにする' : 'ランキングにする');
+}
+
+/* 面を左右のフリックで切り替える。どちら向きでも入れ替わり、フリックした向きに流れる（画面の端からは拾わない＝スマホの「戻る」操作） */
+let fl = null;
+function onTouchStart(e) {
+  fl = null;
+  // 上のタブ・名前やお店の札（横にスクロールする）・入力欄の上では、タブの移動にしない
+  if (e.touches.length !== 1 || e.target.closest('.seg, .scroll-x, input, select, textarea, .sheet-backdrop')) return;
+  const x = e.touches[0].clientX;
+  if (x < 24 || x > window.innerWidth - 24) return;
+  fl = { x, y: e.touches[0].clientY, t: Date.now() };
+}
+function onTouchEnd(e) {
+  if (!fl || e.changedTouches.length !== 1) { fl = null; return; }
+  const dx = e.changedTouches[0].clientX - fl.x, dy = e.changedTouches[0].clientY - fl.y;
+  const quick = Date.now() - fl.t < 700;
+  fl = null;
+  if (!quick || Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+  // 左右に払うと上のタブを移動（個人別 → 店舗別 → 支払・請求 → 個人別 と一周。支払・請求は管理者の端末だけ）
+  const tabs = ['personal', 'store'].concat(isAdminDevice() ? ['pay'] : []);
+  const i = tabs.indexOf(tab);
+  const next = tabs[(i + (dx < 0 ? 1 : -1) + tabs.length) % tabs.length];
+  const b = el.querySelector(`#page-history > .seg [data-t="${next}"], .seg [data-act="tab"][data-t="${next}"]`);
+  if (b) b.click(); // タブを押したのと同じ（支払・請求の管理者確認・印の動きも同じ）
 }
 
 function dayDetails(title, list) {
@@ -118,7 +353,7 @@ async function cancelOrder(orderId) {
   if (!await confirmBox('', { title: '取消の確認', html, okLabel: '取り消す', danger: true })) return;
   const r = await withBusy('取消中...', () => write('cancelOrder', { orderId, operatorId: state.me }, { label: '取消', onProgress: retryProgress }));
   if (r.err) { await showError(r.err); render(); return; }
-  toast(r.data.message, 'ok');
+  toast(r.data.message, 'cancel');
   render();
 }
 
@@ -148,31 +383,23 @@ function groupByLabel(list) {
 function renderStore() {
   const d = storeData();
   let h = `<div class="scroll-x tight">${d.shops.map((x) => `<button type="button" class="pill ${x.id === storeShopId ? 'sel' : ''}" data-act="storeShop" data-id="${esc(x.id)}">${esc(x.name)}</button>`).join('')}</div>`;
-  h += `<div class="toolbar">${monthSeg('month', monthIdx)}
-      <button type="button" class="icon-btn boxed" data-act="storeView" aria-label="${storeView === 'calendar' ? 'リスト表示' : 'カレンダー表示'}" title="${storeView === 'calendar' ? 'リスト表示' : 'カレンダー表示'}">${icon(storeView === 'calendar' ? 'list' : 'calendar')}</button>
-      <button type="button" class="icon-btn boxed" data-act="print" aria-label="印刷" title="印刷">${icon('printer')}</button></div>`;
+  h += `<div class="toolbar">${monthSeg('month', monthIdx)}${monthNavNew()}
+      <div class="tb-right"><button type="button" class="btn sm outline face-btn" data-act="faceBtn"></button>${faceSwitchNew()}
+      <button type="button" class="icon-btn boxed" data-act="print" aria-label="印刷" title="印刷">${icon('printer')}</button></div></div>`;
   if (!storeShopId) return h + '<div class="page-scroll"><div class="empty">お店がありません</div></div>';
+  return h + `<div class="face-vp">${faceHtml(faces.store)}</div>`;
+}
+
+function storeCalendarHtml(d) {
   const s = shop(storeShopId);
   const paid = paymentPaid(d.ym, '店舗', storeShopId);
-  h += `<div class="sum-mini"><div class="r1">${icon('store', 'sm')}<b class="shopname">${esc(s.name)}</b><span class="muted small">${d.list.length}個</span><span class="grow"></span><b class="price big">${yen(d.total)}</b>
+  const h = `<div class="sum-mini"><div class="r1">${icon('store', 'sm')}<b class="shopname">${esc(s.name)}</b><span class="muted small">${d.list.length}個</span><span class="grow"></span><b class="price big">${yen(d.total)}</b>
       ${paid ? `<span class="badge ok">${icon('check')}支払済</span>` : '<span class="badge ng">未支払</span>'}</div></div>`;
-  let body;
-  if (storeView === 'calendar') {
-    body = calendarHtml(d.mk, (k) => {
-      const os = d.byDay[k];
-      if (!os) return {};
-      return { html: `<span class="cnt">${os.length}件</span><span class="yen">${os.reduce((a, o) => a + o.price, 0).toLocaleString()}円</span>`, act: `data-act="storeDay" data-k="${k}"` };
-    });
-  } else {
-    const days = Object.keys(d.byDay).sort();
-    body = `<table class="inv"><thead><tr><th>日付</th><th>お弁当</th><th class="p">小計</th></tr></thead><tbody>`;
-    if (!days.length) body += `<tr><td colspan="3" class="center faint" style="padding:20px">注文がありません</td></tr>`;
-    days.forEach((k) => {
-      const os = d.byDay[k];
-      body += `<tr><td class="d">${fmtMD(k)}</td><td>${groupByLabel(os).map((g) => `<div>${esc(g.menu)}${optTags(g.options)} (${g.price}円) × ${g.count}個</div>`).join('')}</td><td class="p price">${yen(os.reduce((a, o) => a + o.price, 0))}</td></tr>`;
-    });
-    body += '</tbody></table>';
-  }
+  const body = calendarHtml(d.mk, (k) => {
+    const os = d.byDay[k];
+    if (!os) return {};
+    return { html: `<span class="cnt">${os.length}件</span><span class="yen">${os.reduce((a, o) => a + o.price, 0).toLocaleString()}円</span>`, act: `data-act="storeDay" data-k="${k}"` };
+  });
   return h + `<div class="page-scroll">${body}</div>`;
 }
 
@@ -244,14 +471,16 @@ function renderPay() {
   const row = (type, id, v, label) => `<li><span class="nm">${esc(v.name)}</span><span class="price">${yen(v.total)}</span>
       <label class="pay-check"><input type="checkbox" data-pay="${type}" data-id="${esc(id)}" data-name="${esc(v.name)}" ${staged(ym, type, id) ? 'checked' : ''}>${label}</label></li>`;
   const sortByName = (a, b) => a[1].name.localeCompare(b[1].name, 'ja');
-  let h = monthSeg('month', monthIdx);
+  const total = list.reduce((a, o) => a + o.price, 0);
+  // 月の切り替えを3/4ほどにして左に寄せ、右にその月の合計（下の一覧と同じく都度払いは除く）
+  let h = `<div class="pay-top">${monthSeg('month', monthIdx)}${monthNavNew()}<div class="pay-total"><small>${monthNo}月の合計</small><b class="price">${yen(total)}</b></div></div>`;
   h += '<div class="page-scroll">';
   h += `<div class="card"><div class="card-title">${icon('users')}メンバー集金一覧（${monthNo}月）<span class="right badge gray">都度払い除外</span></div>
       ${mem.size ? `<ul class="list">${Array.from(mem.entries()).sort(sortByName).map(([id, v]) => row('個人', id, v, '集金済')).join('')}</ul>` : '<div class="empty">データなし</div>'}</div>`;
   h += `<div class="card"><div class="card-title">${icon('store')}店舗支払一覧（${monthNo}月）<span class="right badge gray">都度払い除外</span></div>
       ${shp.size ? `<ul class="list">${Array.from(shp.entries()).sort(sortByName).map(([id, v]) => row('店舗', id, v, '支払済')).join('')}</ul>` : '<div class="empty">データなし</div>'}</div>`;
   h += '</div>';
-  if (pendingPay.length) h += `<div class="page-foot"><button type="button" class="btn primary block xl" data-act="savePay">${icon('save', 'lg')}変更を保存する（${pendingPay.length}件）</button></div>`;
+  if (pendingPay.length) h += `<div class="page-foot"><button type="button" class="btn ok block xl" data-act="savePay">${icon('save', 'lg')}変更を保存する（${pendingPay.length}件）</button></div>`;
   return h;
 }
 
@@ -280,27 +509,66 @@ function onChange(ev) {
   render();
   const sc2 = el.querySelector('.page-scroll');
   if (sc2) sc2.scrollTop = top;
+  animate(el.querySelector(`[data-pay="${type}"][data-id="${id}"]`), 'pop');
+  const foot = el.querySelector('.page-foot');
+  if (foot && pendingPay.length === 1 && t.checked !== orig) animate(foot, 'card-in');
 }
 
 function onClick(ev) {
   const a = ev.target.closest('[data-act]');
+  // 新しい形：ランキングのところをタップすると、もう一度再生（再生中は受け付けない）
+  if (!a && isNewUi()) {
+    const face = ev.target.closest('.face.rank');
+    const list = face && face.querySelector('.rk-list');
+    if (list && Date.now() >= rankBusyUntil && !faceBusy) revealRankNew(list, 0);
+    return;
+  }
   if (!a || a.disabled) return;
   const act = a.getAttribute('data-act');
   if (act === 'tab') {
     const t = a.getAttribute('data-t');
-    if (t === 'pay' && !isAdmin()) { ensureAdmin().then((ok) => { if (ok) { tab = 'pay'; render(); } }); return; }
+    if (t === 'pay' && !isAdmin()) { ensureAdmin().then((ok) => { if (ok) { tab = 'pay'; fx.scroll = 'swap'; render(); } }); return; }
+    if (t !== tab) fx.scroll = 'swap';
     tab = t; render();
-  } else if (act === 'month') { monthIdx = Number(a.getAttribute('data-i')); render(); }
-  else if (act === 'member') { memberId = a.getAttribute('data-id'); render(); }
+  } else if (act === 'month') {
+    const i = Number(a.getAttribute('data-i'));
+    if (i !== monthIdx) fx.scroll = i > monthIdx ? 'slide-r' : 'slide-l';
+    monthIdx = i; render();
+  }
+  else if (act === 'member') { memberId = a.getAttribute('data-id'); fx.scroll = 'swap'; fx.pop = `.pill[data-id="${memberId}"]`; renderBelowPicker(); }
+  else if (act === 'memberList') memberListSheet();
   else if (act === 'personalDay') {
     const k = a.getAttribute('data-k');
     dayDetails(fmtFull(k) + ' の注文', state.orders.filter((o) => o.memberId === memberId && o.date === k));
-  } else if (act === 'storeShop') { storeShopId = a.getAttribute('data-id'); render(); }
-  else if (act === 'storeView') { storeView = storeView === 'calendar' ? 'list' : 'calendar'; render(); }
+  } else if (act === 'storeShop') { storeShopId = a.getAttribute('data-id'); fx.scroll = 'swap'; fx.pop = `.pill[data-id="${storeShopId}"]`; renderBelowPicker(); }
+  else if (act === 'faceTo') switchFace(a.getAttribute('data-f'));
+  else if (act === 'faceBtn') { const k = tab === 'store' ? 'store' : 'personal'; switchFace(faces[k] === 'cal' ? 'rank' : 'cal'); }
   else if (act === 'storeDay') {
     const k = a.getAttribute('data-k');
     const s = shop(storeShopId);
     dayDetails(fmtFull(k) + '　' + (s ? s.name : ''), state.orders.filter((o) => o.shopId === storeShopId && o.date === k));
   } else if (act === 'print') openPrint();
   else if (act === 'savePay') savePay();
+}
+
+/** 管理者：メンバーを一覧から選ぶ（人数が多いと横に並んだ名前を探しにくいため） */
+function memberListSheet() {
+  // 表示中の月に注文がある人は緑にする
+  const ym = ymOf(monthKeyOfIdx(monthIdx));
+  const has = new Set(state.orders.filter((o) => !o.isNone && ymOf(o.date) === ym).map((o) => o.memberId));
+  const html = `<p class="small muted center" style="margin-top:0">履歴を見る人をタップしてください（色が付いているのは、この月に注文がある人）</p><div class="member-pick">${state.members.map((m) =>
+    `<button type="button" class="pick ${has.has(m.id) ? 'st-ok' : ''} ${m.id === memberId ? 'sel' : ''}" data-act="pick" data-id="${esc(m.id)}">${esc(shortName(m.name))}</button>`).join('')}</div>`;
+  openSheet({
+    title: 'だれの履歴？',
+    html,
+    onAction: (v, btn, h) => {
+      if (v !== 'pick') return false;
+      memberId = btn.getAttribute('data-id');
+      fx.scroll = 'swap';
+      fx.pop = `.pill[data-id="${memberId}"]`;
+      h.close();
+      renderBelowPicker(); // 選んだ名前が横の並びの中で見えるところまで寄せる
+      return false;
+    }
+  });
 }

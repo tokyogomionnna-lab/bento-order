@@ -19,5 +19,12 @@ export const KEYS = {
   auth: 'bento2.auth',
   appVersion: 'bento2.appVersion',
   pending: 'bento2.pending',
-  checksPrefix: 'bento2.checks.'
+  checksPrefix: 'bento2.checks.',
+  orderMode: 'bento2.ui.orderMode',   // 注文画面の表示：'slide'（横スライド式・標準）/ 'normal'（1画面）
+  adminEditTab: 'bento2.ui.adminEditTab', // 情報修正で最後に開いたタブ
+  fadeAnim: 'bento2.ui.fadeAnim',     // カードのフェードアップの速さ（管理者のUIタブで調整）
+  theme: 'bento2.ui.theme',           // 配色テーマ（端末ごと）
+  design: 'bento2.ui.design',         // デザイン：'classic'（今の形）/ 'new'（新しい形・お試し）（端末ごと）
+  customColors: 'bento2.ui.customColors', // 自分の色（3つまで）[{ pri, em, ok, bg, base }]（端末ごと）
+  rankAnim: 'bento2.ui.rankAnim'           // 新しい形：ランキングの出方 { pat, gap, lag, hold }（端末ごと）
 };
