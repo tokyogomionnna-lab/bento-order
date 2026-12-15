@@ -95,7 +95,7 @@ async function acquireLock() {
     if (!d.acquired) return false;
     holdingLock = true;
     clearInterval(lockTimer);
-    lockTimer = setInterval(() => { read('editLock', { mode: 'acquire' }).catch(() => {}); }, 15000);
+    lockTimer = setInterval(() => { read('editLock', { mode: 'acquire' }, { noSync: true }).catch(() => {}); }, 15000); // 15秒ごとの合図では取り直さない
     return true;
   } catch (e) {
     await showError(e);

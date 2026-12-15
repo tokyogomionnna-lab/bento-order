@@ -11,7 +11,7 @@ import {
   state, member, shop, menu, menusOf, visibleShops, isLocked, hasOrder, ordersOn,
   isShopHoliday, riceOption, isAdminDevice, uiPref
 } from '../store.js';
-import { write, sync } from '../api.js';
+import { write } from '../api.js';
 import { esc, todayKey, monthStart, parseKey, fmtFull, fmtMD, WEEK, yen, shortName, noticeMatchesDate, menuLabel, addDays } from '../util.js';
 import { icon } from '../icons.js';
 import { openSheet, alertBox, confirmBox, withBusy, retryProgress, showError, toast, animate, receiptHtml } from '../ui.js';
@@ -1149,7 +1149,7 @@ function onNoOrder() {
 async function send(params, items, s, m, mem) {
   const r = await withBusy('送信中...', () => write('placeOrder', params, { label: '注文', onProgress: retryProgress }));
   if (r.err) {
-    if (['DUPLICATE', 'LOCKED', 'HOLIDAY', 'OFFICE_HOLIDAY', 'NOT_FOUND', 'NO_RESERVATION', 'BAD_OPTION'].includes(r.err.code)) sync(true).catch(() => {});
+    // 断られたときの最新の取り直しは api.write が行う（どの操作でも共通）
     await showError(r.err);
     render();
     return;

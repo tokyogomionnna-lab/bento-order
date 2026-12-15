@@ -72,7 +72,27 @@ function pendingRemove(rid) { local.save(KEYS.pending, pendingList().filter((x) 
  * onProgress(attempt, err) … 再送のたびに呼ばれる（画面に「再送中」を出す用）
  * 失敗時は ApiError。結果が分からなかったときは code 'UNCERTAIN'。
  */
+/**
+ * サーバーと通信したら、そのたびに最新のデータを取り直す（断られたとき・確認だけの通信のあとも）。
+ * 「変わったか」を聞くだけなので、変わっていなければ通信はごくわずか。画面はデータが変わったときだけ描き直す。
+ * 待たずに裏で行う（お知らせはすぐ出し、閉じるころには最新になっている）。電波が無いときは何もしない。
+ */
+function refreshAfter() {
+  const go = () => { sync().catch(() => {}); };
+  // 定期確認がちょうど通信中なら、それが終わってからもう一度確認する（通信中の分は、この操作より前の状態かもしれないため）
+  if (syncing) syncing.then(go, go); else go();
+}
+
 export async function write(action, params, opt) {
+  try {
+    return await writeOnce(action, params, opt);
+  } catch (e) {
+    refreshAfter();
+    throw e;
+  }
+}
+
+async function writeOnce(action, params, opt) {
   const o = opt || {};
   const p = Object.assign({}, params);
   if (!p.requestId) p.requestId = newRequestId();
@@ -116,16 +136,20 @@ export async function write(action, params, opt) {
   throw new ApiError('UNCERTAIN', '通信が不安定なため、受け付けられたか確認できませんでした。電波の良い所で「発注一覧」を開いて確認してください。（アプリを開き直すと自動で確認します）', false, lastErr);
 }
 
-/** 読み取り（失敗しても数回だけ再試行） */
-export async function read(action, params) {
+/** 読み取り（失敗しても数回だけ再試行）。sync 以外は終わったあとに最新を取り直す（opt.noSync で取り直さない） */
+export async function read(action, params, opt) {
   let attempt = 0;
-  while (true) {
-    try {
-      return (await post(action, params)).data;
-    } catch (e) {
-      if (!e.retry || attempt >= 2) throw e;
-      await sleep(backoff(attempt++));
+  try {
+    while (true) {
+      try {
+        return (await post(action, params)).data;
+      } catch (e) {
+        if (!e.retry || attempt >= 2) throw e;
+        await sleep(backoff(attempt++));
+      }
     }
+  } finally {
+    if (action !== 'sync' && !(opt && opt.noSync)) refreshAfter();
   }
 }
 
@@ -135,7 +159,10 @@ export function sync(force) {
   if (syncing && !force) return syncing;
   syncing = (async () => {
     try {
+      const sentV = state.v;
       const d = await read('sync', force ? {} : { v: state.v, day: state.day });
+      // 確認している間に、注文などの応答でもっと新しいデータを受け取っていたら、古い方で上書きしない
+      if (d.changed && d.snapshot && state.v > sentV && d.snapshot.v < state.v && d.snapshot.day === state.day) return false;
       if (d.changed) applySnapshot(d.snapshot, { force: true });
       return d.changed;
     } finally {
@@ -155,6 +182,7 @@ export async function resolvePending() {
       const r = await post('checkRequest', { requestId: item.rid }, 20000);
       pendingRemove(item.rid);
       results.push({ item, found: r.data.found, data: r.data.data });
+      refreshAfter();
     } catch (e) {
       /* 次回また確認する */
     }
