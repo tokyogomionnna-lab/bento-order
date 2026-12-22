@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>もっちーのへや</title>
+<!--
+  もっちーのへや（お弁当アプリの中で、iframe として開く。お弁当アプリの mochiHost.js が開け閉めする）
+  ・見た目：room.css
+  ・動き：下の <script> を上から順に読む（順番に意味がある。前のファイルの関数・変数を後のファイルが使う）
+    ../shared/ops.js     もちコインなどの変え方のきまり（サーバーと同じ）
+    ../shared/wallet.js  財布（コイン・持ち物。サーバーへまとめて送る）
+    ../shared/body.js    もっちーの体・顔・色（お弁当画面の案内のもっちー・カジノと共通）
+    ../shared/draw.js    もっちーの装飾品と描き方（カジノと共通）
+    ../shared/look-image.js 着せかえの装飾品を止まった絵にする（お弁当画面の案内のもっちーに渡す）
+    js/*.js              へや・ガチャ・着せかえ・ずかん
+  ・単体で開いたとき（お弁当アプリの外）は、MochiHost が無いので財布はこの端末だけで動く
+-->
+<link rel="stylesheet" href="room.css">
+</head>
+<body>
+<div class="app" id="app">
+  <!-- ================= もっちーのへや（画面いっぱい） ================= -->
+  <section class="scr room" id="pgRoom">
+    <header class="hdr">
+      <b id="hTitle">もっちーのへや</b>
+      <div class="coin" id="coinBtn"><canvas class="cm" data-coin></canvas><span id="coins">0</span></div>
+      <button class="snd" id="snd" aria-label="効果音">🔇</button>
+    </header>
+    <main class="stage" id="stage">
+      <div class="world" id="world">
+        <svg class="roomBg" viewBox="0 0 390 720" width="390" height="720" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <linearGradient id="rWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff8f0"/><stop offset="1" stop-color="#ffefe2"/></linearGradient>
+    <pattern id="rDots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="6" cy="7" r="2" fill="#ffe1cf"/><circle cx="18" cy="19" r="2" fill="#ffe1cf"/></pattern>
+    <linearGradient id="rFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#efd4ae"/><stop offset="1" stop-color="#e8cda4"/></linearGradient>
+    <radialGradient id="rRug" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#e6f8f2"/><stop offset="1" stop-color="#c8ebdf"/></radialGradient>
+    <linearGradient id="rSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9dcff"/><stop offset="1" stop-color="#e3f4ff"/></linearGradient>
+    <linearGradient id="rCur" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffc9d8"/><stop offset="1" stop-color="#ffb3c9"/></linearGradient>
+    <radialGradient id="rLight" cx="50%" cy="0%" r="80%"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  </defs>
+  <!-- かべ（床との境目 y=420） -->
+  <rect x="0" y="0" width="390" height="422" fill="url(#rWall)"/>
+  <rect x="0" y="0" width="390" height="338" fill="url(#rDots)" opacity=".9"/>
+  <rect x="0" y="340" width="390" height="82" fill="#ffe7d8"/>
+  <g stroke="#ffd9c4" stroke-width="2"><line x1="22" y1="348" x2="22" y2="412"/><line x1="64" y1="348" x2="64" y2="412"/><line x1="106" y1="348" x2="106" y2="412"/><line x1="148" y1="348" x2="148" y2="412"/><line x1="190" y1="348" x2="190" y2="412"/><line x1="232" y1="348" x2="232" y2="412"/><line x1="274" y1="348" x2="274" y2="412"/><line x1="316" y1="348" x2="316" y2="412"/><line x1="358" y1="348" x2="358" y2="412"/></g>
+  <rect x="0" y="336" width="390" height="6" rx="3" fill="#fffaf5" stroke="#f3d6c3" stroke-width="1"/>
+  <rect x="0" y="414" width="390" height="8" fill="#f3cfb8"/>
+  <!-- ガーランド -->
+  <path d="M4 22 Q195 62 386 22" fill="none" stroke="#e9c3ae" stroke-width="1.5"/>
+  <g stroke="#fff" stroke-width="1" stroke-linejoin="round">
+    <path d="M24 27 L38 31 L29 44 Z" fill="#ffc2d4"/><path d="M60 34 L74 37 L65 50 Z" fill="#bfe6d9"/><path d="M96 39 L110 41 L101 55 Z" fill="#ffe1a1"/><path d="M132 43 L146 44 L138 58 Z" fill="#c9d9ff"/><path d="M168 45 L182 45 L175 59 Z" fill="#ffc2d4"/>
+    <path d="M206 45 L220 45 L213 59 Z" fill="#bfe6d9"/><path d="M242 44 L256 43 L250 58 Z" fill="#ffe1a1"/><path d="M278 41 L292 39 L287 54 Z" fill="#c9d9ff"/><path d="M314 37 L328 34 L323 49 Z" fill="#ffc2d4"/><path d="M348 31 L362 27 L357 42 Z" fill="#bfe6d9"/>
+  </g>
+  <!-- まど（右のかべ。上のはしを扉の上とそろえる） -->
+  <g transform="translate(268 112)">
+    <path d="M-5 150 L-5 46 A52 50 0 0 1 99 46 L99 150 Z" fill="#fff" stroke="#f1d2bf" stroke-width="2"/>
+    <path d="M2 144 L2 48 A45 43 0 0 1 92 48 L92 144 Z" fill="url(#rSky)"/>
+    <g fill="#fff" opacity=".95"><ellipse cx="27" cy="74" rx="13" ry="7"/><ellipse cx="38" cy="70" rx="10" ry="8"/><ellipse cx="70" cy="110" rx="10" ry="5"/><ellipse cx="78" cy="107" rx="8" ry="6"/></g>
+    <circle cx="70" cy="46" r="8" fill="#fff4c2"/>
+    <path d="M47 5 L47 144 M2 92 L92 92" stroke="#fff" stroke-width="4.5"/>
+    <path d="M2 144 L2 48 A45 43 0 0 1 92 48 L92 144 Z" fill="url(#rLight)"/>
+    <rect x="-12" y="148" width="118" height="8" rx="4" fill="#fffaf5" stroke="#f1d2bf" stroke-width="1.5"/>
+    <path d="M-18 -2 Q6 36 0 86 Q-7 124 -2 150 L-23 150 Q-27 80 -22 -2 Z" fill="url(#rCur)" stroke="#f7a8c0" stroke-width="1"/>
+    <path d="M112 -2 Q88 36 94 86 Q101 124 96 150 L117 150 Q121 80 116 -2 Z" fill="url(#rCur)" stroke="#f7a8c0" stroke-width="1"/>
+    <circle cx="-5" cy="88" r="3.5" fill="#ff9dbb"/><circle cx="99" cy="88" r="3.5" fill="#ff9dbb"/>
+    <rect x="-28" y="-6" width="150" height="6" rx="3" fill="#e8b9a2"/>
+  </g>
+  <!-- がく（おにぎり・扉の上） -->
+  <g transform="translate(40 140)">
+    <rect x="0" y="0" width="44" height="38" rx="5" fill="#fff" stroke="#e8c6ae" stroke-width="2.6"/>
+    <path d="M22 8 Q28 8 31 15 L35 26 Q36 30 31 30 L13 30 Q8 30 9 26 L13 15 Q16 8 22 8 Z" fill="#fffdf6" stroke="#d9d2c4" stroke-width="1.1"/>
+    <rect x="16" y="21" width="12" height="9" rx="2" fill="#3a4a42"/>
+  </g>
+  <!-- たな（クローゼットの上のかべ） -->
+  <g transform="translate(140 168)">
+    <rect x="0" y="34" width="86" height="7" rx="3" fill="#e9c39b" stroke="#d9ab80" stroke-width="1"/>
+    <path d="M10 41 L14 52 M76 41 L72 52" stroke="#d9ab80" stroke-width="3" stroke-linecap="round"/>
+    <rect x="8" y="18" width="30" height="16" rx="4" fill="#fff" stroke="#e7c9b3"/>
+    <rect x="6" y="14" width="34" height="8" rx="4" fill="#ef8b8b"/>
+    <rect x="20" y="13" width="6" height="21" fill="#ffd36e" opacity=".9"/>
+    <path d="M52 34 L56 24 L72 24 L76 34 Z" fill="#f2b38d"/>
+    <rect x="58" y="6" width="12" height="20" rx="6" fill="#8fd6a7"/>
+    <path d="M58 14 q-6 0 -6 -6" fill="none" stroke="#8fd6a7" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="64" cy="5" r="3" fill="#ff9dbb"/>
+  </g>
+  <!-- とけい -->
+  <g transform="translate(183 108)">
+    <circle r="17" fill="#fff" stroke="#f0b9c9" stroke-width="3.4"/>
+    <circle r="2.2" fill="#c97f95"/><path d="M0 0 L0 -9 M0 0 L7 3" stroke="#c97f95" stroke-width="2" stroke-linecap="round"/>
+    <g fill="#f3c6d3"><circle cx="0" cy="-12" r="1.5"/><circle cx="12" cy="0" r="1.5"/><circle cx="0" cy="12" r="1.5"/><circle cx="-12" cy="0" r="1.5"/></g>
+  </g>
+  <!-- ゆか -->
+  <rect x="0" y="421" width="390" height="299" fill="url(#rFloor)"/>
+  <g stroke="#e0bf93" stroke-width="1.2" opacity=".8">
+    <line x1="30" y1="421" x2="-70" y2="720"/><line x1="100" y1="421" x2="45" y2="720"/><line x1="170" y1="421" x2="160" y2="720"/><line x1="240" y1="421" x2="275" y2="720"/><line x1="310" y1="421" x2="390" y2="720"/><line x1="380" y1="421" x2="505" y2="720"/>
+    <line x1="0" y1="466" x2="390" y2="466" opacity=".45"/><line x1="0" y1="530" x2="390" y2="530" opacity=".45"/><line x1="0" y1="610" x2="390" y2="610" opacity=".45"/>
+  </g>
+  <!-- ラグ -->
+  <ellipse cx="188" cy="664" rx="150" ry="34" fill="url(#rRug)"/>
+  <ellipse cx="188" cy="664" rx="138" ry="28" fill="none" stroke="#fff" stroke-width="2.6" stroke-dasharray="1 8" stroke-linecap="round"/>
+</svg>
+
+        <button class="obj odoor" id="rDoor" aria-label="とびら（注文画面へもどる）"><div class="dframe"><svg viewBox="0 0 100 210" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs><radialGradient id="rdIn" cx="50%" cy="72%" r="70%"><stop offset="0" stop-color="#fff3c9"/><stop offset=".55" stop-color="#ffd98c"/><stop offset="1" stop-color="#e9a866"/></radialGradient></defs>
+  <path d="M3 210 L3 50 A47 46 0 0 1 97 50 L97 210 Z" fill="#f2c9a8" stroke="#d9a47e" stroke-width="2.4"/>
+  <path d="M12 210 L12 52 A38 38 0 0 1 88 52 L88 210 Z" fill="url(#rdIn)"/>
+</svg>
+</div><div class="dleaf"><svg viewBox="0 0 76 196" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <path d="M0 196 L0 38 A38 38 0 0 1 76 38 L76 196 Z" fill="#ff9fb8" stroke="#e7809e" stroke-width="2"/>
+  <path d="M10 92 L10 42 A28 28 0 0 1 66 42 L66 92 Z" fill="none" stroke="#ffc3d3" stroke-width="2.4"/>
+  <rect x="10" y="104" width="56" height="80" rx="6" fill="none" stroke="#ffc3d3" stroke-width="2.4"/>
+  <circle cx="62" cy="100" r="4.6" fill="#ffe08a" stroke="#d9a94a" stroke-width="1.2"/>
+  <path d="M38 56 c-4 -6 -13 -2 -9 4 l9 7.5 l9 -7.5 c4 -6 -5 -10 -9 -4 z" fill="#fff"/>
+</svg>
+</div></button>
+        <button class="obj ocloset" id="oCloset" aria-label="クローゼット（きせかえ）"><svg viewBox="0 0 104 166" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <path d="M4 160 L4 30 Q4 6 28 6 L76 6 Q100 6 100 30 L100 160 Z" fill="#c4ecdf" stroke="#8ccfbc" stroke-width="2.4"/>
+  <path d="M10 30 Q10 13 30 13 L74 13 Q94 13 94 30" fill="none" stroke="#e6f8f1" stroke-width="3" stroke-linecap="round"/>
+  <path d="M52 21 c-3 -4 -9 -1 -6 3 l6 5 l6 -5 c3 -4 -3 -7 -6 -3 z" fill="#ff9fb8"/>
+  <!-- 中 -->
+  <rect x="12" y="34" width="80" height="94" rx="4" fill="#8f7f99"/>
+  <line x1="14" y1="44" x2="90" y2="44" stroke="#d9c7a8" stroke-width="2.4" stroke-linecap="round"/>
+  <g stroke="#d9c7a8" stroke-width="1.4" fill="none"><path d="M28 44 l-8 8 h16 z"/><path d="M52 44 l-8 8 h16 z"/><path d="M76 44 l-8 8 h16 z"/></g>
+  <path d="M18 52 h20 l3 34 h-26 z" fill="#ffc2d4"/><path d="M42 52 h20 l3 40 h-26 z" fill="#ffe08a"/><path d="M66 52 h20 l3 30 h-26 z" fill="#b9d7ff"/>
+  <circle cx="34" cy="112" r="7" fill="#ffb3c9"/><circle cx="52" cy="114" r="6" fill="#bfe6d9"/><circle cx="68" cy="112" r="7" fill="#ffe1a1"/>
+  <!-- 引き出し -->
+  <rect x="12" y="134" width="80" height="20" rx="5" fill="#dcf5ec" stroke="#8ccfbc" stroke-width="1.6"/>
+  <ellipse cx="52" cy="144" rx="7" ry="3" fill="#ffd36e" stroke="#d9a94a" stroke-width="1"/>
+  <rect x="10" y="159" width="14" height="7" rx="3" fill="#8ccfbc"/><rect x="80" y="159" width="14" height="7" rx="3" fill="#8ccfbc"/>
+</svg>
+<div class="cleaf l"><svg viewBox="0 0 40 94" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <rect x="1" y="1" width="38" height="92" rx="4" fill="#dcf7ee" stroke="#8ccfbc" stroke-width="1.8"/>
+  <rect x="7" y="9" width="26" height="76" rx="4" fill="none" stroke="#b8e6d6" stroke-width="1.6"/>
+  <path d="M33 46 c-2 -3 -6 -1 -4 2 l4 3.5 l4 -3.5 c2 -3 -2 -5 -4 -2 z" fill="#ff9fb8"/>
+</svg>
+</div><div class="cleaf r"><svg viewBox="0 0 40 94" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <rect x="1" y="1" width="38" height="92" rx="4" fill="#dcf7ee" stroke="#8ccfbc" stroke-width="1.8"/>
+  <rect x="7" y="9" width="26" height="76" rx="4" fill="none" stroke="#b8e6d6" stroke-width="1.6"/>
+  <path d="M33 46 c-2 -3 -6 -1 -4 2 l4 3.5 l4 -3.5 c2 -3 -2 -5 -4 -2 z" fill="#ff9fb8"/>
+</svg>
+</div></button>
+        <button class="obj obook" id="oBook" aria-label="本（ずかん）"><div class="otable"><svg viewBox="0 0 104 100" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <ellipse cx="52" cy="95" rx="24" ry="5" fill="rgba(120,80,40,.15)"/>
+  <rect x="46" y="50" width="12" height="44" rx="5" fill="#e3b78c" stroke="#cf9f72" stroke-width="1.4"/>
+  <ellipse cx="52" cy="94" rx="20" ry="5" fill="#e3b78c" stroke="#cf9f72" stroke-width="1.4"/>
+  <ellipse cx="52" cy="52" rx="50" ry="10" fill="#d9a77a"/>
+  <ellipse cx="52" cy="48" rx="50" ry="11" fill="#f2c9a3" stroke="#d9a77a" stroke-width="1.6"/>
+</svg>
+</div><div class="bk"><div class="bkin"><svg viewBox="0 0 56 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <rect x="4" y="3" width="50" height="60" rx="4" fill="#fffaf0" stroke="#e2d3b9" stroke-width="1.4"/>
+  <g stroke="#e9dcc4" stroke-width="1"><line x1="10" y1="12" x2="48" y2="12"/><line x1="10" y1="18" x2="40" y2="18"/></g>
+  <rect x="10" y="24" width="16" height="14" rx="3" fill="#ffd9e3"/><rect x="31" y="24" width="16" height="14" rx="3" fill="#d8ecff"/>
+  <rect x="10" y="42" width="16" height="14" rx="3" fill="#fff0c2"/><rect x="31" y="42" width="16" height="14" rx="3" fill="#dff5ec"/>
+</svg>
+</div><div class="bcover"><svg viewBox="0 0 52 62" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <rect x="1" y="1" width="50" height="60" rx="5" fill="#9fc2ff" stroke="#6f97dc" stroke-width="1.8"/>
+  <rect x="1" y="1" width="8" height="60" rx="3" fill="#7fa8f0"/>
+  <path d="M30 13 l3 7 l7.5 .6 l-5.8 4.8 l1.9 7.3 l-6.6 -4 l-6.6 4 l1.9 -7.3 l-5.8 -4.8 l7.5 -.6 z" fill="#ffe08a" stroke="#e7b84a" stroke-width="1" stroke-linejoin="round"/>
+  <rect x="15" y="40" width="30" height="11" rx="5.5" fill="#fff"/>
+  <text x="30" y="48.6" text-anchor="middle" font-size="8.5" font-weight="900" fill="#6f97dc" font-family="sans-serif">ずかん</text>
+</svg>
+</div></div></button>
+        <div class="floor"></div>
+            <div class="machine" id="machine">
+      <svg viewBox="0 0 224 332" xmlns="http://www.w3.org/2000/svg" aria-label="もちガチャのマシン">
+        <defs>
+          <linearGradient id="gBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#f4f1ea"/><stop offset="1" stop-color="#e3ddd1"/></linearGradient>
+          <linearGradient id="gPri" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3cc6ac"/><stop offset="1" stop-color="#1f8f7b"/></linearGradient>
+          <linearGradient id="gGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0bc"/><stop offset=".45" stop-color="#e9c366"/><stop offset="1" stop-color="#c0943c"/></linearGradient>
+          <radialGradient id="gGlass" cx="35%" cy="28%" r="72%"><stop offset="0" stop-color="rgba(255,255,255,.6)"/><stop offset=".55" stop-color="rgba(220,245,238,.12)"/><stop offset="1" stop-color="rgba(40,90,78,.22)"/></radialGradient>
+          <clipPath id="cDome"><circle cx="112" cy="108" r="74"/></clipPath>
+        </defs>
+        <rect x="94" y="18" width="36" height="10" rx="5" fill="url(#gGold)"/>
+        <path d="M72 38 C72 26,152 26,152 38 L156 48 L68 48 Z" fill="url(#gPri)"/>
+        <circle cx="112" cy="108" r="76" fill="#e9f6f2" stroke="#c9e3dc" stroke-width="2"/>
+        <g clip-path="url(#cDome)"><g class="balls" id="balls"></g></g>
+        <circle cx="112" cy="108" r="75" fill="url(#gGlass)" pointer-events="none"/>
+        <path d="M58 84 C65 56,92 42,118 44" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="5" stroke-linecap="round" pointer-events="none"/>
+        <rect x="44" y="168" width="136" height="12" rx="6" fill="url(#gGold)"/>
+        <path d="M48 180 L176 180 L184 304 C184 314,176 320,166 320 L58 320 C48 320,40 314,40 304 Z" fill="url(#gBody)" stroke="#e0d9cc" stroke-width="1.5"/>
+        <rect x="52" y="188" width="120" height="22" rx="11" fill="url(#gPri)"/>
+        <text x="112" y="203.5" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="900" letter-spacing="2">もちガチャ</text>
+        <rect x="148" y="218" width="18" height="24" rx="4" fill="#eee7da" stroke="#d6ccb9"/>
+        <rect x="155" y="223" width="4" height="14" rx="2" fill="#5a6b66"/>
+        <circle cx="112" cy="232" r="24" fill="#f1ece2" stroke="url(#gGold)" stroke-width="3"/>
+        <circle cx="112" cy="232" r="18" fill="#2a6e60"/>
+        <g class="handle" id="handle" role="button" aria-label="ハンドルを回す（1回）" tabindex="0">
+          <circle cx="112" cy="232" r="16" fill="url(#gGold)"/>
+          <rect x="93" y="226" width="38" height="12" rx="6" fill="#fffaf0" stroke="#c99f4a" stroke-width="1.5"/>
+          <circle cx="112" cy="232" r="4.5" fill="#d1a64e"/>
+        </g>
+        <rect id="chute" x="78" y="266" width="68" height="42" rx="11" fill="#2a3f39" stroke="#d6ccb9" stroke-width="2.5"/>
+        <rect x="82" y="296" width="60" height="8" rx="4" fill="#1b2b27"/>
+        <rect class="flap" id="flap" x="83" y="271" width="58" height="24" rx="7" fill="rgba(255,255,255,.14)" stroke="rgba(255,255,255,.22)"/>
+        <text x="112" y="287" text-anchor="middle" fill="rgba(255,255,255,.45)" font-size="8.5" font-weight="800">とりだしぐち</text>
+        <rect x="52" y="318" width="24" height="8" rx="4" fill="#1f8f7b"/><rect x="148" y="318" width="24" height="8" rx="4" fill="#1f8f7b"/>
+      </svg>
+      <div class="hint" id="hint">ハンドルを<br>タップ →</div>
+    </div>
+
+        <div class="buddy" id="buddy">
+          <canvas id="buddyCv"></canvas>
+          <button class="hit" id="buddyHit" aria-label="もっちーをなでる"></button>
+        </div>
+        <span class="olab" style="left:62px;top:192px">でぐち</span>
+        <span class="olab" style="left:182px;top:222px">クローゼット</span>
+        <span class="olab" style="left:73px;top:534px">ずかん</span>
+        <span class="olab" style="left:305px;top:432px">ガチャ</span>
+      </div>
+      <div class="say" id="say">ボクのへやへ、ようこそ！</div>
+      <button class="toarc" id="toArc" aria-label="あそびばへ"><span>あそびば</span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <!-- 物をタップしたときのパネル -->
+      <div class="fpanel" id="fpanel">
+        <div class="fph"><button class="fback" id="fBack"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>へや</button><b id="fTitle"></b></div>
+        <section class="rp" id="rp-kise" hidden>
+          <div class="tabs" id="tabs"></div>
+          <div class="cg" id="cg"></div>
+        </section>
+        <section class="rp" id="rp-gacha" hidden>
+          <div class="gtop"><span>注文1回で<b>10もちコイン</b>／1日1回シングル無料</span><button class="glk" id="openRates">提供割合<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+          <section class="ctrl">
+            <button class="pb pb1" id="pull1"><i class="pbart"><svg viewBox="0 0 80 80"><ellipse cx="40" cy="72" rx="22" ry="4" fill="rgba(40,70,60,.12)"/><path d="M12 40a28 28 0 0 0 56 0z" fill="#3fc1a5"/><path d="M12 40a28 28 0 0 0 56 0" fill="none" stroke="#2a8f79" stroke-width="2.4"/><path d="M12 40a28 28 0 0 1 56 0z" fill="rgba(235,248,255,.72)"/><path d="M12 40a28 28 0 0 1 56 0" fill="none" stroke="#9fbdb5" stroke-width="2.4"/><path d="M11 40h58" stroke="#2a8f79" stroke-width="3" stroke-linecap="round"/><path d="M22 28a19 19 0 0 1 12-11" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><ellipse cx="28" cy="52" rx="6" ry="3" fill="rgba(255,255,255,.45)" transform="rotate(-20 28 52)"/><path d="M52 50l2 4 4 .6-3 2.8.8 4.2-3.8-2-3.8 2 .8-4.2-3-2.8 4-.6z" fill="#fff6c4"/></svg></i><b>1回まわす</b><small><canvas class="cm" data-coin></canvas>5</small></button>
+            <button class="pb pb10" id="pull10"><i class="pbart"><svg viewBox="0 0 96 80"><ellipse cx="48" cy="73" rx="36" ry="4.5" fill="rgba(40,70,60,.12)"/><g transform="translate(29 52)"><path d="M-18 0a18 18 0 0 0 36 0z" fill="#ff8fb0"/><path d="M-18 0a18 18 0 0 1 36 0z" fill="rgba(235,248,255,.75)"/><circle r="18" fill="none" stroke="#d9587f" stroke-width="2.2"/><path d="M-18 0h36" stroke="#d9587f" stroke-width="2.4"/><path d="M-11.2 -6.3a12.6 12.6 0 0 1 8.1 -7.2" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g><g transform="translate(67 52)"><path d="M-18 0a18 18 0 0 0 36 0z" fill="#6cb8ff"/><path d="M-18 0a18 18 0 0 1 36 0z" fill="rgba(235,248,255,.75)"/><circle r="18" fill="none" stroke="#3f85d6" stroke-width="2.2"/><path d="M-18 0h36" stroke="#3f85d6" stroke-width="2.4"/><path d="M-11.2 -6.3a12.6 12.6 0 0 1 8.1 -7.2" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g><g transform="translate(48 30)"><path d="M-19 0a19 19 0 0 0 38 0z" fill="#ffd24a"/><path d="M-19 0a19 19 0 0 1 38 0z" fill="rgba(235,248,255,.75)"/><circle r="19" fill="none" stroke="#d99a1e" stroke-width="2.2"/><path d="M-19 0h38" stroke="#d99a1e" stroke-width="2.4"/><path d="M-11.8 -6.6a13.3 13.3 0 0 1 8.6 -7.6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g><text x="80" y="20" text-anchor="middle" font-size="13" font-weight="900" font-style="italic" fill="#f06a3c" stroke="#fff" stroke-width="4" paint-order="stroke" font-family="Arial Black,sans-serif">×10</text></svg></i><b>10連まわす</b><small><canvas class="cm" data-coin></canvas>50</small></button>
+          </section>
+          <section class="test closed" id="test">
+            <button id="testT">演出テスト（管理者だけ）▲</button>
+            <div class="tg">
+              <button class="tc sr" data-demo="SR">SR</button>
+              <button class="tc ssr" data-demo="SSR">SSR</button>
+              <button class="tc ssr" data-demo="SSR_GUAR">SSR<br>確定</button>
+              <button class="tc ssr" data-demo="SR_TO_SSR">SR→SSR<br>昇格</button>
+              <button class="tc ur" data-demo="UR">UR</button>
+              <button class="tc ur" data-demo="UR_PUCHUN">UR確定<br>プチュン</button>
+              <button class="tc ur" data-demo="SSR_TO_UR">SSR→UR<br>大昇格</button>
+              <button class="tc ur" data-demo="TEN">10連</button>
+              <button class="tc ur" data-demo="TEN_GOD">10連<br>神引き</button>
+            </div>
+          </section>
+        </section>
+        <section class="rp" id="rp-zukan" hidden>
+          <div class="zhead" id="zhead"></div>
+          <div class="zg" id="zg"></div>
+        </section>
+      </div>
+    </main>
+    <!-- もちカジノ（へやを左へスワイプ）。中身は ../casino/ の別ページ（casino-link.js が読み込む） -->
+    <main class="arcade" id="arcade"></main>
+    <!-- へや ⇄ カジノの行き来のとびら（読み込み中も、ここに出す。casino-link.js） -->
+    <div class="arcload" id="arcLoad" hidden aria-live="polite">
+      <div class="al-door l"></div><div class="al-door r"></div>
+      <div class="al-sign">MOCHI CASINO</div>
+      <div class="al-mid"><div class="al-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><b id="alTxt">もちカジノに向かってるよ…</b><div class="al-bar"><i></i></div></div>
+    </div>
+  </section>
+
+  <!-- 演出の幕（タップでスキップ） -->
+  <div class="cine" id="cine">
+    <div class="close" id="close"><svg id="closeSvg" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg></div>
+    <div class="bd" id="bd"></div>
+    <div class="cut" id="cut"><div class="k" id="cutK"></div><div class="m" id="cutM"></div></div>
+    <div class="pc" id="pc"><div class="line" id="pcLine"></div><canvas id="pcCv"></canvas><div class="tx" id="pcTx">……みつけたよ。</div></div>
+    <div class="cap" id="capBox"><div class="hc" id="hc"></div></div><div class="dot3" id="dot3"></div>
+    <div class="sres" id="sres">
+      <div><div class="srk" id="srk"></div><div class="srh" id="srh"></div></div>
+      <div class="sbody" id="sbody"></div>
+      <div class="foot"><button class="fb" id="srClose">ガチャにもどる</button><button class="fb pri" id="srAgain">もう1回</button></div>
+      <div class="snext" id="snext">画面をタップしてつぎへ</div>
+    </div>
+    <div class="par" id="par">
+      <div class="par-head"><div class="subt" id="parSub"></div><div class="ttl" id="parT"></div></div>
+      <div class="par-mid"><div class="pg" id="pg"></div><div class="par-dup" id="parDup"></div></div>
+      <div class="par-foot"><button class="fb" id="prClose">ガチャにもどる</button><button class="fb pri" id="prAgain">もう10連</button></div>
+    </div>
+    <canvas id="fx"></canvas>
+    <div class="wf" id="wf"></div>
+  </div>
+
+
+
+  <!-- ガチャの確認 -->
+  <div class="ml cf" id="mConfirm"><div class="cfbox">
+    <div class="cft" id="cfT"></div>
+    <div class="cfd" id="cfD"></div>
+    <div class="cfb"><button class="fb" id="cfNo">やめる</button><button class="fb pri" id="cfYes">まわす！</button></div>
+  </div></div>
+
+  <div class="ml" id="mRates"><div class="sh">
+    <div class="shh"><b>提供割合・ラインナップ</b><button class="x" data-close="mRates" aria-label="とじる">×</button></div>
+    <div class="shb" id="ratesB"></div>
+  </div></div>
+  <div class="ml" id="mDetail"><div class="sh" style="align-items:center">
+    <div class="shh" style="width:100%"><b>くわしく</b><button class="x" data-close="mDetail" aria-label="とじる">×</button></div>
+    <div id="detB" class="scene" style="padding:4px 0 8px"></div>
+  </div></div>
+
+  <div class="toast" id="toast"></div>
+</div>
+<script src="../shared/ops.js"></script>
+<script src="../shared/wallet.js"></script>
+<script src="../shared/body.js"></script>
+<script src="../shared/draw.js"></script>
+<script src="../shared/look-image.js"></script>
+<script src="js/gacha-data.js"></script>
+<script src="js/state.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/live-mochi.js"></script>
+<script src="js/machine.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/draw-lots.js"></script>
+<script src="js/cine.js"></script>
+<script src="js/pull.js"></script>
+<script src="js/closet.js"></script>
+<script src="js/rates.js"></script>
+<script src="js/events.js"></script>
+<script src="js/room.js"></script>
+<script src="js/wallet-link.js"></script>
+<script src="js/enter-leave.js"></script>
+<script src="js/casino-link.js"></script>
+<script src="js/closet-swipe.js"></script>
+<script src="js/boot.js"></script>
+</body>
+</html>

@@ -136,6 +136,15 @@ async function writeOnce(action, params, opt) {
   throw new ApiError('UNCERTAIN', '通信が不安定なため、受け付けられたか確認できませんでした。電波の良い所で「発注一覧」を開いて確認してください。（アプリを開き直すと自動で確認します）', false, lastErr);
 }
 
+/**
+ * 1回だけ送る（自動で送り直さない）。時間のかかる管理者の操作（旧アプリからの移行）用。
+ * 送り直すと同じ処理が重なるため、失敗したらそのまま知らせる。終わったら最新を取り直す。
+ */
+export async function once(action, params, timeoutMs) {
+  try { return (await post(action, params, timeoutMs || 330000)).data; }
+  finally { refreshAfter(); }
+}
+
 /** 読み取り（失敗しても数回だけ再試行）。sync 以外は終わったあとに最新を取り直す（opt.noSync で取り直さない） */
 export async function read(action, params, opt) {
   let attempt = 0;

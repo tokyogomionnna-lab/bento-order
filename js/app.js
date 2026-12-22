@@ -22,6 +22,7 @@ import { orderPage, orderInProgress } from './pages/order.js';
 import { summaryPage } from './pages/summary.js';
 import { historyPage } from './pages/history.js';
 import { adminPage } from './pages/admin.js';
+import { initMochi, mochiPage, mochiSettings, toggleMochi, mochiEnabled, mochiGate, mochiNavIcon, mochiWanted } from './mochi.js';
 import { helpPage } from './pages/help.js';
 
 const FIT_PAGES = ['order', 'summary', 'history'];
@@ -47,14 +48,17 @@ function renderHeader() {
 }
 
 function renderNav() {
-  const items = [['order', 'bento', '注文'], ['summary', 'clipboard', '発注一覧'], ['history', 'wallet', '履歴'], ['share', 'qr', '共有']];
+  // 共有（QRコード・URL）はマイページへ移した。その場所に「もっちー」（呼ぶ／帰す。画面は切り替えない）
+  const items = [['order', 'bento', '注文'], ['summary', 'clipboard', '発注一覧'], ['history', 'wallet', '履歴']];
+  if (mochiEnabled()) items.push(['mochi', 'mochi', 'もっちー']);
   if (isAdminDevice()) items.push(['admin', 'sliders', '設定']);
   const nav = document.getElementById('bottomNav');
   const key = items.map((x) => x[0]).join(',');
   if (nav.__key !== key) {
     // ボタンの並びが変わったときだけ作り直す。ふだんは選択中の印だけを移す（チラつき防止）
-    nav.innerHTML = '<div class="inner">' + items.map(([id, ic, label]) =>
-      `<button type="button" data-nav="${id}"><span class="nv-ic">${icon(ic)}</span><span>${label}</span></button>`).join('') + '</div>';
+    nav.innerHTML = '<div class="inner">' + items.map(([id, ic, label]) => id === 'mochi'
+      ? `<button type="button" data-mochi-btn class="${mochiWanted() ? 'out' : ''}" aria-pressed="${mochiWanted()}" aria-label="もっちーを呼ぶ・帰す"><span class="nv-ic">${mochiNavIcon()}</span><span>${label}</span></button>`
+      : `<button type="button" data-nav="${id}"><span class="nv-ic">${icon(ic)}</span><span>${label}</span></button>`).join('') + '</div>';
     nav.__key = key;
   }
   nav.querySelectorAll('[data-nav]').forEach((b) => b.classList.toggle('on', b.getAttribute('data-nav') === current));
@@ -77,6 +81,7 @@ function navSwipe() {
 }
 
 document.addEventListener('click', async (ev) => {
+  if (ev.target.closest('[data-mochi-btn]')) { toggleMochi(); return; }
   const a = ev.target.closest('[data-nav]');
   if (!a) return;
   const id = a.getAttribute('data-nav');
@@ -119,6 +124,7 @@ async function showPage(id) {
   if (id !== 'admin') PAGES[id].show();
   if (dir) pageEl.addEventListener('animationend', function done(e) { if (e.target === pageEl) { pageEl.classList.remove(dir); pageEl.removeEventListener('animationend', done); } });
   renderNav();
+  mochiPage(id);
   sync().catch(() => {});
 }
 
@@ -157,6 +163,7 @@ function renderGate() {
     return;
   }
   setFull(null);
+  mochiGate();
 }
 
 document.addEventListener('click', async (ev) => {
@@ -228,6 +235,7 @@ function checkDay() {
 }
 
 function refreshActive() {
+  mochiSettings();
   renderHeader();
   renderNav();
   renderGate();
@@ -302,6 +310,9 @@ async function boot() {
     }
   }
   checkAppVersion();
+  initMochi();
+  // もっちーのへや・もちカジノの窓口は、あとから読み込む（読み込めなくても、お弁当の画面はそのまま動く）
+  import('./mochiHost.js').then((m) => m.initMochiHost({ go: showPage })).catch(() => {});
   setInterval(poll, NET.pollMs + Math.floor(Math.random() * 10000));
   showPendingResults().catch(() => {});
 }

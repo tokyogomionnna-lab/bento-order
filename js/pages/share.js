@@ -15,14 +15,17 @@ export const sharePage = {
   init(root) {
     el = root;
     el.addEventListener('click', (ev) => {
-      if (ev.target.closest('[data-act="copyUrl"]')) copyUrl();
+      if (ev.target.closest('[data-act="copyUrl"]')) copyUrl(el);
     });
   },
   show() { render(); },
   refresh() {}
 };
 
-function render() {
+function render() { el.innerHTML = shareCardHtml(); }
+
+/** アプリのQRコード・URL・コピーのカード（マイページでも使う） */
+export function shareCardHtml() {
   let svg = '';
   try {
     const qr = window.qrcode(0, 'M');
@@ -30,7 +33,7 @@ function render() {
     qr.make();
     svg = qr.createSvgTag(5, 2);
   } catch (e) { svg = '<p class="faint">QRコードを作成できませんでした</p>'; }
-  el.innerHTML = `<div class="card share-card">
+  return `<div class="card share-card">
       <h3 class="card-title">${icon('qr')}アプリを共有</h3>
       <p class="center muted small">カメラで読み取ってアクセスできます</p>
       <div class="qr-box">${svg}</div>
@@ -39,7 +42,8 @@ function render() {
     </div>`;
 }
 
-async function copyUrl() {
+export async function copyUrl(root) {
+  const box = root || el;
   const text = appUrl();
   let ok = false;
   try {
@@ -56,7 +60,7 @@ async function copyUrl() {
   if (ok) toast('URLをコピーしました', 'ok');
   else {
     toast('自動でコピーできませんでした。URLを長押ししてコピーしてください', 'error');
-    const u = el.querySelector('.url');
+    const u = box && box.querySelector('.url');
     if (u) { const r = document.createRange(); r.selectNodeContents(u); const s = window.getSelection(); s.removeAllRanges(); s.addRange(r); }
   }
 }

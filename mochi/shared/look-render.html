@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>もっちーの着せかえの絵を作る係</title>
+<!--
+  look-render.html — 見えない小さな iframe として、お弁当の画面（js/mochiHost.js）が必要なときだけ開く。
+  ほかの端末で着がえていたときに、案内のもっちー用の「装飾品の止まった絵」を作って、MochiHost.saveLook() に渡すだけ。
+  作り終わったら、お弁当の画面が iframe ごと消す（お弁当の画面に装飾品の重い描き方を読み込まないため）。
+-->
+</head>
+<body>
+<script src="body.js"></script>
+<script src="draw.js"></script>
+<script src="look-image.js"></script>
+<script>
+(function () {
+  try {
+    var H = parent && parent.MochiHost;
+    var look = H && H.lookToRender ? H.lookToRender() : null;
+    if (!look) return;
+    var rec = MochiLookImage.make(look);
+    rec.src = MochiBody.lookKey(look);
+    H.saveLook(rec);
+  } catch (e) { /* 作れなくても、お弁当の画面には何もしない */ }
+})();
+</script>
+</body>
+</html>

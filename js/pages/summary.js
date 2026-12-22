@@ -120,6 +120,17 @@ function gid(key) {
   return id;
 }
 
+/** 右下の名前ボタン：下の操作（電話注文を完了する など）のすぐ上に置き、一覧をスクロールしている間は薄くする */
+let fabTimer = 0;
+function placeFab() {
+  const b = el.querySelector('.names-fab');
+  if (!b) return;
+  const ft = el.querySelector('.page-foot');
+  b.style.bottom = ((ft ? ft.offsetHeight : 0) + 12) + 'px';
+  const sc = el.querySelector('.page-scroll');
+  if (sc) sc.addEventListener('scroll', () => { b.classList.add('dim'); clearTimeout(fabTimer); fabTimer = setTimeout(() => b.classList.remove('dim'), 650); }, { passive: true });
+}
+
 function render() {
   if (!el || !state.snap) return;
   gids = new Map();
@@ -143,7 +154,6 @@ function render() {
     </div>
     <div class="info-row">${icon('clipboard', 'sm')}<span class="grow"><span class="i-lb">合計</span> <b class="i-n">${shopOrders.length}個</b><span class="i-sep">・</span><span class="i-y">${yen(shopOrders.reduce((a, o) => a + o.price, 0))}</span>${noneOrders.length ? `<span class="i-none">・注文なし ${noneOrders.length}人</span>` : ''}</span>
       ${locked ? `<span class="badge gray">${icon('lock')}締め切り済み</span>` : ''}
-      ${nu && shopOrders.length ? `<button type="button" class="names-all ${allNames ? 'on' : ''}" data-act="namesAll" aria-pressed="${allNames}" aria-label="${allNames ? 'お弁当の表示に戻す' : '注文した人の名前を全部出す'}">${icon('users')}</button>` : ''}
       ${!locked && orders.length && isAdminDevice() && !bulkMode ? `<button type="button" class="btn sm outline-danger" data-act="bulkOn" aria-label="まとめて取消">${icon('trash', 'sm')}まとめて取消</button>` : ''}
     </div>`;
 
@@ -211,7 +221,10 @@ function render() {
     noneOrders.forEach((o) => { body += personChip(o, null, locked); });
     body += '</div></div>';
   }
-  h += `<div class="page-scroll">${body}</div>`;
+  const fab = nu && shopOrders.length;
+  h += `<div class="page-scroll ${fab ? 'has-fab' : ''}">${body}</div>`;
+  // 新しい形：名前を出すボタンは右下に浮かせる（親指で押しやすい位置。下の操作の上）
+  if (fab) h += `<button type="button" class="names-fab ${allNames ? 'on' : ''}" data-act="namesAll" aria-pressed="${allNames}" aria-label="${allNames ? 'お弁当の表示に戻す' : '注文した人の名前を全部出す'}">${icon('users')}<span>名前</span></button>`;
 
   // 下：締め切り・まとめて取消
   if (bulkMode) {
@@ -225,6 +238,7 @@ function render() {
     h += `<div class="page-foot"><button type="button" class="btn ok block xl" data-act="lock">${icon('phone', 'lg')}電話注文を完了する</button></div>`;
   }
   el.innerHTML = h;
+  placeFab();
   // 新しい形：大きな合計をカウントアップ（アプリを開いて初回だけ。取消などで変わったら短く。日付を変えたときは動かさない）
   countTotal(el.querySelector('.info-row .i-y'), 'summary', date, shopOrders.reduce((a, o) => a + o.price, 0));
   if (fx.scroll) {

@@ -1,11 +1,14 @@
 /**
- * pages/mypage.js — マイページ（ヘッダーの名前を押すと開く）。この端末の配色テーマを選ぶ。
+ * pages/mypage.js — マイページ（ヘッダーの名前を押すと開く）。この端末の配色テーマ、アプリの共有（QRコード・URL）。
+ *   名前の横のアイコン：もっちーのへやを使える設置なら「家の中のもっちー」（押すとへやへ。mochiHost.js）。使えなければ人の形
+ *   もっちーの表示は下のメニューの「もっちー」、つまんだときの位置は管理者の設定（全員共通）
  */
 import { state, member, isAdminDevice } from '../store.js';
 import { esc, shortName } from '../util.js';
 import { icon } from '../icons.js';
 import { toast, animate } from '../ui.js';
 import { themeList, currentThemeId, setTheme, themeOf } from '../themes.js';
+import { shareCardHtml, copyUrl } from './share.js';
 
 let el = null;
 
@@ -14,6 +17,7 @@ export const myPage = {
   init(root) {
     el = root;
     el.addEventListener('click', (ev) => {
+      if (ev.target.closest('[data-act="copyUrl"]')) { copyUrl(el); return; }
       const b = ev.target.closest('[data-theme-id]');
       if (!b) return;
       const id = b.getAttribute('data-theme-id');
@@ -29,10 +33,20 @@ export const myPage = {
       animate(b, 'pop');
       toast(`「${themeOf(id).name}」にしました`, 'ok');
     });
+    // へやの入口のアイコンは、へやの部品（mochiHost.js）があとから読み込まれたら出す
+    window.addEventListener('mochi:ready', () => { const av = el && el.querySelector('.my-av'); if (av) av.outerHTML = avatar(); });
   },
   show() { render(); },
   refresh() {}
 };
+
+/** 名前の横のアイコン。へやを使えるなら、押すとへやに入る「家の中のもっちー」 */
+function avatar() {
+  let H = null;
+  try { H = window.MochiHost && window.MochiHost.available && window.MochiHost.available() ? window.MochiHost : null; } catch (e) { H = null; }
+  if (H) return `<button type="button" class="my-av mh-house" data-mh="open" aria-label="もっちーのへやに入る">${H.houseIcon()}</button>`;
+  return `<span class="my-av">${icon(isAdminDevice() ? 'key' : 'user')}</span>`;
+}
 
 function swatch(t, on) {
   const c = t.c;
@@ -50,12 +64,13 @@ function render() {
   const who = isAdminDevice() ? '管理者' : me ? shortName(me.name) + ' さん' : '未登録';
   const cur = currentThemeId();
   el.innerHTML = `<div class="card my-head">
-      <span class="my-av">${icon(isAdminDevice() ? 'key' : 'user')}</span>
+      ${avatar()}
       <div><div class="my-nm">${esc(who)}</div><div class="small muted">この端末を使っている人</div></div>
     </div>
     <div class="card">
       <div class="card-title">${icon('sparkle')}配色テーマ<span class="theme-cur-wrap">いま：<b class="theme-cur">${esc(themeOf(cur).name)}</b></span></div>
       <p class="small muted" style="margin-top:0">タップするとすぐに変わります。この端末だけに覚えます。</p>
       <div class="theme-grid">${themeList().map((t) => swatch(t, t.id === cur)).join('')}</div>
-    </div>`;
+    </div>
+    ${shareCardHtml()}`;
 }

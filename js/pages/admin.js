@@ -10,6 +10,8 @@ import { onSwipe } from '../swipe.js';
 import { openColorPicker } from '../colorPicker.js';
 import { loadCustomSlots, saveCustomSlot, customSlotOf, fourColorsOf, buildCustomTheme, themeList, setTheme, themeOf, currentThemeId, DEFAULT_THEME, CUSTOM_SLOTS } from '../themes.js';
 import { ensureAdmin } from '../guard.js';
+import { migrateCardHtml, migrateInput, migrateAct } from './migrate.js';
+import { mochiDragCardHtml, bindMochiDrag, resetMochiDrag, mochiDragValue, endMochiDrag } from './mochiDrag.js';
 import { fadeSettings, saveFadeSettings, fadeUpList, FADE_DEFAULT } from '../fadeUp.js';
 import { rankSettings, saveRankSettings, playRank, keepShining, RANK_DEFAULT, RANK_PATTERNS } from '../rankFx.js';
 
@@ -70,13 +72,14 @@ export const adminPage = {
     el.addEventListener('input', onInput);
     onSwipe(el, { end: (dir) => { if (dir) swipeTab(dir); } });
     el.addEventListener('change', onInput);
+    bindMochiDrag(el);
   },
   async show() {
     if (!await ensureAdmin()) return false;
     await switchTab(tab === 'notice' ? 'notice' : tab, true);
     return true;
   },
-  hide() { releaseLock(); },
+  hide() { releaseLock(); endMochiDrag(); },
   refresh() { refreshLists(); },
   /** 画面を離れたとき（安全のため情報修正・システムは抜ける）。抜けた場合 true */
   autoLogout() {
@@ -389,7 +392,8 @@ function renderSystemTab() {
       <p class="small muted" style="margin:0">変更すると、他の管理者端末ではもう一度パスワードの入力が必要になります。</p></div></div>
     <div class="card"><div class="card-title">${icon('refresh')}画面の更新通知</div>
       <p class="small muted" style="margin:0 0 8px">アプリのファイルを新しくしたときに押すと、全員の画面に「新しい版があります」と表示して読み込み直してもらいます。</p>
-      <button type="button" class="btn accent block" data-act="forceReload">${icon('refresh')}全ユーザーの画面を最新にする</button></div>`;
+      <button type="button" class="btn accent block" data-act="forceReload">${icon('refresh')}全ユーザーの画面を最新にする</button></div>
+    ${migrateCardHtml()}`;
 }
 
 /* ---------- 入力 ---------- */
@@ -407,6 +411,7 @@ function onInput(ev) {
   const f = t.getAttribute('data-f');
   if (!f) return;
   const v = t.type === 'checkbox' ? t.checked : t.value;
+  if (migrateInput(f, v)) return;
   switch (f) {
     case 'announce': announceDraft = t.value; break;
     case 'line': lineDraft = t.value; break;
@@ -565,6 +570,20 @@ function onClick(ev) {
       });
       break;
     }
+    case 'mochiSet': {
+      const v = a.getAttribute('data-v');
+      if ((v === 'TRUE') === (state.settings.mochi !== false)) break;
+      confirmBox(v === 'TRUE' ? '全員の画面にもっちーを表示します。よろしいですか？' : '全員の画面からもっちーを消します。よろしいですか？', { title: 'もっちー（全員）', okLabel: '変更する' }).then((ok) => {
+        if (ok) run('変更中...', 'setSetting', { key: 'mochi', value: v }, v === 'TRUE' ? 'もっちーを全員に表示します' : 'もっちーを全員分止めました');
+      });
+      break;
+    }
+    case 'mdReset': resetMochiDrag(el); break;
+    case 'mdSave': {
+      const v = mochiDragValue();
+      run('保存中...', 'setSetting', { key: 'mochiDrag', value: v }, 'つまんだときの位置を、全員の分として保存しました').then((ok) => { if (ok) { endMochiDrag(); renderKeep(); } });
+      break;
+    }
     case 'ccPick': {
       if (!ccDraft) break;
       const k = a.getAttribute('data-k');
@@ -651,6 +670,7 @@ function onClick(ev) {
       break;
     }
     case 'savePin': savePin(); break;
+    case 'migCheck': case 'migRun': migrateAct(act, () => renderKeep()); break;
     case 'forceReload':
       confirmBox('全ユーザーの画面に更新を通知し、読み込み直してもらいます。よろしいですか？').then((ok) => {
         if (ok) run('通知中...', 'forceReload', {});
@@ -739,7 +759,7 @@ function renderUiTab() {
       <p class="small muted" style="margin-bottom:0">はじめの値：${FADE_ROWS.map(([k]) => fmtMs(FADE_DEFAULT[k])).join('・')}</p>
     </div>`;
   parts.rank = rankTuneCard();
-  parts.theme = designCard() + customColorCard();
+  parts.theme = designCard() + mochiCardAdmin() + mochiDragCardHtml() + customColorCard();
   return tabs + `<div class="edit-body ui-body">${parts[sub]}</div>`;
 }
 
@@ -751,6 +771,17 @@ function designCard() {
       <div class="design-sw">
         ${[['new', '新しい形', '箱を減らしてメリハリ'], ['classic', '今の形', '角丸の箱で区切る']].map(([id, nm, sub]) =>
           `<button type="button" class="ds-opt ${cur === id ? 'on' : ''}" data-act="designSet" data-v="${id}" aria-pressed="${cur === id}"><b>${nm}</b><span>${sub}</span></button>`).join('')}
+      </div></div>`;
+}
+
+/** もっちー（案内キャラ）を全員に出すか。止めると全員の画面から消え、下のメニューの「もっちー」もなくなる（サーバーの設定） */
+function mochiCardAdmin() {
+  const on = state.settings.mochi !== false;
+  return `<div class="card"><div class="card-title">${icon('mochi')}もっちー（全員）</div>
+      <p class="small muted" style="margin-top:0">案内キャラ「もっちー」を全員の画面に出すかを決めます。止めると、みんなの画面が次に更新されたときに消えます。</p>
+      <div class="design-sw">
+        ${[['TRUE', '表示する', '一人ひとりが下のメニューで消せます'], ['FALSE', '全員分止める', '下のメニューからも消えます']].map(([v, nm, sub]) =>
+          `<button type="button" class="ds-opt ${(v === 'TRUE') === on ? 'on' : ''}" data-act="mochiSet" data-v="${v}" aria-pressed="${(v === 'TRUE') === on}"><b>${nm}</b><span>${sub}</span></button>`).join('')}
       </div></div>`;
 }
 

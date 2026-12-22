@@ -1,0 +1,224 @@
+/**
+ * mochiHost.js — お弁当アプリと「もっちーのへや・もちカジノ」をつなぐ、ただ1つの窓口
+ *
+ * ★いちばん大事なきまり：お弁当の注文を、遅くしない・止めない
+ *   ・このファイルは app.js から「あとから」読み込む（import() ）。ここで何が起きても、お弁当の画面は動き続ける
+ *   ・へや・カジノの画面（web/mochi/）は、へやを開いたときだけ iframe で読み込み、閉じたら iframe ごと消す
+ *     （見た目の名前・変数がお弁当の画面とぶつからない。閉じれば電池も使わない）
+ *   ・もちコインなどは、お弁当とは別のサーバー（gas-mochi・別のスプレッドシート）に保存する（config.js の MOCHI_API_URL）
+ *   ・注文の通信（api.js）には一切さわらない。注文の分のコインは、画面が持っている注文の一覧から、あとでそろえる
+ *
+ * へや・カジノから見える窓口：window.MochiHost
+ *   who()                 → { id, name, admin }（この端末を使っている人。管理者の端末は id='ADMIN'）
+ *   api(action, params)   → もっちー用サーバーへの通信（memberId はここで付ける）
+ *   close(opt)            → へやを閉じる（opt.to === 'order' なら注文画面へ）
+ *   saveLook(rec)         → 着せかえの絵（look-image.js で作ったもの）を受け取って、案内のもっちーに着せる
+ * お弁当の画面から使うもの：
+ *   MochiHost.available() → へやを使えるか（使えないときは入口を出さない）
+ *   MochiHost.houseIcon() → へやの入口のアイコン（家の中のもっちー。マイページの名前の横・吹き出しの ‹ › の右）
+ *   MochiHost.openRoom(el)→ へやを開く（el の位置から広がる）
+ *   data-mh="open" の付いたボタン → 押すとへやを開く
+ *
+ * 案内のもっちーの着せかえ（へやで選んだ色と装飾品）
+ *   ・へやで着がえると、へやが look-image.js で装飾品の「止まった絵」を作って saveLook() に渡す → この端末に控えて、もっちーに着せる
+ *   ・ほかの端末で着がえていたとき：起動してしばらくしてから、サーバーの着せかえと控えを比べ、違えば
+ *     見えない小さな iframe（mochi/shared/look-render.html）で絵を作り直す（お弁当の画面には重い描き方を読み込まない）
+ */
+import { MOCHI_API_URL, KEYS } from './config.js';
+import { VERSION } from './version.js';
+import { state, onChange, member, isAdminDevice, local } from './store.js';
+import { monthStart, monthEnd, shortName } from './util.js';
+import { mochiEnabled, mochiPause, setMochiRoomButton, setMochiLook, applyCachedLook, LOOK_VER } from './mochi.js';
+
+const TIMEOUT_MS = 20000;
+let goPage = null;
+
+/* ---------- この端末を使っている人 ---------- */
+function who() {
+  if (isAdminDevice()) return { id: 'ADMIN', name: '管理者', admin: true };
+  const m = member(state.me);
+  return m ? { id: m.id, name: shortName(m.name), admin: false } : null;
+}
+export function roomAvailable() { return !!MOCHI_API_URL && mochiEnabled() && !!who(); }
+
+/* ---------- もっちー用サーバーへの通信（お弁当の api.js とは別） ---------- */
+async function call(action, params) {
+  const ctl = new AbortController();
+  const tm = setTimeout(() => ctl.abort(), TIMEOUT_MS);
+  try {
+    const res = await fetch(MOCHI_API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, params }), signal: ctl.signal, redirect: 'follow' });
+    const out = await res.json();
+    if (!out || !out.ok) throw Object.assign(new Error((out && out.message) || '通信できませんでした。'), { code: (out && out.code) || 'SERVER', retry: out ? !!out.retry : true });
+    return out.data;
+  } catch (e) {
+    if (e && e.code) throw e;
+    throw Object.assign(new Error('通信できませんでした。'), { code: 'NET', retry: true });
+  } finally { clearTimeout(tm); }
+}
+
+/** へや・カジノから呼ばれる通信。だれの分かは、ここで付ける（へや・カジノは自分で決めない） */
+async function hostApi(action, params) {
+  const w = who();
+  if (!w) throw Object.assign(new Error('この端末を使う人が決まっていません。'), { code: 'NOUSER', retry: false });
+  if (action === 'load') {                       // 開いたときは、注文の分のコインをそろえてから
+    const d = await syncOrders(true).catch(() => null);
+    if (d && d.state) return d;
+  }
+  const data = await call(action, Object.assign({}, params || {}, { memberId: w.id }));
+  if (data && data.state) saveCache(w.id, { coins: data.state.coins });
+  return data;
+}
+
+/* ---------- コインの数と「注文の分をそろえた印」（この端末の控え） ---------- */
+const cacheKey = (id) => KEYS.mochiRoom + id;
+function readCache(id) { return local.load(cacheKey(id)) || {}; }
+function saveCache(id, patch) { local.save(cacheKey(id), Object.assign(readCache(id), patch)); }
+
+/* ---------- 注文の分のコインをそろえる ----------
+ * 画面が持っている注文（先月1日〜来月末、取り消されていないもの、「今日は注文しない」は除く）を送る。
+ * サーバーは注文IDごとに1回だけコインを付け、前に付けた注文が無くなっていれば（取り消し）戻す。何回送っても同じ結果。
+ * 中身が前回と同じなら送らない。 */
+let syncing = null, syncTimer = 0;
+function orderList() {
+  if (!state.snap || !state.day || !state.me || isAdminDevice()) return null;
+  const from = monthStart(state.day, -1), to = monthEnd(state.day, 1);
+  const orders = state.orders.filter((o) => o.memberId === state.me && !o.isNone && o.date >= from && o.date <= to).map((o) => ({ id: o.id, date: o.date })).sort((a, b) => (a.id < b.id ? -1 : 1));
+  return { from, to, orders, sig: from + '|' + to + '|' + orders.map((o) => o.id).join(',') };
+}
+export function syncOrders(force) {
+  if (syncing) return syncing;
+  const w = who(), L = orderList();
+  if (!MOCHI_API_URL || !w || !L) return Promise.resolve(null);
+  if (!force && readCache(w.id).sig === L.sig) return Promise.resolve(null);
+  syncing = call('syncOrders', { memberId: w.id, from: L.from, to: L.to, orders: L.orders })
+    .then((d) => { saveCache(w.id, { coins: d.state.coins, sig: L.sig }); if (d.gained > 0) plusBadge(d.gained); ensureLook(d.state.look); return d; })
+    .finally(() => { syncing = null; });
+  return syncing;
+}
+function scheduleSync() { clearTimeout(syncTimer); syncTimer = setTimeout(() => { if (mochiEnabled()) syncOrders(false).catch(() => {}); }, 2500); }
+
+/** 「＋10」の小さな印（もっちーのボタンのあたりから、ふわっと上がって消える） */
+function plusBadge(n) {
+  if (document.hidden) return;
+  const nav = document.querySelector('#bottomNav [data-mochi-btn]') || document.getElementById('bottomNav');
+  const r = nav ? nav.getBoundingClientRect() : { left: innerWidth - 80, top: innerHeight - 70, width: 60 };
+  const el = document.createElement('div');
+  el.className = 'mh-plus'; el.innerHTML = `<i></i>＋${n}`;
+  el.style.left = Math.round(r.left + r.width / 2) + 'px'; el.style.top = Math.round(r.top - 6) + 'px';
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1700);
+}
+
+/* ---------- へやを開く・閉じる ---------- */
+let wrap = null, origin = null, closing = false;
+function originOf(el) {
+  const r = el && el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+  return r && r.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : { x: innerWidth / 2, y: innerHeight * 0.6 };
+}
+function radius(o) { return Math.hypot(Math.max(o.x, innerWidth - o.x), Math.max(o.y, innerHeight - o.y)) + 20; }
+function circle(o, r) { return `circle(${Math.round(r)}px at ${Math.round(o.x)}px ${Math.round(o.y)}px)`; }
+
+export function openRoom(fromEl) {
+  if (wrap || !roomAvailable()) return;
+  origin = originOf(fromEl);
+  wrap = document.createElement('div');
+  wrap.className = 'mh-room';
+  wrap.innerHTML = `<div class="mh-wait"><i></i><span>へやに入っています…</span></div><iframe title="もっちーのへや" src="mochi/room/index.html?v=${encodeURIComponent(VERSION)}" allow="autoplay"></iframe>`;
+  document.body.appendChild(wrap);
+  document.documentElement.classList.add('mh-open');
+  mochiPause(true);
+  const ifr = wrap.querySelector('iframe');
+  ifr.addEventListener('load', () => { if (wrap) wrap.classList.add('ready'); }, { once: true });
+  try { history.pushState({ mochiRoom: 1 }, ''); } catch (e) { /* 戻るボタンで閉じられないだけ */ }
+  try { wrap.animate([{ clipPath: circle(origin, 0) }, { clipPath: circle(origin, radius(origin)) }], { duration: 460, easing: 'cubic-bezier(.55,0,.8,.5)' }); } catch (e) { /* 動きなしで開く */ }
+}
+
+/** へやを閉じる。opt.to === 'order' なら注文画面へ。opt.fromHistory は「戻る」ボタンから */
+export function closeRoom(opt) {
+  if (!wrap || closing) return;
+  opt = opt || {};
+  closing = true;
+  const el = wrap, o = origin || originOf(null);
+  if (!opt.fromHistory && history.state && history.state.mochiRoom) { try { history.back(); } catch (e) { /* そのまま */ } }
+  if (opt.to === 'order' && goPage) { try { goPage('order'); } catch (e) { /* そのまま */ } }
+  const done = () => {
+    el.remove(); wrap = null; closing = false;
+    document.documentElement.classList.remove('mh-open');
+    mochiPause(false);
+    applyCachedLook();
+  };
+  try { const an = el.animate([{ clipPath: circle(o, radius(o)) }, { clipPath: circle(o, 0) }], { duration: 380, easing: 'cubic-bezier(.2,.6,.4,1)', fill: 'forwards' }); an.onfinish = done; }
+  catch (e) { done(); }
+}
+window.addEventListener('popstate', () => { if (wrap) closeRoom({ fromHistory: true }); });
+
+/* ---------- へやの入口のアイコン（家の中から、もっちーが顔を出している） ---------- */
+const HOUSE_SVG = '<svg viewBox="0 0 32 32" aria-hidden="true" class="mh-house-ic">'
+  + '<path d="M6.5 14.2V27.5h19V14.2L16 6.4z" fill="#fff6e8" stroke="#c9774f" stroke-width="1.6" stroke-linejoin="round"/>'
+  + '<path d="M3.6 15.4 16 4.8l12.4 10.6" fill="none" stroke="#c9774f" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>'
+  + '<path d="M10 27.5v-5.6c0-3.6 2.7-6.3 6-6.3s6 2.7 6 6.3v5.6z" fill="#8b5a3c"/>'
+  + '<path d="M10.8 27.5c0-4 2.3-6.6 5.2-6.6s5.2 2.6 5.2 6.6z" fill="#fff" stroke="#8b97ab" stroke-width="1" stroke-linejoin="round"/>'
+  + '<circle cx="14.3" cy="24.4" r=".95" fill="#2a2a33"/><circle cx="17.7" cy="24.4" r=".95" fill="#2a2a33"/>'
+  + '<ellipse cx="12.6" cy="25.9" rx="1.05" ry=".65" fill="#ffb3c4"/><ellipse cx="19.4" cy="25.9" rx="1.05" ry=".65" fill="#ffb3c4"/>'
+  + '<path d="M15.2 25.7c.5.4 1.1.4 1.6 0" fill="none" stroke="#2a2a33" stroke-width=".8" stroke-linecap="round"/>'
+  + '</svg>';
+function houseIcon() { return HOUSE_SVG; }
+
+/* ---------- 案内のもっちーの着せかえ ---------- */
+/** へや（または見えない絵を作る係）から：rec = MochiLookImage.make(look) に src を足したもの */
+function saveLook(rec) {
+  const w = who(); if (!w || !rec) return;
+  const r = { id: w.id, ver: LOOK_VER, src: String(rec.src || ''), color: rec.color || 'white', url: rec.url || '', meta: rec.meta || null };
+  try { local.save(KEYS.mochiLook, r); } catch (e) { /* 控えられなくても、今の画面では着せる */ }
+  setMochiLook(r);
+}
+/** サーバーの着せかえ（look）と、この端末の控えが違えば作り直す */
+let lookFrame = null, lookWant = null;
+function ensureLook(lk) {
+  const w = who(); if (!w || !lk || !window.MochiBody) return;
+  const src = window.MochiBody.lookKey(lk);
+  const rec = local.load(KEYS.mochiLook);
+  if (rec && rec.id === w.id && rec.ver === LOOK_VER && rec.src === src) return;
+  const hasAcc = Object.keys(lk.acc || {}).some((k) => lk.acc[k]);
+  if (!hasAcc) { saveLook({ src, color: lk.color, url: '', meta: null }); return; }   // 色だけなら絵はいらない
+  if (wrap) return;                              // へやを開いている間は、へやが絵を作って渡す
+  lookWant = lk;
+  if (lookFrame) return;                         // 作っている途中なら、終わってから lookWant の分を作る
+  lookFrame = document.createElement('iframe');
+  lookFrame.className = 'mh-look'; lookFrame.setAttribute('aria-hidden', 'true'); lookFrame.tabIndex = -1;
+  lookFrame.src = `mochi/shared/look-render.html?v=${encodeURIComponent(VERSION)}`;
+  const end = () => {
+    if (!lookFrame) return;
+    lookFrame.remove(); lookFrame = null;
+    if (lookWant) { const next = lookWant; lookWant = null; ensureLook(next); }   // 待っている分があれば続けて
+  };
+  setTimeout(end, 15000);                      // 何かで止まっても、15秒で片づける
+  lookFrame.addEventListener('load', () => setTimeout(end, 50), { once: true });
+  document.body.appendChild(lookFrame);
+}
+/** 今この端末に控えてある着せかえの目印（へやが、渡し直すかどうかを決めるのに使う） */
+function lookSrc() { const w = who(), r = local.load(KEYS.mochiLook); return w && r && r.id === w.id && r.ver === LOOK_VER ? r.src : ''; }
+/** 見えない絵を作る係（look-render.html）が、作る着せかえを聞きに来る */
+function lookToRender() { const lk = lookWant; lookWant = null; return lk; }
+/** 起動してしばらくしたら1回：ほかの端末で着がえていないか（お弁当の画面が落ち着いてから。失敗しても何もしない） */
+function checkLookLater() {
+  setTimeout(() => {
+    if (!roomAvailable() || document.hidden || wrap) return;
+    const w = who();
+    call('load', { memberId: w.id }).then((d) => { if (d && d.state) { saveCache(w.id, { coins: d.state.coins }); ensureLook(d.state.look); } }).catch(() => {});
+  }, 6000);
+}
+
+/* ---------- はじめに1回 ---------- */
+export function initMochiHost(opt) {
+  goPage = (opt && opt.go) || null;
+  window.MochiHost = { who, api: hostApi, close: closeRoom, openRoom, available: roomAvailable, houseIcon, saveLook, lookSrc, lookToRender, version: VERSION };
+  if (!MOCHI_API_URL) return;
+  setMochiRoomButton({ html: HOUSE_SVG, label: 'もっちーのへやに入る', when: roomAvailable, run: () => openRoom(document.querySelector('#mochi canvas')) });
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-mh="open"]'); if (b) openRoom(b); });
+  onChange(scheduleSync);
+  scheduleSync();
+  applyCachedLook();
+  checkLookLater();
+  window.dispatchEvent(new CustomEvent('mochi:ready'));
+}
