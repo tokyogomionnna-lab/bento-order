@@ -260,6 +260,7 @@ function refreshLists() {
   } else if (tab === 'mochi') {
     set('admMochiOpts', mochiOptsHtml());      // 切り替えた結果を、選択の枠に出す
     set('admRoomOpts', roomOptsHtml());
+    set('admResetInfo', resetInfo());
     set('admLineChat', chatListHtml());
     set('admLineScene', sceneListHtml());
   }
@@ -633,6 +634,11 @@ function onClick(ev) {
       });
       break;
     }
+    case 'mochiReset':
+      confirmBox('全員のもちコイン・装飾品・★・着せかえを、はじめの状態に戻します。よろしいですか？', { title: 'コインと持ち物のリセット', okLabel: '次へ', danger: true })
+        .then((ok) => ok && confirmBox('この操作は全員に効きます。本当にリセットしますか？', { title: '最後の確認', okLabel: 'リセットする', danger: true }))
+        .then((ok) => { if (ok) run('リセット中...', 'setSetting', { key: 'mochiReset', value: 'NOW' }, '全員のコインと持ち物をリセットしました'); });
+      break;
     case 'roomSet': {
       const v = a.getAttribute('data-v'), m = ROOM_MODES.find((x) => x[0] === v);
       if (!m || v === roomModeNow()) break;
@@ -902,6 +908,19 @@ function mochiRoomCard() {
       <div class="design-sw three" id="admRoomOpts">${roomOptsHtml()}</div></div>`;
 }
 
+/** コイン・持ち物を全員はじめからにする。前の記録は消さず、リセットした日時ごとに別の記録にする（js/mochi.js の mochiUserId） */
+function resetInfo() {
+  const r = state.settings.mochiReset;
+  return r ? `前回のリセット：20${r.slice(0, 2)}/${r.slice(2, 4)}/${r.slice(4, 6)} ${r.slice(6, 8)}:${r.slice(8, 10)}` : 'まだ一度もリセットしていません。';
+}
+function mochiResetCard() {
+  if (!MOCHI_API_URL) return '';
+  return `<div class="card"><div class="card-title">${icon('refresh')}コインと持ち物のリセット（全員）</div>
+      <p class="small muted" style="margin-top:0">もちコイン・装飾品・★・着せかえ・今日の無料ガチャを、全員（管理者の端末も）はじめの状態に戻します。リセットした日より前の日の注文には、コインは付きません。お弁当の注文や設定は変わりません。</p>
+      <p class="small" id="admResetInfo">${resetInfo()}</p>
+      <button type="button" class="btn outline-danger block" data-act="mochiReset">${icon('refresh')}全員分をリセットする</button></div>`;
+}
+
 /* もっちーの中のタブ（表示・へや／せりふ／つまむ位置）。最後に開いていたタブを端末ごとに覚える */
 const MOCHI_SUBS = [['show', '表示・へや', 'eye'], ['lines', 'せりふ', 'megaphone'], ['drag', 'つまむ位置', 'sliders']];
 function mochiSub() {
@@ -911,7 +930,7 @@ function mochiSub() {
 function renderMochiTab() {
   const sub = mochiSub();
   const tabs = `<div class="seg sm edit-sub ui-sub">${MOCHI_SUBS.map(([k, l, ic]) => `<button type="button" class="${sub === k ? 'on' : ''}" data-act="mtab" data-t="${k}">${icon(ic, 'sm')}${l}</button>`).join('')}</div>`;
-  const body = sub === 'lines' ? linesCards() : sub === 'drag' ? mochiDragCardHtml() : mochiCardAdmin() + mochiRoomCard();
+  const body = sub === 'lines' ? linesCards() : sub === 'drag' ? mochiDragCardHtml() : mochiCardAdmin() + mochiRoomCard() + mochiResetCard();
   return tabs + `<div class="edit-body ui-body">${body}</div>`;
 }
 

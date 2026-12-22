@@ -2075,14 +2075,15 @@ button.cc-pick { width: 100%; font-family: inherit; color: var(--ink); text-alig
 .mochi-say .ms-x[hidden] { display: none; }
 .mochi-say .ms-x:active { background: #eef3f1; }
 .mochi-say.menu .ms-a { margin-right: -27px; }
-.mochi-say .ms-p { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 8px -27px 0 0; }
+.mochi-say .ms-p { position: relative; min-height: 34px; display: flex; align-items: center; justify-content: center; gap: 10px; margin: 8px -27px 0 0; }
 .mochi-say .ms-p[hidden] { display: none; }
 .mochi-say .ms-p button { width: 40px; height: 34px; border-radius: 99px; border: 1.5px solid #d6e3df; background: #fff; color: #2b3a36; font: 800 20px/1 sans-serif; display: flex; align-items: center; justify-content: center; }
 .mochi-say .ms-p button:disabled { opacity: .3; }
 .mochi-say .ms-p.one [data-pg], .mochi-say .ms-p.one .ms-n { visibility: hidden; }   /* 1ページだけ：‹ › は見せず、へやのボタンは同じ場所に */
-.mochi-say .ms-p .ms-room { width: 40px; padding: 0; border-color: #ead9c8; background: #fff8ef; }
+/* へやのボタンは左はし。‹ › の場所は、へやのボタンがあってもなくても同じ（まん中） */
+.mochi-say .ms-p .ms-room { position: absolute; left: 0; top: 0; width: 40px; padding: 0; border-color: #ead9c8; background: #fff8ef; }
 .mochi-say .ms-p .ms-room[hidden] { display: none; }
-.mochi-say .ms-p .ms-room svg { width: 28px; height: 28px; display: block; }
+.mochi-say .ms-p .ms-room svg { width: 30px; height: 30px; display: block; }
 .mochi-say .ms-n { font-size: 13px; font-weight: 800; color: #6b7d78; min-width: 3.2em; text-align: center; }
 .mochi-say .ms-a.pg-r { animation: msPgR .22s ease-out; }
 .mochi-say .ms-a.pg-l { animation: msPgL .22s ease-out; }
@@ -2134,7 +2135,7 @@ html.mh-open, html.mh-open body { overflow: hidden; }
 /* マイページ：名前の横の、へやの入口（家の中のもっちー） */
 .my-av.mh-house { border: 0; padding: 0; cursor: pointer; background: #fff3e6; box-shadow: inset 0 0 0 1.5px #f1d4bb; }
 .my-av.mh-house:active { transform: scale(.94); }
-.my-av.mh-house svg { width: 34px; height: 34px; display: block; }
+.my-av.mh-house svg { width: 36px; height: 36px; display: block; }
 /* 着せかえの絵を作る、見えない係 */
 .mh-look { position: fixed; left: -40px; top: -40px; width: 10px; height: 10px; border: 0; opacity: 0; pointer-events: none; }
 .mh-plus { position: fixed; z-index: 300; transform: translate(-50%, 0); display: flex; align-items: center; gap: 4px; padding: 3px 9px 3px 4px; border-radius: 99px; background: #fff; box-shadow: 0 3px 10px rgba(0, 0, 0, .18); font-size: 13px; font-weight: 900; color: #8a5a0e; pointer-events: none; animation: mhPlus 1.7s ease-out forwards; }

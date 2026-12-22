@@ -33,12 +33,17 @@ const { OFF, TOP } = MB;
  * （お弁当画面では、重い装飾品の描き方を読み込まない）。絵の決まりは look-image.js の VER と同じ番号のときだけ使う */
 export const LOOK_VER = 1;
 let look = { color: 'white', img: null, meta: null, src: '' };
+/** もっちーのコイン・持ち物・着せかえの持ち主のID（メンバーID。管理者の端末は ADMIN）。
+ *  全員リセット（設定 › もっちー）をすると、うしろに _r＋日時 が付いて、別の人＝まっさらな記録になる（前の記録はサーバーに残る） */
+export function mochiUserId() {
+  const b = isAdminDevice() ? 'ADMIN' : state.me, r = state.settings && state.settings.mochiReset;
+  return b ? b + (r ? '_r' + r : '') : '';
+}
 /** この端末に控えてある着せかえを使う（へやを使える設置で、この端末を使っている人の分だけ） */
 export function applyCachedLook() {
   let rec = null;
   try { rec = local.load(KEYS.mochiLook); } catch (e) { rec = null; }
-  const me = isAdminDevice() ? 'ADMIN' : state.me;
-  setMochiLook(MOCHI_API_URL && rec && me && rec.id === me ? rec : null);
+  setMochiLook(MOCHI_API_URL && rec && rec.id && rec.id === mochiUserId() ? rec : null);
 }
 /** rec = { color, url, meta, src, ver }（mochiHost.js から。null なら元のしろいもっちー） */
 export function setMochiLook(rec) {
@@ -523,7 +528,7 @@ function fillActions(actions) {
   rb.hidden = !room;
   if (room && !rb.innerHTML) { rb.innerHTML = roomBtn.html; rb.setAttribute('aria-label', roomBtn.label); }
 }
-/** 「何について知りたい？」の ‹ › の右に出す、もっちーのへやのボタン（mochiHost.js が決める）。{ html, label, when(), run() } */
+/** 「何について知りたい？」の ‹ › の左に出す、もっちーのへやのボタン（mochiHost.js が決める）。{ html, label, when(), run() } */
 let roomBtn = null;
 export function setMochiRoomButton(b) { roomBtn = b || null; if (sayEl) sayEl.querySelector('.ms-room').innerHTML = ''; }
 function roomBtnOn() { try { return !!(roomBtn && (!roomBtn.when || roomBtn.when())); } catch (e) { return false; } }
@@ -1126,7 +1131,7 @@ export function initMochi() {
   sayEl = document.createElement('div');
   sayEl.className = 'mochi-say'; sayEl.hidden = true; sayEl.setAttribute('role', 'status');
   sayEl.innerHTML = '<button type="button" class="ms-x" aria-label="とじる" hidden>×</button><div class="ms-h" hidden></div><div class="ms-t"></div><div class="ms-a" hidden></div>'
-    + '<div class="ms-p" hidden><button type="button" data-pg="-1" aria-label="前のページ">‹</button><span class="ms-n"></span><button type="button" data-pg="1" aria-label="次のページ">›</button><button type="button" class="ms-room" hidden></button></div>';
+    + '<div class="ms-p" hidden><button type="button" class="ms-room" hidden></button><button type="button" data-pg="-1" aria-label="前のページ">‹</button><span class="ms-n"></span><button type="button" data-pg="1" aria-label="次のページ">›</button></div>';
   document.body.appendChild(sayEl);
   // 「何について知りたい？」は、吹き出しを左右にはらってもページが変わる
   let sw = null, swallow = false;
