@@ -26,6 +26,8 @@ export const KEYS = {
   checksPrefix: 'bento2.checks.',
   orderMode: 'bento2.ui.orderMode',   // 注文画面の表示：'slide'（横スライド式・標準）/ 'normal'（1画面）
   adminEditTab: 'bento2.ui.adminEditTab', // 情報修正で最後に開いたタブ
+  adminUiTab: 'bento2.ui.adminUiTab',     // UI で最後に開いたタブ
+  adminMochiTab: 'bento2.ui.adminMochiTab', // もっちーで最後に開いたタブ
   fadeAnim: 'bento2.ui.fadeAnim',     // カードのフェードアップの速さ（管理者のUIタブで調整）
   theme: 'bento2.ui.theme',           // 配色テーマ（端末ごと）
   design: 'bento2.ui.design',         // デザイン：'classic'（今の形）/ 'new'（新しい形・お試し）（端末ごと）
@@ -35,6 +37,7 @@ export const KEYS = {
   mochiPos: 'bento2.mochi.pos',           // もっちーの置き場所 { x, y }（画面に対する割合。ないときはおまかせ）
   mochiDay: 'bento2.mochi.day',           // その日はじめて登場した日（あいさつは1日1回）
   mochiHint: 'bento2.mochi.hint',          // 「わからない事があったら…」を出した画面 { d: 日付, p: { order: 1, ... } }（画面ごとに1日1回）
+  mochiNotice: 'bento2.mochi.notice',      // もっちーが知らせた重要なお知らせ { d: 日付, r: { お知らせのID: 文章 } }（「わかった」を押した分。1日ごと）
   mochiDrag: 'bento2.mochi.drag',         // 古い版の「つまんだときの位置」（端末ごと）。v1.32.0 から全員共通の設定（管理者）になったので、起動時に消すだけ
   mochiRoom: 'bento2.mochi.room.',        // もっちーのへや：メンバーごとに { coins, sig }（コインの数・注文の分をそろえた印）
   mochiLook: 'bento2.mochi.look'          // 案内のもっちーの着せかえ { id, ver, src, color, url, meta }（へやで選んだ色と、装飾品の止まった絵）

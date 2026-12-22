@@ -13,6 +13,8 @@ import { loadCustomSlots, saveCustomSlot, customSlotOf, fourColorsOf, buildCusto
 import { ensureAdmin } from '../guard.js';
 import { migrateCardHtml, migrateInput, migrateAct } from './migrate.js';
 import { mochiDragCardHtml, bindMochiDrag, resetMochiDrag, mochiDragValue, endMochiDrag } from './mochiDrag.js';
+import { previewMochiLine } from '../mochi.js';
+import { chatLines, sceneLines, sceneLine, defaultLine, SCENES, POSE_NAMES, LINE_LEN } from '../mochiLines.js';
 import { fadeSettings, saveFadeSettings, fadeUpList, FADE_DEFAULT } from '../fadeUp.js';
 import { rankSettings, saveRankSettings, playRank, keepShining, RANK_DEFAULT, RANK_PATTERNS } from '../rankFx.js';
 
@@ -21,15 +23,17 @@ let tab = 'notice';
 let lockTimer = null;
 let holdingLock = false;
 let announceDraft = null;   // 入力中のお知らせ（null のときは保存済みの値を表示）
+let annImpDraft = null;     // 同じく「重要」のスイッチ
 let lineDraft = null;
 let menuShopId = '';
 const nf = blankNotice();
 const mf = { id: '', name: '', hidden: false };
 const sf = { id: '', name: '', phone: '', noFried: false, ppo: false, hidden: false, riceDays: [] };
+const lf = blankLine();     // もっちーのせりふ
 const nmf = { id: '', name: '', price: '', riceBase: '' };
 
 /* 修正・追加の入力欄は、押した行のすぐ下（修正）か、「＋追加」のすぐ下（追加）に開く。同時に開くのは1つだけ */
-let adding = ''; // 'notice' | 'member' | 'shop' | 'menu'
+let adding = ''; // 'notice' | 'member' | 'shop' | 'menu' | 'line'
 /* 修正（えんぴつ）・「＋追加」を押したときのスクロール位置。保存・やめるのあとは、この位置に戻す
    （入力欄を開いている間は一覧の枠を広げているので、閉じると画面が短くなり、位置がずれて見えるため）。
    入力欄を開いたまま別の行の修正を押したときは、最初に押したときの位置のまま */
@@ -54,6 +58,7 @@ function closeForms() {
   Object.assign(mf, { id: '', name: '', hidden: false });
   Object.assign(sf, { id: '', name: '', phone: '', noFried: false, ppo: false, hidden: false, riceDays: [] });
   Object.assign(nmf, { id: '', name: '', price: '', riceBase: '' });
+  Object.assign(lf, blankLine());
   adding = '';
 }
 const editLi = (form) => `<li class="edit-li">${form}</li>`;
@@ -63,7 +68,11 @@ const addSlot = (kind, label, form) => adding === kind
 /** 開いた入力欄の見出し（修正中・追加） */
 const formHead = (editing, what) => `<div class="editing-banner ${editing ? '' : 'add'}">${icon(editing ? 'edit' : 'plus', 'sm')}${editing ? `${what}を修正中です` : `${what}を追加`}</div>`;
 
-function blankNotice() { return { id: '', type: 'weekly', days: [], monthly: '', specific: '', start: '', end: '', shopId: '', text: '' }; }
+function blankNotice() { return { id: '', type: 'weekly', days: [], monthly: '', specific: '', start: '', end: '', shopId: '', text: '', imp: false }; }
+function blankLine() { return { id: '', scene: 'chat', text: '', pose: 'happy', type: '', days: [], monthly: '', specific: '', start: '', end: '' }; }
+
+/** 一覧の「修正」ボタン。その行の入力欄を開いている間は「✕」に変わり、押すと保存せずに閉じる（入力欄の「やめる」と同じ） */
+const editBtn = (k, id, open) => `<button type="button" class="btn sm outline ${open ? 'closing' : ''}" data-act="${k}${open ? 'Cancel' : 'Edit'}" data-id="${esc(id)}" data-ed="${k}:${esc(id)}" aria-label="${open ? '修正をやめる' : '修正'}"><span class="nb-ic">${icon(open ? 'x' : 'edit', 'sm')}</span><span class="nb-t">${open ? 'やめる' : '修正'}</span></button>`;
 
 export const adminPage = {
   id: 'admin',
@@ -115,7 +124,7 @@ function releaseLock() {
 
 async function switchTab(t, force) {
   if (t === tab && !force) return;
-  if (t === 'ui') { if (!await ensureAdmin()) return; releaseLock(); }
+  if (t === 'ui' || t === 'mochi') { if (!await ensureAdmin()) return; releaseLock(); }
   else if (t === 'edit' || t === 'system') {
     if (!await ensureAdmin()) return;
     if (!holdingLock) {
@@ -133,27 +142,38 @@ async function switchTab(t, force) {
 
 function render() {
   if (!el || !state.snap) return;
-  let h = `<div class="sticky-tabs"><div class="seg">
+  let h = `<div class="sticky-tabs"><div class="seg five">
       <button type="button" class="${tab === 'notice' ? 'on' : ''}" data-act="tab" data-t="notice">${icon('megaphone', 'sm')}お知らせ</button>
       <button type="button" class="${tab === 'edit' ? 'on' : ''}" data-act="tab" data-t="edit">${icon('edit', 'sm')}情報修正</button>
       <button type="button" class="${tab === 'system' ? 'on' : ''}" data-act="tab" data-t="system">${icon('sliders', 'sm')}システム</button>
       <button type="button" class="${tab === 'ui' ? 'on' : ''}" data-act="tab" data-t="ui">${icon('sparkle', 'sm')}UI</button>
+      <button type="button" class="${tab === 'mochi' ? 'on' : ''}" data-act="tab" data-t="mochi">${icon('mochi', 'sm')}もっちー</button>
     </div></div>`;
   if (tab === 'notice') h += renderNoticeTab();
   else if (tab === 'edit') h += renderEditTab();
   else if (tab === 'ui') h += renderUiTab();
+  else if (tab === 'mochi') h += renderMochiTab();
   else h += renderSystemTab();
   el.innerHTML = h;
-  // 情報修正のタブ（メンバー・お店・メニュー）は、上のタブのすぐ下に固定する
-  const st = el.querySelector('.sticky-tabs');
-  if (st) el.style.setProperty('--stk-h', st.offsetHeight + 'px');
+  pinSubTabs();
   const rl = el.querySelector('.rk-tune .rk-prev .rk-list');
   if (rl) keepShining(rl, 0); // ランキングの出方の見本：1位の光は表示中ずっと一定の間隔で走る
   refreshLists();
 }
 
-/** 左右に払うと上のタブを移動（お知らせ → 情報修正 → システム → UI → お知らせ と一周）。タブを押したのと同じ扱い */
-const TAB_ORDER = ['notice', 'edit', 'system', 'ui'];
+/** 中のタブ（メンバー・お店・メニュー など）は、上のタブのすぐ下に固定する。
+ *  ほかの画面から戻るときは、画面が出る前に描くので高さがまだ 0。出たとき・幅が変わったときに測り直す（0 のままだと固定がはずれる） */
+let stkObs = null;
+function pinSubTabs() {
+  const st = el.querySelector('.sticky-tabs');
+  const set = () => { if (st.offsetHeight) el.style.setProperty('--stk-h', st.offsetHeight + 'px'); };
+  if (stkObs) stkObs.disconnect();
+  set();
+  if (window.ResizeObserver) { stkObs = new ResizeObserver(set); stkObs.observe(st); }
+}
+
+/** 左右に払うと上のタブを移動（お知らせ → 情報修正 → システム → UI → もっちー → お知らせ と一周）。タブを押したのと同じ扱い */
+const TAB_ORDER = ['notice', 'edit', 'system', 'ui', 'mochi'];
 function swipeTab(dir) {
   if (!el || el.querySelector('.fade-tune.editing input[type="range"]:active')) return; // カード・ランキングの出方のバーを動かしている途中
   const i = TAB_ORDER.indexOf(tab);
@@ -164,8 +184,8 @@ function swipeTab(dir) {
 
 /** 今開いている修正欄の行の、修正ボタン（描き直しの前後で同じ場所に置いておく目印） */
 function openAnchor() {
-  const q = (act, id) => id ? `[data-act="${act}"][data-id="${CSS.escape(id)}"]` : '';
-  return q('nEdit', nf.id) || q('mEdit', mf.id) || q('sEdit', sf.id) || q('nmEdit', nmf.id) || '';
+  const q = (k, id) => id ? `[data-ed="${k}:${CSS.escape(id)}"]` : '';
+  return q('n', nf.id) || q('m', mf.id) || q('s', sf.id) || q('nm', nmf.id) || q('l', lf.id) || '';
 }
 function scrollPage(d) {
   const own = getComputedStyle(el).overflowY;
@@ -228,6 +248,7 @@ function refreshLists() {
     const sel = el.querySelector('#nfShop');
     if (sel) sel.innerHTML = shopOptions(nf.shopId);
     if (announceDraft === null) { const ta = el.querySelector('#annText'); if (ta) ta.value = state.settings.announcement || ''; }
+    if (annImpDraft === null) { const c = el.querySelector('#annImp'); if (c) c.checked = !!state.settings.announceImportant; }
   } else if (tab === 'edit') {
     set('admMemberList', memberListHtml());
     set('admShopList', shopListHtml());
@@ -236,8 +257,11 @@ function refreshLists() {
   } else if (tab === 'system') {
     const m = el.querySelector('#sysMaint'); if (m) m.checked = state.settings.maintenance;
     if (lineDraft === null) { const l = el.querySelector('#lineText'); if (l) l.value = state.settings.lineHeader || ''; }
-  } else if (tab === 'ui') {
-    set('admRoomOpts', roomOptsHtml());        // 切り替えた結果を、選択の枠に出す
+  } else if (tab === 'mochi') {
+    set('admMochiOpts', mochiOptsHtml());      // 切り替えた結果を、選択の枠に出す
+    set('admRoomOpts', roomOptsHtml());
+    set('admLineChat', chatListHtml());
+    set('admLineScene', sceneListHtml());
   }
 }
 
@@ -253,17 +277,42 @@ function noticeListHtml() {
   return state.notices.map((n) => {
     const s = n.shopId ? shop(n.shopId) : null;
     const ed = nf.id === n.id;
-    return `<li class="${ed ? 'editing' : ''}"><div class="grow"><span class="tag-mini blue">${esc(noticeLabel(n))}</span>${n.shopId ? `<span class="tag-mini hol">${esc(s ? s.name : '削除された店')} 休</span>` : ''}
+    return `<li class="${ed ? 'editing' : ''}"><div class="grow"><span class="tag-mini blue">${esc(noticeLabel(n))}</span>${n.imp ? '<span class="tag-mini hol">重要</span>' : ''}${n.shopId ? `<span class="tag-mini hol">${esc(s ? s.name : '削除された店')} 休</span>` : ''}
         <div style="font-weight:700;margin-top:3px" class="pre">${esc(n.text)}</div></div>
-        <div class="acts"><button type="button" class="btn sm outline" data-act="nEdit" data-id="${esc(n.id)}" aria-label="修正"><span class="nb-ic">${icon('edit', 'sm')}</span><span class="nb-t">修正</span></button>
+        <div class="acts">${editBtn('n', n.id, nf.id === n.id)}
         <button type="button" class="btn sm outline-danger" data-act="nDel" data-id="${esc(n.id)}" aria-label="削除"><span class="nb-ic">${icon('trash', 'sm')}</span><span class="nb-t">削除</span></button></div></li>${ed ? editLi(noticeForm()) : ''}`;
   }).join('');
 }
 
+/** 「重要」のスイッチ：アプリを開いたときに、もっちーがその内容を話す */
+const impSwitch = (f, on, attr) => `<label class="toggle-row warm"><input type="checkbox" data-f="${f}" ${attr || ''} ${on ? 'checked' : ''}><span>${icon('mochi')} 重要<small class="muted" style="display:block;font-weight:500">アプリを開いたときに、もっちーが知らせます</small></span></label>`;
+/** いつ（毎週・毎月・特定日・期間）の入力欄。p は data-f の頭の文字（n：スケジュール、l：せりふ） */
+function whenFields(f, p) {
+  if (f.type === 'weekly') return `<div class="wd-group">${[1, 2, 3, 4, 5, 6, 0].map((d) => `<label><input type="checkbox" data-f="${p}Day" value="${d}" ${f.days.includes(String(d)) ? 'checked' : ''}>${WEEK[d]}</label>`).join('')}</div>`;
+  if (f.type === 'monthly') return `<div class="field"><input type="text" data-f="${p}Monthly" value="${esc(f.monthly)}" placeholder="例: 1, 15, -1"><div class="small muted">-1 で末日、-2 で末日の前日</div></div>`;
+  if (f.type === 'specific') return `<input type="date" data-f="${p}Specific" value="${esc(f.specific)}">`;
+  if (f.type === 'period') return `<div class="row"><input type="date" data-f="${p}Start" value="${esc(f.start)}"><span>〜</span><input type="date" data-f="${p}End" value="${esc(f.end)}"></div>`;
+  return '';
+}
+function whenValues(f) {
+  if (f.type === 'weekly') return { v1: f.days.join(',') };
+  if (f.type === 'monthly') return { v1: f.monthly };
+  if (f.type === 'specific') return { v1: f.specific };
+  if (f.type === 'period') return { v1: f.start, v2: f.end };
+  return {};
+}
+function whenFrom(n) {
+  if (n.type === 'weekly') return { days: String(n.v1).split(',').filter(Boolean) };
+  if (n.type === 'monthly') return { monthly: n.v1 };
+  if (n.type === 'specific') return { specific: n.v1 };
+  if (n.type === 'period') return { start: n.v1, end: n.v2 };
+  return {};
+}
+
 function renderNoticeTab() {
-  const types = [['weekly', '毎週'], ['monthly', '毎月'], ['specific', '特定日'], ['period', '期間']];
   return `<div class="card"><div class="card-title">${icon('megaphone')}トップのお知らせ</div>
       <div class="form"><textarea id="annText" rows="3" data-f="announce">${esc(announceDraft !== null ? announceDraft : state.settings.announcement)}</textarea>
+      ${impSwitch('annImp', annImpDraft !== null ? annImpDraft : !!state.settings.announceImportant, 'id="annImp"')}
       <button type="button" class="btn ok" data-act="saveAnnounce">${icon('save')}更新する</button></div></div>
     <div class="card"><div class="card-title">${icon('calendar')}スケジュール（定期のお知らせ・店の休み）</div>
       ${addSlot('notice', 'スケジュールを追加', noticeForm())}
@@ -276,13 +325,11 @@ function noticeForm() {
   return `<div class="form iform">
         ${formHead(!!nf.id, 'スケジュール')}
         <div class="seg sm" style="margin:0">${types.map(([v, l]) => `<button type="button" class="${nf.type === v ? 'on' : ''}" data-act="nType" data-v="${v}">${l}</button>`).join('')}</div>
-        ${nf.type === 'weekly' ? `<div class="wd-group">${[1, 2, 3, 4, 5, 6, 0].map((d) => `<label><input type="checkbox" data-f="nDay" value="${d}" ${nf.days.includes(String(d)) ? 'checked' : ''}>${WEEK[d]}</label>`).join('')}</div>` : ''}
-        ${nf.type === 'monthly' ? `<div class="field"><input type="text" data-f="nMonthly" value="${esc(nf.monthly)}" placeholder="例: 1, 15, -1"><div class="small muted">-1 で末日、-2 で末日の前日</div></div>` : ''}
-        ${nf.type === 'specific' ? `<input type="date" data-f="nSpecific" value="${esc(nf.specific)}">` : ''}
-        ${nf.type === 'period' ? `<div class="row"><input type="date" data-f="nStart" value="${esc(nf.start)}"><span>〜</span><input type="date" data-f="nEnd" value="${esc(nf.end)}"></div>` : ''}
+        ${whenFields(nf, 'n')}
         <div class="field"><label>店の休み設定（任意）</label><select id="nfShop" data-f="nShop">${shopOptions(nf.shopId)}</select>
           <div class="small muted">店を選ぶと、該当日はその店の注文が止まります</div></div>
         <textarea rows="2" data-f="nText" placeholder="メッセージ（店の休み設定があれば空欄でも自動で入ります）">${esc(nf.text)}</textarea>
+        ${impSwitch('nImp', nf.imp)}
         <div class="row"><button type="button" class="btn ok grow" data-act="nSave">${icon(nf.id ? 'save' : 'plus')}${nf.id ? '更新する' : '追加する'}</button>
           <button type="button" class="btn ghost" data-act="nCancel">やめる</button></div>
       </div>`;
@@ -292,14 +339,14 @@ function noticeForm() {
 
 function memberListHtml() {
   return state.members.map((m) => `<li class="${mf.id === m.id ? 'editing' : ''}"><span class="nm">${esc(m.name)}${m.hidden ? '<span class="tag-mini gray">非表示</span>' : ''}</span>
-      <div class="acts"><button type="button" class="btn sm outline" data-act="mEdit" data-id="${esc(m.id)}" aria-label="修正"><span class="nb-ic">${icon('edit', 'sm')}</span><span class="nb-t">修正</span></button>
+      <div class="acts">${editBtn('m', m.id, mf.id === m.id)}
       <button type="button" class="btn sm outline-danger" data-act="mDel" data-id="${esc(m.id)}" aria-label="削除"><span class="nb-ic">${icon('trash', 'sm')}</span><span class="nb-t">削除</span></button></div></li>${mf.id === m.id ? editLi(memberForm()) : ''}`).join('') || '<li class="faint">なし</li>';
 }
 
 function shopListHtml() {
   return state.shops.map((s) => `<li class="${sf.id === s.id ? 'editing' : ''}"><span class="nm">${esc(s.name)} <span class="meta">${esc(s.phone)}</span><br>
       ${s.noFried ? '<span class="tag-mini fry">揚げ物抜きOK</span>' : ''}${s.ppo ? '<span class="tag-mini ppo">都度払い</span>' : ''}${s.riceDays.length ? `<span class="tag-mini rice">ご飯変更 ${s.riceDays.map((d) => WEEK[Number(d)]).join('・')}</span>` : ''}${s.hidden ? '<span class="tag-mini gray">非表示</span>' : ''}</span>
-      <div class="acts"><button type="button" class="btn sm outline" data-act="sEdit" data-id="${esc(s.id)}" aria-label="修正"><span class="nb-ic">${icon('edit', 'sm')}</span><span class="nb-t">修正</span></button>
+      <div class="acts">${editBtn('s', s.id, sf.id === s.id)}
       <button type="button" class="btn sm outline-danger" data-act="sDel" data-id="${esc(s.id)}" aria-label="削除"><span class="nb-ic">${icon('trash', 'sm')}</span><span class="nb-t">削除</span></button></div></li>${sf.id === s.id ? editLi(shopForm()) : ''}`).join('') || '<li class="faint">なし</li>';
 }
 
@@ -311,7 +358,7 @@ function menuShopPills() {
 function menuListHtml() {
   if (!menuShopId) return '<li class="faint">先にお店を登録してください</li>';
   return menusOf(menuShopId).map((m) => `<li class="${nmf.id === m.id ? 'editing' : ''}"><span class="nm">${esc(m.name)} <span class="price">${yen(m.price)}</span>${m.riceBase ? `<span class="tag-mini rice">基本:${esc(m.riceBase)}</span>` : ''}</span>
-      <div class="acts"><button type="button" class="btn sm outline" data-act="nmEdit" data-id="${esc(m.id)}" aria-label="修正"><span class="nb-ic">${icon('edit', 'sm')}</span><span class="nb-t">修正</span></button>
+      <div class="acts">${editBtn('nm', m.id, nmf.id === m.id)}
       <button type="button" class="btn sm outline-danger" data-act="nmDel" data-id="${esc(m.id)}" aria-label="削除"><span class="nb-ic">${icon('trash', 'sm')}</span><span class="nb-t">削除</span></button></div></li>${nmf.id === m.id ? editLi(menuForm()) : ''}`).join('') || '<li class="faint">メニューなし</li>';
 }
 
@@ -418,6 +465,15 @@ function onInput(ev) {
   switch (f) {
     case 'announce': announceDraft = t.value; break;
     case 'line': lineDraft = t.value; break;
+    case 'annImp': annImpDraft = v; break;
+    case 'nImp': nf.imp = v; break;
+    case 'lDay': lf.days = Array.from(el.querySelectorAll('[data-f="lDay"]:checked')).map((x) => x.value); break;
+    case 'lMonthly': lf.monthly = v; break;
+    case 'lSpecific': lf.specific = v; break;
+    case 'lStart': lf.start = v; break;
+    case 'lEnd': lf.end = v; break;
+    case 'lText': lf.text = v; break;
+    case 'lPose': lf.pose = v; break;
     case 'nDay': nf.days = Array.from(el.querySelectorAll('[data-f="nDay"]:checked')).map((x) => x.value); break;
     case 'nMonthly': nf.monthly = v; break;
     case 'nSpecific': nf.specific = v; break;
@@ -495,11 +551,7 @@ function noticeConflicts(notice) {
 }
 
 async function saveNotice() {
-  const values = { type: nf.type, shopId: nf.shopId, text: nf.text.trim() };
-  if (nf.type === 'weekly') values.v1 = nf.days.join(',');
-  if (nf.type === 'monthly') values.v1 = nf.monthly;
-  if (nf.type === 'specific') values.v1 = nf.specific;
-  if (nf.type === 'period') { values.v1 = nf.start; values.v2 = nf.end; }
+  const values = Object.assign({ type: nf.type, shopId: nf.shopId, text: nf.text.trim(), important: nf.imp }, whenValues(nf));
   const d = await run('保存中...', 'notice', { op: nf.id ? 'update' : 'add', id: nf.id, values });
   if (!d) return;
   const saved = state.notices.find((n) => n.id === d.id);
@@ -658,6 +710,18 @@ function onClick(ev) {
       if (b) animate(b, dir);
       break;
     }
+    case 'mtab': {
+      const t = a.getAttribute('data-t');
+      if (t === mochiSub()) break;
+      const order = MOCHI_SUBS.map(([k]) => k);
+      const dir = order.indexOf(t) > order.indexOf(mochiSub()) ? 'slide-r' : 'slide-l';
+      setUiPref('adminMochiTab', t);
+      closeForms(); formOrigin = null;
+      render();
+      const b = el.querySelector('.edit-body');
+      if (b) animate(b, dir);
+      break;
+    }
     case 'etab': {
       const t = a.getAttribute('data-t');
       if (t === editSub()) break;
@@ -672,7 +736,7 @@ function onClick(ev) {
     }
     case 'saveAnnounce': {
       const text = el.querySelector('#annText').value;
-      run('更新中...', 'setSetting', { key: 'announcement', value: text }).then((d) => { if (d) announceDraft = null; });
+      run('更新中...', 'setSetting', { key: 'announcement', value: text, important: el.querySelector('#annImp').checked }).then((d) => { if (d) { announceDraft = null; annImpDraft = null; } });
       break;
     }
     case 'saveLine': {
@@ -695,11 +759,7 @@ function onClick(ev) {
       if (!n) break;
       rememberOrigin();
       closeForms();
-      Object.assign(nf, blankNotice(), { id: n.id, type: n.type, shopId: n.shopId, text: n.text });
-      if (n.type === 'weekly') nf.days = String(n.v1).split(',').filter(Boolean);
-      if (n.type === 'monthly') nf.monthly = n.v1;
-      if (n.type === 'specific') nf.specific = n.v1;
-      if (n.type === 'period') { nf.start = n.v1; nf.end = n.v2; }
+      Object.assign(nf, blankNotice(), { id: n.id, type: n.type, shopId: n.shopId, text: n.text, imp: !!n.imp }, whenFrom(n));
       renderKeep(openAnchor());
       revealEditForm();
       break;
@@ -721,6 +781,37 @@ function onClick(ev) {
     case 'nmSave': masterSave('menu', nmf, { shopId: menuShopId, name: nmf.name, price: Number(nmf.price), riceBase: nmf.riceBase }, closeForms); break;
     case 'nmCancel': closeForms(); renderBack(); break;
     case 'nmEdit': { const m = state.menus.find((x) => x.id === id); if (m) { rememberOrigin(); closeForms(); menuShopId = m.shopId; Object.assign(nmf, { id: m.id, name: m.name, price: String(m.price), riceBase: m.riceBase }); renderKeep(openAnchor()); revealEditForm(); } break; }
+    case 'lType': lf.type = a.getAttribute('data-v'); renderKeep(); break;
+    case 'lCancel': closeForms(); renderBack(); break;
+    case 'lEdit': {
+      const l = chatLines().find((x) => x.id === id) || (SCENES[id] ? sceneLine(id) : null);
+      if (!l) break;
+      rememberOrigin(); closeForms();
+      Object.assign(lf, blankLine(), { id: l.id, scene: l.scene, text: l.text, pose: l.pose, type: l.type }, whenFrom(l));
+      renderKeep(openAnchor()); revealEditForm();
+      break;
+    }
+    case 'lTry': {
+      const text = lf.text.trim();
+      if (!text) { toast('せりふを入力してください', 'error'); break; }
+      if (!previewMochiLine(text, lf.pose)) toast('下のメニューの「もっちー」を押して、呼んでから試してください', 'error');
+      break;
+    }
+    case 'lDefault': {
+      const d = defaultLine(lf.id); if (!d) break;
+      lf.text = d.text; lf.pose = d.pose; renderKeep();
+      toast('はじめの文章を入れました。「更新する」で保存されます');
+      break;
+    }
+    case 'lSave':
+      run('保存中...', 'mochiLine', { op: lf.id ? 'update' : 'add', id: lf.id, values: Object.assign({ text: lf.text.trim(), pose: lf.pose, type: lf.type }, whenValues(lf)) })
+        .then((d) => { if (d) { closeForms(); renderBack(); } });
+      break;
+    case 'lDel':
+      confirmBox('このせりふを削除しますか？', { okLabel: '削除する', danger: true }).then((ok) => {
+        if (ok) run('削除中...', 'mochiLine', { op: 'delete', id }).then((d) => { if (d) render(); });
+      });
+      break;
     case 'openAdd': rememberOrigin(); closeForms(); adding = a.getAttribute('data-k'); renderKeep(); revealEditForm(); break;
     case 'nmDel': { const m = state.menus.find((x) => x.id === id); if (m) masterDelete('menu', id, m.name); break; }
     default: break;
@@ -770,7 +861,7 @@ function renderUiTab() {
       <p class="small muted" style="margin-bottom:0">はじめの値：${FADE_ROWS.map(([k]) => fmtMs(FADE_DEFAULT[k])).join('・')}</p>
     </div>`;
   parts.rank = rankTuneCard();
-  parts.theme = designCard() + mochiCardAdmin() + mochiRoomCard() + mochiDragCardHtml() + customColorCard();
+  parts.theme = designCard() + customColorCard();
   return tabs + `<div class="edit-body ui-body">${parts[sub]}</div>`;
 }
 
@@ -786,14 +877,15 @@ function designCard() {
 }
 
 /** もっちー（案内キャラ）を全員に出すか。止めると全員の画面から消え、下のメニューの「もっちー」もなくなる（サーバーの設定） */
-function mochiCardAdmin() {
+function mochiOptsHtml() {
   const on = state.settings.mochi !== false;
+  return [['TRUE', '表示する', '一人ひとりが下のメニューで消せます'], ['FALSE', '全員分止める', '下のメニューからも消えます']].map(([v, nm, sub]) =>
+    `<button type="button" class="ds-opt ${(v === 'TRUE') === on ? 'on' : ''}" data-act="mochiSet" data-v="${v}" aria-pressed="${(v === 'TRUE') === on}"><b>${nm}</b><span>${sub}</span></button>`).join('');
+}
+function mochiCardAdmin() {
   return `<div class="card"><div class="card-title">${icon('mochi')}もっちー（全員）</div>
       <p class="small muted" style="margin-top:0">案内キャラ「もっちー」を全員の画面に出すかを決めます。止めると、みんなの画面が次に更新されたときに消えます。</p>
-      <div class="design-sw">
-        ${[['TRUE', '表示する', '一人ひとりが下のメニューで消せます'], ['FALSE', '全員分止める', '下のメニューからも消えます']].map(([v, nm, sub]) =>
-          `<button type="button" class="ds-opt ${(v === 'TRUE') === on ? 'on' : ''}" data-act="mochiSet" data-v="${v}" aria-pressed="${(v === 'TRUE') === on}"><b>${nm}</b><span>${sub}</span></button>`).join('')}
-      </div></div>`;
+      <div class="design-sw" id="admMochiOpts">${mochiOptsHtml()}</div></div>`;
 }
 
 /** もっちーのへや・カジノを使えるか（全員）。もっちー用サーバーを設置していないとき（MOCHI_API_URL が空）は出さない */
@@ -808,6 +900,55 @@ function mochiRoomCard() {
   return `<div class="card"><div class="card-title">${icon('mochi')}もっちーのへや（全員）</div>
       <p class="small muted" style="margin-top:0">止めると、使っている人には案内を出して、もとの画面にもどします（みんなの画面が次に更新されたとき。1分ほど）。コインと持ち物は消えません。止めている間の注文の分のコインは、翌月末までに再開すればあとから付きます。</p>
       <div class="design-sw three" id="admRoomOpts">${roomOptsHtml()}</div></div>`;
+}
+
+/* もっちーの中のタブ（表示・へや／せりふ／つまむ位置）。最後に開いていたタブを端末ごとに覚える */
+const MOCHI_SUBS = [['show', '表示・へや', 'eye'], ['lines', 'せりふ', 'megaphone'], ['drag', 'つまむ位置', 'sliders']];
+function mochiSub() {
+  const v = uiPref('adminMochiTab', 'show');
+  return MOCHI_SUBS.some(([k]) => k === v) ? v : 'show';
+}
+function renderMochiTab() {
+  const sub = mochiSub();
+  const tabs = `<div class="seg sm edit-sub ui-sub">${MOCHI_SUBS.map(([k, l, ic]) => `<button type="button" class="${sub === k ? 'on' : ''}" data-act="mtab" data-t="${k}">${icon(ic, 'sm')}${l}</button>`).join('')}</div>`;
+  const body = sub === 'lines' ? linesCards() : sub === 'drag' ? mochiDragCardHtml() : mochiCardAdmin() + mochiRoomCard();
+  return tabs + `<div class="edit-body ui-body">${body}</div>`;
+}
+
+/* せりふ（全員）。おしゃべりは追加・修正・削除、決まった場面は文章と動きの修正だけ。中身は js/mochiLines.js、しゃべる条件は js/mochi.js */
+function linesCards() {
+  return `<div class="card"><div class="card-title">${icon('mochi')}おしゃべり（全員）</div>
+      <p class="small muted" style="margin-top:0">「おしゃべりする」を押したときや、しばらく操作がないときに、この中からひとつ話します。日や曜日を決めたものは、その日だけ、多めに話します。</p>
+      ${addSlot('line', 'おしゃべりを追加', lineForm())}
+      <ul class="list admin-list" id="admLineChat"></ul></div>
+    <div class="card"><div class="card-title">${icon('mochi')}決まった場面のせりふ（全員）</div>
+      <p class="small muted" style="margin-top:0">文章と動きを変えられます。使い方の案内の説明は、ボタンと合わせてあるので、ここにはありません。</p>
+      <ul class="list admin-list" id="admLineScene"></ul></div>`;
+}
+const poseName = (p) => (POSE_NAMES.find(([k]) => k === p) || ['', ''])[1];
+const hasPose = (scene) => scene !== 'helloEnd';   // 「あいさつの続き」は、あいさつと一緒に言うので動きは決めない
+function lineRow(l) {
+  const ed = lf.id === l.id, chat = l.scene === 'chat';
+  return `<li class="${ed ? 'editing' : ''}"><div class="grow">${chat ? (l.type ? `<span class="tag-mini blue">${esc(noticeLabel(l))}</span>` : '') : `<span class="tag-mini blue">${SCENES[l.id]}</span>`}${hasPose(l.scene) ? `<span class="tag-mini gray">${poseName(l.pose)}</span>` : ''}
+      <div style="font-weight:700;margin-top:3px">${esc(l.text)}</div></div>
+      <div class="acts">${editBtn('l', l.id, ed)}${chat ? `
+      <button type="button" class="btn sm outline-danger" data-act="lDel" data-id="${esc(l.id)}" aria-label="削除"><span class="nb-ic">${icon('trash', 'sm')}</span><span class="nb-t">削除</span></button>` : ''}</div></li>${ed ? editLi(lineForm()) : ''}`;
+}
+const chatListHtml = () => chatLines().map(lineRow).join('') || '<li class="faint">なし</li>';
+const sceneListHtml = () => sceneLines().map(lineRow).join('');
+function lineForm() {
+  const chat = lf.scene === 'chat', types = [['', 'いつでも'], ['weekly', '毎週'], ['monthly', '毎月'], ['specific', '特定日'], ['period', '期間']];
+  return `<div class="form iform">
+        ${formHead(!!lf.id, 'せりふ')}
+        <textarea rows="2" maxlength="${LINE_LEN}" data-f="lText" placeholder="例: よいお年を！">${esc(lf.text)}</textarea>
+        ${lf.scene === 'holiday' ? '<div class="small muted">{祝日} の所に、祝日の名前が入ります</div>' : ''}
+        ${hasPose(lf.scene) ? `<div class="field"><label>動き</label><select data-f="lPose">${POSE_NAMES.map(([k, l]) => `<option value="${k}" ${lf.pose === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>` : ''}
+        ${chat ? `<div class="field"><label>いつ話すか</label><div class="seg sm" style="margin:0">${types.map(([v, l]) => `<button type="button" class="${lf.type === v ? 'on' : ''}" data-act="lType" data-v="${v}">${l}</button>`).join('')}</div></div>${whenFields(lf, 'l')}` : ''}
+        <div class="row"><button type="button" class="btn outline grow" data-act="lTry">${icon('mochi', 'sm')}試す</button>
+          ${chat ? '' : `<button type="button" class="btn ghost" data-act="lDefault">はじめの文章に戻す</button>`}</div>
+        <div class="row"><button type="button" class="btn ok grow" data-act="lSave">${icon(lf.id ? 'save' : 'plus')}${lf.id ? '更新する' : '追加する'}</button>
+          <button type="button" class="btn ghost" data-act="lCancel">やめる</button></div>
+      </div>`;
 }
 
 /* UI の中のタブ（注文画面／カード／ランキング／テーマ）。最後に開いていたタブを端末ごとに覚える。ランキングは新しい形だけ */

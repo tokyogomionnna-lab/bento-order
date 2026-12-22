@@ -10,7 +10,8 @@
 import { state, isAdminDevice, hasOrder, isLocked, local, uiPref } from './store.js';
 import { KEYS, MOCHI_API_URL } from './config.js';
 import '../mochi/shared/body.js'; // もっちーの体・顔・色（へや・カジノと共通。window.MochiBody）
-import { todayKey, addDays, weekday } from './util.js';
+import { todayKey, addDays, weekday, noticeMatchesDate } from './util.js';
+import { chatToday, sceneLine } from './mochiLines.js'; // しゃべる文章（設定 › もっちー › せりふ）
 
 const W = 120, H = 130;          // もっちーの描画枠（CSSピクセル）
 const UNIT = H / 4.8, GY = H * 0.86;
@@ -484,19 +485,24 @@ function stepMove(dt) {
 
 /* ---------------- 吹き出し ---------------- */
 let sayTimer = 0, sayActions = null, menu = null;
+const sayMs = (text) => Math.max(3200, text.length * 140);
 function say(text, opt) {
   const o = opt || {};
   if (!sayEl || !P.visible) return;
   menu = o.menu ? menu : null;
+  if (nt && !o.notice) dropNotice();
   sayEl.querySelector('.ms-t').textContent = text;
   sayEl.classList.toggle('menu', !!o.menu);
+  sayEl.classList.toggle('notice', !!o.notice);
+  const hd = sayEl.querySelector('.ms-h'); hd.hidden = !o.notice; hd.textContent = o.notice || '';
+  sayEl.querySelector('.ms-t').scrollTop = 0;
   fillActions(o.actions);
   sayEl.hidden = false;
   sayEl.classList.remove('on'); void sayEl.offsetWidth; sayEl.classList.add('on');
   sayLock = null;                      // 新しい吹き出し（案内の次のステップ）は、場所を選び直す
   placeSay();
   clearTimeout(sayTimer);
-  if (!o.stay) sayTimer = setTimeout(hideSay, o.ms || Math.max(3200, text.length * 140));
+  if (!o.stay) sayTimer = setTimeout(hideSay, o.ms || sayMs(text));
 }
 function fillActions(actions) {
   const acts = sayEl.querySelector('.ms-a');
@@ -521,7 +527,9 @@ function fillActions(actions) {
 let roomBtn = null;
 export function setMochiRoomButton(b) { roomBtn = b || null; if (sayEl) sayEl.querySelector('.ms-room').innerHTML = ''; }
 function roomBtnOn() { try { return !!(roomBtn && (!roomBtn.when || roomBtn.when())); } catch (e) { return false; } }
-function hideSay() { if (!sayEl) return; clearTimeout(sayTimer); sayLock = null; sayEl.classList.remove('on', 'menu'); sayEl.hidden = true; sayActions = null; menu = null; }
+/** 重要なお知らせが「わかった」の前に消えた：もう一度出す（押すまで） */
+function dropNotice() { nt = null; ntUntil = Infinity; if (!ntTimer) ntTimer = setInterval(tryNotice, 500); }
+function hideSay() { if (!sayEl) return; if (nt) dropNotice(); clearTimeout(sayTimer); sayLock = null; sayEl.classList.remove('on', 'menu'); sayEl.hidden = true; sayActions = null; menu = null; }
 /** 吹き出しの場所：もっちーの上・右・左・下に、それぞれ少しずらした位置も含めて候補を作り、
  *  案内中に押してほしい所（紫の枠）と重ならない中で、一番もっちーに近い所を選ぶ。吹き出しにツノは付けない（体のすぐ近くに置く）。
  *  どうしても重なるときも離れた所には出さず、重なりが一番少ない所に出す（吹き出しは押せないので、下のボタンはそのまま押せる）。
@@ -874,9 +882,10 @@ function placeArrow() {
 }
 
 /* ---------------- しゃべること ---------------- */
+const L2 = (id) => { const l = sceneLine(id); return [l.text, l.pose]; };
 function greeting() {
   const h = new Date().getHours();
-  return h < 10 ? 'おはよう！' : h < 14 ? 'こんにちは！' : h < 17 ? 'おつかれさま！' : 'おつかれさま！ 今日もがんばったね';
+  return L2(h < 10 ? 'hello1' : h < 14 ? 'hello2' : h < 17 ? 'hello3' : 'hello4');
 }
 function workday(k) {
   const w = weekday(k);
@@ -888,26 +897,77 @@ function workday(k) {
 function contextLines() {
   const t = todayKey(), L = [];
   const me = state.me && state.me !== 'ADMIN' ? state.me : null;
-  if (me && workday(t) && !isLocked(t) && !hasOrder(me, t)) L.push(['今日のお弁当、まだ注文してないみたい。忘れないでね', 'tilt']);
+  if (me && workday(t) && !isLocked(t) && !hasOrder(me, t)) L.push(L2('unordered'));
   const tm = addDays(t, 1), hn = (state.holidays || {})[tm];
-  if (hn) L.push([`明日は${hn}でお休みだね`, 'happy']);
-  if (weekday(t) === 5) L.push(['今日は金曜日！ 今週もおつかれさま', 'guts']);
+  if (hn) { const l = L2('holiday'); L.push([l[0].replace(/\{祝日\}/g, hn), l[1]]); }
+  if (weekday(t) === 5) L.push(L2('friday'));
   const h = new Date().getHours();
-  if (h >= 11 && h < 14) L.push(['お昼だね。お弁当、楽しみだね', 'jump']);
+  if (h >= 11 && h < 14) L.push(L2('lunch'));
   return L;
 }
-const CHAT = [
-  ['もちもち〜', 'shy'], ['今日もおつかれさま', 'wave'], ['お弁当、なににしようかな', 'tilt'],
-  ['ボクをドラッグすると、好きな場所に動かせるよ', 'point'], ['下の「もっちー」ボタンで、ボクを呼んだり帰したりできるよ', 'point'],
-  ['お水もちゃんと飲んでね', 'wave'], ['ふぁ〜…ちょっとねむいかも', 'sleep'], ['くるっ！', 'spin'], ['ぴょん！', 'jump'],
-  ['困ったときは、右上の「？」も見てみてね', 'point'],
-];
-function chatter(withContext) {
-  const pool = (withContext ? contextLines() : []).concat(CHAT);
-  const pick = withContext && contextLines().length && Math.random() < 0.6 ? contextLines()[Math.floor(Math.random() * contextLines().length)] : pool[Math.floor(Math.random() * pool.length)];
-  const [text, pose] = pick;
+const pickOne = (a) => a[Math.floor(Math.random() * a.length)];
+/** 今日のおしゃべり。dated：日や曜日が決まっているものだけ */
+const chatPool = (dated) => chatToday().filter((l) => !dated || l.type).map((l) => [l.text, l.pose]);
+/** 動きをつけてしゃべる */
+function speak(line) {
+  const [text, pose] = line;
   if (POSES[pose]) play(pose); else { expr = 'happy'; setTimeout(() => { expr = 'normal'; }, 1800); }
   say(text);
+}
+function chatter(withContext) {
+  const ctx = withContext ? contextLines() : [], dated = chatPool(true), all = ctx.concat(chatPool(false));
+  if (!all.length) { speak(['もちもち〜', 'shy']); return; }                       // おしゃべりをぜんぶ消したとき
+  speak(ctx.length && Math.random() < 0.6 ? pickOne(ctx) : dated.length && Math.random() < 0.5 ? pickOne(dated) : pickOne(all));
+}
+/** 設定画面の「試す」。もっちーが出ていなければ false */
+export function previewMochiLine(text, pose) {
+  if (!root || root.hidden || !P.visible || paused) return false;
+  if (guide) endGuide();
+  speak([text.replace(/\{祝日\}/g, '元日'), pose]);
+  return true;
+}
+
+/* ---------------- 重要なお知らせ（設定 › お知らせ で「重要」にしたもの） ----------------
+ * アプリを開いたとき（起動・裏から戻ったとき）に、その日に出ている分を1件ずつ話す。「わかった」を押した分は、その日はもう話さない。
+ * 押す前に画面を変えた・確認の画面が出たなどで消えたときは、落ち着いてからもう一度出す。もっちーを帰している人には出さない */
+let nt = null, ntTimer = 0, ntUntil = 0, ntAfter = null;
+function importantToday() {
+  const t = todayKey(), L = [], top = (state.settings.announcement || '').trim();
+  if (top && state.settings.announceImportant) L.push({ id: '_top', text: top });
+  state.notices.forEach((n) => { if (n.imp && noticeMatchesDate(n, t)) L.push({ id: n.id, text: n.text }); });
+  const h = local.load(KEYS.mochiNotice) || {}, read = h.d === t ? h.r || {} : {};
+  return L.filter((x) => read[x.id] !== x.text);
+}
+function markRead(x) {
+  const t = todayKey(); let h = local.load(KEYS.mochiNotice) || {};
+  if (h.d !== t) h = { d: t, r: {} };
+  h.r[x.id] = x.text; local.save(KEYS.mochiNotice, h);
+}
+/** 開いてから30秒の間、出せるときを待つ（最新のお知らせが届くのも待てる） */
+function askNotice() {
+  ntUntil = Math.max(ntUntil, Date.now() + 30000);
+  if (!ntTimer) ntTimer = setInterval(tryNotice, 500);
+}
+function stopNotice() { clearInterval(ntTimer); ntTimer = 0; ntUntil = 0; }
+function tryNotice() {
+  if (nt) return;
+  if (!want || Date.now() > ntUntil) { stopNotice(); return; }
+  if (!P.visible || paused || document.hidden || guide || act || hop || drag || tween || peek || emerge || sheetOpenEl() || !sayEl.hidden || root.classList.contains('dim')) return;
+  const list = importantToday();
+  if (!list.length) return;
+  nt = { list, i: 0 }; showNotice();
+}
+function showNotice() {
+  const x = nt.list[nt.i], n = nt.list.length;
+  play('point');
+  say(x.text, { stay: true, notice: n > 1 ? `重要なお知らせ ${nt.i + 1}/${n}` : '重要なお知らせ', actions: [{ label: nt.i < n - 1 ? '次へ' : 'わかった', v: 'notice', main: true }] });
+}
+function nextNotice() {
+  if (!nt) return;
+  markRead(nt.list[nt.i]);
+  if (++nt.i < nt.list.length) { showNotice(); return; }
+  nt = null; ntUntil = Date.now() + 30000; hideSay();
+  const f = ntAfter; ntAfter = null; if (f) f();
 }
 
 /* ---------------- タップ ---------------- */
@@ -916,6 +976,7 @@ function onTap() {
   if (act && act.a === GUHE) act = null;
   poke.v += 3.2;
   if (guide) { guide.key = null; guideTick(); return; }
+  if (nt) return;                              // 重要なお知らせの途中：吹き出しのボタンで進む
   if (sayActions && sayEl && !sayEl.hidden && sayEl.classList.contains('menu')) { hideSay(); return; }
   play('point');
   showMenu();
@@ -989,7 +1050,7 @@ export function toggleMochi() {
   else {
     local.save(KEYS.mochiOn, true);
     showMochi(true);
-    setTimeout(() => { say(['呼んだ？', 'はーい！', 'もっちーだよ！'][Math.floor(Math.random() * 3)]); }, 1250);
+    setTimeout(() => { speak(L2(pickOne(['call1', 'call2', 'call3']))); askNotice(); }, 1250);
   }
 }
 export function mochiVisible() { return P.visible; }
@@ -1021,7 +1082,7 @@ export function mochiPage(id) {
   setTimeout(() => {
     if (page !== id || guide || !P.visible || (act && act.full) || (sayEl && !sayEl.hidden)) return;
     h.p[id] = 1; local.save(KEYS.mochiHint, h);
-    play('point'); say('わからない事があったらボクをタップしてね');
+    speak(L2('hint'));
   }, 900);
 }
 
@@ -1064,7 +1125,7 @@ export function initMochi() {
   cv = root.querySelector('canvas'); g = cv.getContext('2d'); hit = root.querySelector('.mochi-hit');
   sayEl = document.createElement('div');
   sayEl.className = 'mochi-say'; sayEl.hidden = true; sayEl.setAttribute('role', 'status');
-  sayEl.innerHTML = '<button type="button" class="ms-x" aria-label="とじる" hidden>×</button><div class="ms-t"></div><div class="ms-a" hidden></div>'
+  sayEl.innerHTML = '<button type="button" class="ms-x" aria-label="とじる" hidden>×</button><div class="ms-h" hidden></div><div class="ms-t"></div><div class="ms-a" hidden></div>'
     + '<div class="ms-p" hidden><button type="button" data-pg="-1" aria-label="前のページ">‹</button><span class="ms-n"></span><button type="button" data-pg="1" aria-label="次のページ">›</button><button type="button" class="ms-room" hidden></button></div>';
   document.body.appendChild(sayEl);
   // 「何について知りたい？」は、吹き出しを左右にはらってもページが変わる
@@ -1089,6 +1150,7 @@ export function initMochi() {
     if (a.v === 'next') { if (guide) { guide.skip.add(guide.key); guide.key = null; guideTick(); } }
     else if (a.v === 'end') endGuide();
     else if (a.v === 'close') hideSay();
+    else if (a.v === 'notice') nextNotice();
     else if (a.v === 'chat') { hideSay(); chatter(true); }
     else if (a.v.indexOf('g:') === 0) startGuide(a.v.slice(2));
   });
@@ -1110,7 +1172,7 @@ export function initMochi() {
   let scT = 0;
   document.addEventListener('scroll', () => { if (!root || root.hidden || drag) return; root.classList.add('fade'); clearTimeout(scT); scT = setTimeout(() => root.classList.remove('fade'), 700); }, true);
   window.addEventListener('resize', () => place());
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { wake(); if (want) askNotice(); } });
   pos = local.load(KEYS.mochiPos) || null;
   local.remove(KEYS.mochiDrag); // 古い版の、端末ごとの値（もう使わない）
   dragCfg = mochiDragSaved();
@@ -1136,10 +1198,16 @@ function startup() {
     setTimeout(() => {
       showMochi(true);
       setTimeout(() => {
-        const ctx = contextLines()[0];
-        say(greeting() + ' ' + (ctx ? ctx[0] : '今日もよろしくね'));
-        play('wave');
+        // その日のあいさつ → 日や曜日が決まっているおしゃべりがあれば、続けてひとつ。重要なお知らせがあるときは、そちらを先に
+        const hello = () => {
+          if (!P.visible || guide) return;
+          const ctx = contextLines()[0], g0 = greeting(), text = g0[0] + ' ' + (ctx ? ctx[0] : L2('helloEnd')[0]), dated = chatPool(true);
+          speak([text, g0[1]]);
+          if (dated.length) setTimeout(() => { if (P.visible && !guide && !nt && !act && sayEl.hidden && !sheetOpenEl() && !paused) speak(pickOne(dated)); }, sayMs(text) + 700);
+        };
+        if (importantToday().length) ntAfter = hello; else hello();
+        askNotice();
       }, 1250);
     }, 700);
-  } else showMochi(false);
+  } else { showMochi(false); askNotice(); }
 }

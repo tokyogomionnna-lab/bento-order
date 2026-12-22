@@ -1978,6 +1978,18 @@ button.cc-pick { width: 100%; font-family: inherit; color: var(--ink); text-alig
 #page-admin .ui-sub > button { white-space: nowrap; font-size: 12.5px; padding-left: 4px; padding-right: 4px; gap: 3px; min-width: 0; }
 #page-admin .ui-sub > button .ic { width: 14px; height: 14px; flex-shrink: 0; }
 
+/* ===== v1.34.0 設定：上のタブが5つ・修正中の行の「✕」・もっちータブ ===== */
+#page-admin .sticky-tabs .seg.five > button { font-size: 12px; gap: 2px; padding-left: 0; padding-right: 0; white-space: nowrap; min-width: 0; letter-spacing: -.02em; }
+#page-admin .sticky-tabs .seg.five > button .ic { width: 14px; height: 14px; flex-shrink: 0; }
+@media (max-width: 420px) { #page-admin .sticky-tabs .seg.five > button { flex-direction: column; line-height: 1.25; } #page-admin .sticky-tabs .seg.five > button .ic { width: 17px; height: 17px; } }
+/* 期間の入力（日付2つ）が、せまい画面で枠からはみ出さないように */
+#page-admin .iform > * { min-width: 0; }
+#page-admin .iform .row input[type="date"] { flex: 1 1 0; min-width: 0; padding-left: 8px; padding-right: 6px; }
+#page-admin .iform .field select { width: 100%; }
+#page-admin .iform .seg.sm button { white-space: nowrap; min-width: 0; padding-left: 2px; padding-right: 2px; }
+#page-admin .acts .btn.closing { color: var(--danger); border-color: currentColor; }
+#admLineChat .tag-mini:first-child, #admLineScene .tag-mini:first-child { margin-left: 0; }
+
 /* ===== v1.28.0 設定：情報修正・UI の中のタブは、上のタブとの間のすき間をタブ自身の余白にする（貼り付くときに上へずれない） ===== */
 #page-admin .sticky-tabs:has(+ .edit-sub) { margin-bottom: 0; }
 #page-admin .sticky-tabs + .edit-sub { padding-top: 16px; }
@@ -2029,6 +2041,11 @@ button.cc-pick { width: 100%; font-family: inherit; color: var(--ink); text-alig
 .mochi-say.dim { opacity: 0; pointer-events: none; }
 /* ツノ：吹き出しが、もっちーの上・下・右・左のどこにあっても、もっちーの方を向く */
 /* 吹き出しはツノなし（アプリ全体のきまり。もっちーの体のなるべく近くに置く） */
+/* 重要なお知らせ：見出しつき。長い文章は中でスクロール */
+.mochi-say .ms-h { display: inline-block; margin-bottom: 5px; padding: 2px 9px; border-radius: 99px; background: var(--danger); color: #fff; font-size: 11.5px; font-weight: 800; }
+.mochi-say .ms-h[hidden] { display: none; }
+.mochi-say.notice { width: max-content; max-width: min(300px, calc(100vw - 16px)); }
+.mochi-say.notice .ms-t { max-height: 38vh; overflow-y: auto; overscroll-behavior: contain; white-space: pre-wrap; overflow-wrap: anywhere; pointer-events: auto; }
 .mochi-say .ms-a { display: flex; gap: 6px; margin-top: 8px; justify-content: flex-end; }
 .mochi-say .ms-a[hidden] { display: none; }
 .mochi-say .ms-b { font: inherit; font-size: 13px; font-weight: 800; min-height: 34px; padding: 4px 13px; border-radius: 99px; border: 1.5px solid #d6e3df; background: #fff; color: #2b3a36; }
