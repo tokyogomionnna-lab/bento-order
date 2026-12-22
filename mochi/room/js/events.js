@@ -10,26 +10,23 @@ $('app').addEventListener('click', (e) => {
   if (performance.now() - S.playStart < 280) return;
   if (S.newPickupTap) {
     if (e.target.closest('button')) return;
-    SFX.tap();
     S.newPickupTap();
     return;
   }
   if (S.inNewPickup) return;
-  SFX.tap();
   S.skippedRun = S.run;
   if (S.skip) S.skip();
 });
 
-$('srClose').addEventListener('click', () => { SFX.tap(); closeResult(); });
-$('prClose').addEventListener('click', () => { SFX.tap(); closeResult(); });
-$('snd').addEventListener('click', () => { S.sound = !S.sound; $('snd').textContent = S.sound ? '🔊' : '🔇'; toast(S.sound ? '効果音 ON' : '効果音 OFF'); if (S.sound) SFX.tap(); });
+$('srClose').addEventListener('click', () => { closeResult(); });
+$('prClose').addEventListener('click', () => { closeResult(); });
 $('testT').addEventListener('click', () => { const t = $('test'); t.classList.toggle('closed'); $('testT').textContent = '演出テスト（見本用）' + (t.classList.contains('closed') ? '▲' : '▼'); });
-document.querySelectorAll('.tc').forEach((b) => b.addEventListener('click', () => { SFX.tap(); start({ demo: b.dataset.demo, free: true }); }));
+document.querySelectorAll('.tc').forEach((b) => b.addEventListener('click', () => { start({ demo: b.dataset.demo, free: true }); }));
 $('buddyHit').addEventListener('click', () => {
-  if (S.playing) return; SFX.boing(); S.buddyAct = { k: 'hop', t0: performance.now() };
+  if (S.playing) return; S.buddyAct = { k: 'hop', t0: performance.now() };
   const lines = ['ぷにっ！', 'ボク、おしゃれしたいな', 'なにが出るかな？', 'キラキラほしい！', 'もちもちでしょ', '注文するとコインがもらえるよ'];
   setMood('happy', lines[Math.floor(Math.random() * lines.length)]); setTimeout(() => { if (!S.playing) setMood('normal'); }, 1400);
 });
-$('openRates').addEventListener('click', () => { SFX.tap(); renderRates(); $('mRates').classList.add('on'); });
-document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => { SFX.tap(); $(b.dataset.close).classList.remove('on'); }));
+$('openRates').addEventListener('click', () => { renderRates(); $('mRates').classList.add('on'); });
+document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => { $(b.dataset.close).classList.remove('on'); }));
 document.querySelectorAll('.ml').forEach((l) => l.addEventListener('click', (e) => { if (e.target === l) l.classList.remove('on'); }));

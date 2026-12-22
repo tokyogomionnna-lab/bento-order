@@ -5,7 +5,7 @@
 function withItem(look, it) { const L = { color: look.color, acc: Object.assign({}, look.acc) }; if (!it) return L; if (it.kind === 'color') L.color = it.id; else L.acc[it.slot] = it.id; return L; }
 function isWorn(it) { return it.kind === 'color' ? S.look.color === it.id : S.look.acc[it.slot] === it.id; }
 function equip(id) {
-  const it = byId(id); if (!it) return; SFX.boing(); S.buddyAct = { k: 'hop', t0: performance.now() };
+  const it = byId(id); if (!it) return; S.buddyAct = { k: 'hop', t0: performance.now() };
   if (isWorn(it)) { if (it.kind === 'color') S.look.color = 'white'; else delete S.look.acc[it.slot]; toast(`${it.name}をはずしたよ`); }
   else { if (it.kind === 'color') S.look.color = it.id; else S.look.acc[it.slot] = it.id; toast(`${it.name}を着たよ！`); }
   markWorn(); if (RW.focus === 'book') renderZukan();
@@ -31,10 +31,10 @@ function renderCloset() {
     + (list.length ? '' : '<div class="cg-empty">まだ持っていないよ。ガチャで出るかも！</div>');
   $('cg').querySelectorAll('[data-t]').forEach((cv) => { const it = byId(cv.dataset.t); stillMochi(cv, withItem({ color: 'white', acc: {} }, it), { aR: it.slot === 'hand' ? 0.9 : 0 }); });
 }
-$('tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) { SFX.tap(); S.tab = b.dataset.tab; renderCloset(); } });
+$('tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) { S.tab = b.dataset.tab; renderCloset(); } });
 $('cg').addEventListener('click', (e) => {
   const b = e.target.closest('.ci'); if (!b) return;
-  if (b.dataset.none) { SFX.tap(); if (S.tab === 'color') S.look.color = 'white'; else (S.tab === 'head' ? ['head', 'aura'] : [S.tab]).forEach((k) => delete S.look.acc[k]); markWorn(); return; }
+  if (b.dataset.none) { if (S.tab === 'color') S.look.color = 'white'; else (S.tab === 'head' ? ['head', 'aura'] : [S.tab]).forEach((k) => delete S.look.acc[k]); markWorn(); return; }
   if (!hasItem(b.dataset.id)) { toast('ガチャで出たら着られるよ'); return; }
   equip(b.dataset.id);
 });

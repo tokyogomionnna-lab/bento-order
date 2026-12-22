@@ -25,7 +25,6 @@
     <header class="hdr">
       <b id="hTitle">もっちーのへや</b>
       <div class="coin" id="coinBtn"><canvas class="cm" data-coin></canvas><span id="coins">0</span></div>
-      <button class="snd" id="snd" aria-label="効果音">🔇</button>
     </header>
     <main class="stage" id="stage">
       <div class="world" id="world">
@@ -101,7 +100,7 @@
   <ellipse cx="188" cy="664" rx="138" ry="28" fill="none" stroke="#fff" stroke-width="2.6" stroke-dasharray="1 8" stroke-linecap="round"/>
 </svg>
 
-        <button class="obj odoor" id="rDoor" aria-label="とびら（注文画面へもどる）"><div class="dframe"><svg viewBox="0 0 100 210" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <button class="obj odoor" id="rDoor" aria-label="でぐち"><div class="dframe"><svg viewBox="0 0 100 210" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
   <defs><radialGradient id="rdIn" cx="50%" cy="72%" r="70%"><stop offset="0" stop-color="#fff3c9"/><stop offset=".55" stop-color="#ffd98c"/><stop offset="1" stop-color="#e9a866"/></radialGradient></defs>
   <path d="M3 210 L3 50 A47 46 0 0 1 97 50 L97 210 Z" fill="#f2c9a8" stroke="#d9a47e" stroke-width="2.4"/>
   <path d="M12 210 L12 52 A38 38 0 0 1 88 52 L88 210 Z" fill="url(#rdIn)"/>
@@ -209,7 +208,6 @@
         <span class="olab" style="left:305px;top:432px">ガチャ</span>
       </div>
       <div class="say" id="say">ボクのへやへ、ようこそ！</div>
-      <button class="toarc" id="toArc" aria-label="あそびばへ"><span>あそびば</span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <!-- 物をタップしたときのパネル -->
       <div class="fpanel" id="fpanel">
         <div class="fph"><button class="fback" id="fBack"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>へや</button><b id="fTitle"></b></div>
@@ -244,7 +242,7 @@
         </section>
       </div>
     </main>
-    <!-- もちカジノ（へやを左へスワイプ）。中身は ../casino/ の別ページ（casino-link.js が読み込む） -->
+    <!-- もちカジノ（へやの出口から）。中身は ../casino/ の別ページ（casino-link.js が読み込む） -->
     <main class="arcade" id="arcade"></main>
     <!-- へや ⇄ カジノの行き来のとびら（読み込み中も、ここに出す。casino-link.js） -->
     <div class="arcload" id="arcLoad" hidden aria-live="polite">
@@ -303,7 +301,7 @@
 <script src="../shared/look-image.js"></script>
 <script src="js/gacha-data.js"></script>
 <script src="js/state.js"></script>
-<script src="js/sound.js"></script>
+<script src="../shared/exit-ask.js"></script>
 <script src="js/live-mochi.js"></script>
 <script src="js/machine.js"></script>
 <script src="js/fx.js"></script>

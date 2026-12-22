@@ -54,7 +54,7 @@ function renderZukan() {
     : `<button class="zc no" data-z="${it.id}"><div class="q">？</div><div class="rr ${it.r}" style="opacity:.55">${it.r}</div><div class="n">？？？</div></button>`).join('');
   $('zg').querySelectorAll('[data-zt]').forEach((cv) => { const it = byId(cv.dataset.zt); stillMochi(cv, withItem({ color: 'white', acc: {} }, it), { aR: it.slot === 'hand' ? 0.9 : 0 }); });
 }
-$('zg').addEventListener('click', (e) => { const b = e.target.closest('[data-z]'); if (!b) return; const it = byId(b.dataset.z); if (!hasItem(it.id)) { toast('ガチャで出ると、ずかんにのるよ'); return; } SFX.tap(); openDetail(it); });
+$('zg').addEventListener('click', (e) => { const b = e.target.closest('[data-z]'); if (!b) return; const it = byId(b.dataset.z); if (!hasItem(it.id)) { toast('ガチャで出ると、ずかんにのるよ'); return; } openDetail(it); });
 function showPanel(k) { ['kise', 'gacha', 'zukan'].forEach((x) => { $('rp-' + x).hidden = x !== k; }); if (k === 'kise') renderCloset(); if (k === 'zukan') renderZukan(); if (k === 'gacha') document.querySelectorAll('#rp-gacha [data-coin]').forEach(drawCoin); }
 
 /* =========================================================
@@ -126,7 +126,7 @@ async function focusObj(k) {
   if (RW.focus) await unfocus(true);
   const F = FOCUS[k]; S.busyNav = true;
   try {
-    RW.focus = k; SFX.tap();
+    RW.focus = k;
     ROOM.classList.add('focused', 'f-' + k);
     if (F.obj) $(F.obj).classList.add('open');
     $('fpanel').style.setProperty('--ph', (F.ph * 100) + '%');
@@ -155,8 +155,8 @@ $('oBook').addEventListener('click', (e) => { e.stopPropagation(); focusObj('boo
 $('machine').addEventListener('click', (e) => { e.stopPropagation(); if (RW.focus !== 'gacha') focusObj('gacha'); });
 $('handle').addEventListener('click', (e) => { e.stopPropagation(); if (RW.focus !== 'gacha') focusObj('gacha'); else askPull('one'); });
 $('handle').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (RW.focus === 'gacha') askPull('one'); else focusObj('gacha'); } });
-$('rDoor').addEventListener('click', (e) => { e.stopPropagation(); leaveRoom(); });
-$('fBack').addEventListener('click', () => { SFX.tap(); unfocus(); });
+$('rDoor').addEventListener('click', (e) => { e.stopPropagation(); askExit(); });
+$('fBack').addEventListener('click', () => { unfocus(); });
 $('world').addEventListener('click', (e) => { if (RW.focus && !S.busyNav && !e.target.closest('.obj,.buddy,.machine')) unfocus(); });
 
 /* ---- ガチャの確認 ---- */
@@ -164,13 +164,12 @@ function askPull(kind, again) {
   if ((S.playing && !(again && S.resultReady)) || S.busyNav) return;
   const cost = kind === 'ten' ? CFG.cost10 : CFG.cost1, daily = kind === 'one' && dailyFree();
   if (!daily && !S.admin && S.coins < cost) { toast(`もちコインがたりないよ（あと${cost - S.coins}コイン）`); return; }
-  SFX.tap();
   $('cfT').textContent = daily ? '今日の無料ガチャをまわしますか？' : kind === 'ten' ? '10連まわしますか？' : '1回まわしますか？';
   $('cfD').innerHTML = daily ? '1日1回、シングルが無料！<br>もちコインはつかいません。' : S.admin ? '管理者の端末なので、もちコインはへりません。' : `<b>${cost}もちコイン</b>をつかいます。<br>のこり ${S.coins} → <b>${S.coins - cost}</b>`;
   $('cfYes').textContent = daily ? '無料でまわす！' : kind === 'ten' ? '10連まわす！' : 'まわす！';
   S.cfKind = kind; S.cfDaily = daily; S.cfAgain = !!again; $('mConfirm').classList.add('on');
 }
-$('cfNo').addEventListener('click', () => { SFX.tap(); $('mConfirm').classList.remove('on'); });
+$('cfNo').addEventListener('click', () => { $('mConfirm').classList.remove('on'); });
 $('cfYes').addEventListener('click', async () => {
   $('mConfirm').classList.remove('on'); if (S.cfDaily) { S.freeUsed = today(); pushWallet(); }
   S.againRun = S.cfAgain && S.resultReady;

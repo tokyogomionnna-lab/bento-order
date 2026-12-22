@@ -8,7 +8,7 @@ function tabIntoView(smooth) {
 function goTab(dir) {
   const keys = TABS.map((t) => t[0]), j = keys.indexOf(S.tab) + dir;
   if (j < 0 || j >= keys.length) return;
-  S.tab = keys[j]; SFX.tap(); renderCloset();
+  S.tab = keys[j]; renderCloset();
   const cg = $('cg'); cg.classList.remove('slideL', 'slideR'); void cg.offsetWidth; cg.classList.add(dir > 0 ? 'slideL' : 'slideR');
   tabIntoView();
 }

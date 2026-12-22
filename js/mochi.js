@@ -590,9 +590,17 @@ function placeSay() {
 let page = '';
 let guide = null, guideTimer = 0, arrowEl = null;
 const isShown = (el) => { if (!el) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.right > 4 && r.left < window.innerWidth - 4 && r.bottom > 0 && r.top < window.innerHeight; };
-const firstShown = (sel) => { const list = document.querySelectorAll(sel); for (const el of list) if (isShown(el) && !el.disabled && !el.closest('[inert]')) return el; return null; };
-const oq = (sel) => firstShown(sel.split(',').map((x) => '#page-order ' + x.trim()).join(','));
-const sq = (sel) => firstShown(sel.split(',').map((x) => '.sheet-backdrop:not(.closing) .sheet ' + x.trim()).join(','));
+/** 今の画面にあるか。スクロールして上下に隠れているものも「ある」に入れる（見えているものだけで探すと、スクロールするたびに別のボタンへ移って、画面を引き戻してしまう） */
+const isPlaced = (el) => { if (!el) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.right > 4 && r.left < window.innerWidth - 4; };
+const allPlaced = (sel) => [...document.querySelectorAll(sel)].filter((el) => isPlaced(el) && !el.disabled && !el.closest('[inert]'));
+const firstShown = (sel) => allPlaced(sel)[0] || null;
+const inOrder = (sel) => sel.split(',').map((x) => '#page-order ' + x.trim()).join(',');
+const inSheet = (sel) => sel.split(',').map((x) => '.sheet-backdrop:not(.closing) .sheet ' + x.trim()).join(',');
+const oq = (sel) => firstShown(inOrder(sel));
+const sq = (sel) => firstShown(inSheet(sel));
+/* 「この中から選ぶ」とき：選べるもの全部に枠を付ける（els）。1つだけ光らせると、それを押さないといけないように見えるため */
+const oAll = (sel) => allPlaced(inOrder(sel));
+const sAll = (sel) => allPlaced(inSheet(sel));
 
 /** 今出ている確認などの画面の種類 */
 function sheetKind() {
@@ -620,11 +628,11 @@ function orderState() {
 /** 確認などの画面が出ているときの案内（どの案内でも共通） */
 function sheetStep(sk, g) {
   if (sk === 'success') return { done: g.doneText };
-  if (sk === 'member') return { el: sq('.member-pick .pick'), say: 'だれの注文かを、名前をタップして選んでね', key: 'member' };
+  if (sk === 'member') return { els: sAll('.member-pick .pick'), say: 'だれの注文かを、名前をタップして選んでね', key: 'member' };
   if (sk === 'dates') {
     return sq('.date-chip')
       ? { el: sq('.sheet-actions [data-sheet-action="1"]'), say: '日付を選んだら「決定」を押してね（ほかの日も足せるよ）', key: 'datesOk' }
-      : { el: sq('.cal [data-act="d"]'), say: '予約する日をタップしてね。いくつでも選べるよ', key: 'dates' };
+      : { els: sAll('.cal [data-act="d"]'), say: '予約する日をタップしてね。いくつでも選べるよ', key: 'dates' };
   }
   if (sk === 'confirm' || sk === 'noneConfirm' || sk === 'cancelConfirm') {
     const acts = document.querySelectorAll('.sheet-backdrop:not(.closing) .sheet .sheet-actions [data-sheet-action]');
@@ -635,16 +643,16 @@ function sheetStep(sk, g) {
 /** お店 → お弁当 → オプション → 確認（今日の注文でも予約でも同じ流れ） */
 function flowStep(s) {
   if (s.slide) {
-    if (s.pane === 0) return { el: oq('[data-act="slideShop"]'), say: s.res ? '予約するお店を選んでね' : 'まずはお店を選んでね。「休」と出ているお店は、今日はお休みだよ', key: 'shop' };
-    if (s.pane === 1) return { el: oq('[data-act="slideMenu"]'), say: '食べたいお弁当をタップしてね', key: 'menu' };
+    if (s.pane === 0) return { els: oAll('[data-act="slideShop"]'), say: s.res ? 'この中から、予約するお店を選んでね' : 'この中から、好きなお店を選んでね。「休」と出ているお店は、今日はお休みだよ', key: 'shop' };
+    if (s.pane === 1) return { els: oAll('[data-act="slideMenu"]'), say: 'この中から、食べたいお弁当をタップしてね', key: 'menu' };
     if (s.pane === 2) {
       const go = oq('[data-act="optGo"]');
       if (go) {
         return oq('.opt-foot.ready')
           ? { el: go, say: /日付/.test(go.textContent) ? '選んだら、このボタンで日付を選びに進もう' : '選んだら「確認へ」を押してね', key: 'optGo' }
-          : { el: oq('[data-act="optT"]'), say: 'いるオプションをタップしてね。いくつでも選べるよ。いらないときは「オプションなし」を押してね', key: 'optMulti' };
+          : { els: oAll('[data-act="optT"]'), say: 'いるオプションをタップしてね。いくつでも選べるよ。いらないときは「オプションなし」を押してね', key: 'optMulti' };
       }
-      return { el: oq('[data-act="optOne"]'), say: '揚げ物抜きなどにするなら、これを押してね。いらないときは「オプションなし」を押してね', key: 'optOne' };
+      return { els: oAll('[data-act="optOne"]'), say: '揚げ物抜きなどにするなら、枠の付いたボタンを押してね。いらないときは「オプションなし」を押してね', key: 'optOne' };
     }
     if (s.pane === 3) {
       if (oq('.cf-row .need')) return { el: oq('.cf-row[data-act="pickMember"]'), say: 'まず、だれの注文かを選んでね', key: 'who' };
@@ -655,40 +663,32 @@ function flowStep(s) {
   // 1画面の表示
   const who = oq('.one-line[data-act="pickMember"] .lnk.call');
   if (who) return { el: who.closest('.one-line'), say: 'まず、だれの注文かを選んでね', key: 'who' };
-  if (!oq('.shop-tab.sel')) return { el: oq('[data-act="shop"]'), say: s.res ? '予約するお店を選んでね' : 'まずはお店を選んでね。「休」と出ているお店は、今日はお休みだよ', key: 'shop' };
-  if (!oq('.tile.menu.sel')) return { el: oq('[data-act="menu"]'), say: '食べたいお弁当をタップしてね', key: 'menu' };
+  if (!oq('.shop-tab.sel')) return { els: oAll('[data-act="shop"]'), say: s.res ? 'この中から、予約するお店を選んでね' : 'この中から、好きなお店を選んでね。「休」と出ているお店は、今日はお休みだよ', key: 'shop' };
+  if (!oq('.tile.menu.sel')) return { els: oAll('[data-act="menu"]'), say: 'この中から、食べたいお弁当をタップしてね', key: 'menu' };
   return { el: oq('[data-act="submit"]'), say: s.res ? 'このボタンで予約してね' : '揚げ物抜きなどがあれば上で選んでから、このボタンで注文してね', key: 'submit' };
 }
 const backToShops = (s, why) => (s.slide && s.pane !== 0 ? { el: oq('[data-act="slideGo"][data-n="1"]'), say: why + '「お店」に戻ってね', key: 'back' } : null);
+
+/** 今日の分が締め切られているとき（予約の画面では関係ない）。できないことを、そのまま伝えて終わる */
+const closedStep = (s) => (!s.res && isLocked(state.day) ? { done: '今日の注文は、もう締め切られたよ。明日以降の分なら「明日以降の予約をする」で頼めるよ', pose: 'tilt' } : null);
 
 const GUIDES = {
   order: { done: '注文できたよ！ おつかれさま', fn: (g) => {
     const s = orderState();
     if (s.sheet) return sheetStep(s.sheet, g);
     if (s.res) return { el: oq('[data-act="stopRes"]'), say: 'いまは予約の画面だよ。今日の分を注文するときは「やめる」を押してね', key: 'stopRes' };
+    const c = closedStep(s); if (c) return c;
     if (s.done && !isAdminDevice()) return g.skip.has('already') ? { done: '' } : { el: s.done, say: '今日はもう注文してあるよ。変えたいときは、ここで取り消してから注文し直してね', key: 'already', info: true, last: true };
     return flowStep(s);
   } },
   quick: { done: '注文できたよ！ おつかれさま', fn: (g) => {
     const s = orderState();
     if (s.sheet) return sheetStep(s.sheet, g);
+    const c = closedStep(s); if (c) return c;
     if (s.slide && s.pane === 3) return flowStep(s);
     const q = oq('[data-act="quick"]');
     if (q) return { el: q, say: 'ここを押すと、前回と同じお弁当ですぐ確認の画面に進むよ', key: 'quick' };
     return backToShops(s, '前回と同じお弁当のボタンは、お店の画面にあるよ。') || { done: '前回の注文が見つからなかったよ。「お弁当を注文する」を見てね' };
-  } },
-  opt: { done: '分からなかったら「お弁当を注文する」も見てみてね', fn: (g) => {
-    const s = orderState();
-    if (s.slide && s.pane === 2) {
-      if (!g.skip.has('o1')) return { el: oq('[data-act="optT"], [data-act="optOne"]'), say: '揚げ物抜きや、ご飯の変更はここで選ぶよ。そのお店・その日にできるものだけが出るよ', key: 'o1', info: true, last: true };
-      return { done: '' };
-    }
-    if (!g.skip.has('o0')) {
-      const tile = [...document.querySelectorAll('#page-order [data-act="slideMenu"], #page-order [data-act="menu"]')].find((t) => isShown(t) && !t.closest('[inert]') && /オプション/.test(t.textContent));
-      const chip = oq('.opt-chip[data-act="opt"]');
-      return { el: tile || chip || null, say: '「オプションあり」と出ているお弁当は、揚げ物抜きやご飯の変更ができるよ。お弁当を選ぶと、次の画面で選べるよ', key: 'o0', info: true, last: true };
-    }
-    return { done: '' };
   } },
   res: { done: '予約できたよ！ 予約は履歴のカレンダーでも見られるよ', fn: (g) => {
     const s = orderState();
@@ -705,6 +705,7 @@ const GUIDES = {
     const s = orderState();
     if (s.sheet) return sheetStep(s.sheet, g);
     if (s.res) return { el: oq('[data-act="stopRes"]'), say: 'いまは予約の画面だよ。まず「やめる」を押してね', key: 'stopRes' };
+    const c = closedStep(s); if (c) return c;
     const b = oq('[data-act="noOrder"]');
     if (b) return { el: b, say: '「今日は注文しない」を押してね', key: 'none' };
     if (s.done && !isAdminDevice()) return { done: '今日の分はもう決まっているよ。変えるときは、取り消してからね' };
@@ -720,6 +721,7 @@ const GUIDES = {
     const s = orderState();
     if (s.sheet === 'member') { g.picking = true; return sheetStep(s.sheet, g); }
     if (s.sheet) return sheetStep(s.sheet, g);
+    const c = closedStep(s); if (c) return c;
     if (!g.picking) {
       const b = oq('.one-line[data-act="pickMember"]');
       if (b) return { el: b, say: isAdminDevice() ? 'ここで、だれの注文かを選べるよ' : 'ほかの人の分は「代理で注文」から、その人を選んでね', key: 'pick' };
@@ -731,7 +733,7 @@ const GUIDES = {
 function orderTopics() {
   const s = orderState(), L = [['order', 'お弁当を注文する']];
   if (oq('[data-act="quick"]')) L.push(['quick', '前回と同じお弁当をすぐ注文する']);
-  L.push(['opt', 'オプション（揚げ物抜き・ご飯の変更）について'], ['res', '明日以降の予約をする']);
+  L.push(['res', '明日以降の予約をする']);
   if (!s.done || isAdminDevice()) L.push(['none', '今日は注文しない']);
   if (s.done) L.push(['cancel', '今日の注文を取り消す']);
   L.push(['proxy', isAdminDevice() ? '注文する人を選ぶ' : 'ほかの人の分を注文する（代理）']);
@@ -757,7 +759,6 @@ const PAGE_STEPS = {
     ['#page-admin .sticky-tabs', '管理者の設定は、上のタブで切り替えるよ']] },
 };
 /** 「次へ」で進む案内：「次へ」を押すまで、今のステップのまま（スクロールして見えなくなっても、ほかのステップへ移らない） */
-const isPlaced = (el) => { if (!el) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.right > 4 && r.left < window.innerWidth - 4; };
 const firstPlaced = (sel) => { for (const el of document.querySelectorAll(sel)) if (isPlaced(el) && !el.closest('[inert]')) return el; return null; };
 function pageGuide(def) {
   return { done: def.done, fn: (g) => {
@@ -793,7 +794,7 @@ function pickHighlight() {
   document.documentElement.style.setProperty('--mochi-hl', best[0]);
 }
 
-function clearFocus() { document.querySelectorAll('.mochi-focus').forEach((x) => x.classList.remove('mochi-focus')); }
+function clearFocus() { document.querySelectorAll('.mochi-focus').forEach((x) => x.classList.remove('mochi-focus', 'any')); }
 /** 「何について知りたい？」：1ページに3つまで。‹ › か、吹き出しを左右にはらってページを変える。最後のページの最後に「おしゃべりする」 */
 function showMenu() {
   hideSay();
@@ -835,7 +836,9 @@ function guideTick() {
     return;
   }
   try { st = guide.fn(guide) || { done: '' }; } catch (e) { st = { done: '' }; }
-  if (st.done !== undefined) { finishGuide(st.done); return; }
+  if (st.done !== undefined) { finishGuide(st.done, st.pose); return; }
+  const many = !!st.els;
+  if (many) st.el = st.els[0] || null;
   // 押す場所が見つからないまま（約3秒）なら、待ち続けずに終える
   if (!st.el && st.key !== 'other') { guide.lost = (guide.lost || 0) + 1; if (guide.lost > 14) { finishGuide('うまく案内できなかったよ、ごめんね。もう一度ボクをタップしてね'); return; } } else guide.lost = 0;
   // 横にスライドしている途中などは、止まるまで待つ（途中で探すと「見つからない」と間違えるため）
@@ -844,13 +847,18 @@ function guideTick() {
     guide.prevRect = { l: r.left, t: r.top };
     if (!pr || Math.abs(pr.l - r.left) > 1.5 || Math.abs(pr.t - r.top) > 1.5) return;
   } else guide.prevRect = null;
-  if (st.el !== guide.el) {
+  if (st.el !== guide.el || many !== guide.many) {
     clearFocus();
-    guide.el = st.el;
-    if (st.el) {
+    guide.el = st.el; guide.many = many;
+    if (st.el && !many) {
       st.el.classList.add('mochi-focus');
       try { st.el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reduceMotion() ? 'auto' : 'smooth' }); } catch (e) { /* 無視 */ }
     }
+  }
+  // 「この中から選ぶ」：選べるもの全部に細い枠。画面は動かさない
+  if (many) {
+    document.querySelectorAll('.mochi-focus').forEach((x) => { if (!st.els.includes(x)) x.classList.remove('mochi-focus', 'any'); });
+    st.els.forEach((x) => { if (!x.classList.contains('any')) x.classList.add('mochi-focus', 'any'); });
   }
   if (st.key !== guide.key) {
     guide.key = st.key;
@@ -859,9 +867,9 @@ function guideTick() {
   }
   placeArrow();
 }
-function finishGuide(text) {
+function finishGuide(text, pose) {
   endGuide();
-  if (text) { play('guts'); say(text); }
+  if (text) { play(pose || 'guts'); say(text); }
 }
 function endGuide() {
   clearInterval(guideTimer); guideTimer = 0;
@@ -873,7 +881,7 @@ function endGuide() {
 function placeArrow() {
   if (!arrowEl) return;
   const el = guide && guide.el;
-  if (!el || !isShown(el)) { arrowEl.hidden = true; return; }
+  if (!el || guide.many || !isShown(el)) { arrowEl.hidden = true; return; }
   const r = el.getBoundingClientRect();
   const hdr = document.getElementById('appHeader');
   const sheet = el.closest('.sheet');

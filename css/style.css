@@ -2041,6 +2041,8 @@ button.cc-pick { width: 100%; font-family: inherit; color: var(--ink); text-alig
 .mochi-say.dim { opacity: 0; pointer-events: none; }
 /* ツノ：吹き出しが、もっちーの上・下・右・左のどこにあっても、もっちーの方を向く */
 /* 吹き出しはツノなし（アプリ全体のきまり。もっちーの体のなるべく近くに置く） */
+/* 「この中から選ぶ」とき：選べるもの全部に細い枠（動かさない） */
+.mochi-focus.any { box-shadow: inset 0 0 0 2px var(--mochi-hl) !important; animation: none !important; }
 /* 重要なお知らせ：見出しつき。長い文章は中でスクロール */
 .mochi-say .ms-h { display: inline-block; margin-bottom: 5px; padding: 2px 9px; border-radius: 99px; background: var(--danger); color: #fff; font-size: 11.5px; font-weight: 800; }
 .mochi-say .ms-h[hidden] { display: none; }

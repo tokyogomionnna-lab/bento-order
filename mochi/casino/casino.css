@@ -71,7 +71,10 @@ button{font:inherit;cursor:pointer}
 @keyframes sh{50%{transform:translateY(3px)}}
 .scrollhint.off{opacity:0}
 .board .scr::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.08) 0 22%,transparent 35%)}
-.tiles{position:absolute;inset:0;overflow-y:auto;padding:9px 9px 30px;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:max-content;gap:7px;align-content:start;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.selg{position:absolute;left:0;right:0;top:0;height:27px;z-index:2;display:flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(rgba(12,8,22,.96) 70%,rgba(12,8,22,0));color:#fff3b0;font:900 12.5px/1 system-ui,sans-serif;letter-spacing:.2em;text-shadow:0 0 3px #ffd45c,0 0 9px #ff9f43;pointer-events:none;white-space:nowrap}
+.selg i{font-style:normal;font-size:9px;letter-spacing:0;color:#ff8fc0;text-shadow:0 0 6px #ff6fa8;animation:bulb 1s steps(1) infinite}
+.selg i+i,.selg i:last-child{animation-delay:-.5s}
+.tiles{position:absolute;inset:0;overflow-y:auto;padding:30px 9px 30px;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:max-content;gap:7px;align-content:start;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .tiles::-webkit-scrollbar{display:none}
 .tile{position:relative;min-height:82px;flex:none;border:none;border-radius:14px;padding:7px 4px 7px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);color:#fff;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:800;overflow:hidden;transition:transform .12s}
 .tile:active{transform:scale(.95)}
@@ -192,9 +195,9 @@ button{font:inherit;cursor:pointer}
 .hand.off{opacity:0;pointer-events:none}
 /* カップ */
 .cupw{position:absolute;height:110px}
-.cup{position:absolute;bottom:0;border:none;background:none;padding:0;z-index:2;filter:drop-shadow(0 6px 4px rgba(0,0,0,.35));transition:transform .25s ease}
-.cup svg{width:100%;height:100%;display:block}
-.cup.up{transform:translateY(-46px)}.cup.hop{transform:translateY(-14px);z-index:3}.cup.dip{transform:translateY(4px) scale(.96)}
+.cup{position:absolute;left:0;bottom:0;border:none;background:none;padding:0;z-index:2;will-change:transform}
+.cupsh{position:absolute;left:8%;right:8%;bottom:-3%;height:22%;border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.42),rgba(0,0,0,0) 70%)}
+.cup svg{position:relative;width:100%;height:100%;display:block}
 .cball{position:absolute;bottom:0;z-index:1;transition:opacity .2s}
 .cball svg{width:100%;height:100%;display:block}
 .cball.hid{opacity:0}
@@ -483,5 +486,10 @@ button{font:inherit;cursor:pointer}
 .me.me-in{animation:meIn .7s cubic-bezier(.3,.6,.3,1) both}
 .me.me-out{animation:meOut .38s ease-in both}
 @keyframes meIn{0%{transform:translateY(160px) scale(1.5);opacity:0}45%{transform:translateY(-36px) scale(1.1);opacity:1}75%{transform:translateY(4px) scale(.98)}100%{transform:none}}
+/* ホールの出口 */
+.hexit{position:absolute;left:50%;bottom:8px;width:120px;height:58px;margin-left:-60px;z-index:9;border:none;background:none;color:#ffe9a8;font:900 17px/1 system-ui,sans-serif;letter-spacing:.2em;text-indent:.2em;text-shadow:0 0 3px #ffd45c,0 0 10px #ff9f43;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.hexit i{font-style:normal}
+.hexit span{display:flex;gap:3px;letter-spacing:0;text-indent:0;font-size:13px;color:#ff8fc0;text-shadow:0 0 6px #ff6fa8;animation:hexit 1s ease-in-out infinite}
+@keyframes hexit{0%,100%{transform:translateY(-2px);opacity:.65}50%{transform:translateY(4px);opacity:1}}
 @keyframes meOut{0%{transform:none}35%{transform:translateY(-22px) scale(1.06)}100%{transform:translateY(170px) scale(1.5);opacity:0}}
 

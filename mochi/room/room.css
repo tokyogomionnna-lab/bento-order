@@ -22,7 +22,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 .coin .plus{width:22px;height:22px;border-radius:50%;background:#f0d483;color:#7a5a10;font-size:15px;line-height:22px;text-align:center;font-weight:900}
 .coin.bump{animation:bump .4s}
 @keyframes bump{35%{transform:scale(1.15)}}
-.snd{width:36px;height:36px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:16px}
 .sub{flex:none;display:flex;align-items:center;gap:8px;padding:8px 12px 2px}
 .sub .tag{font-size:12px;color:var(--sub);font-weight:700;flex:1}
 .sub .tag i{font-style:normal;display:inline-block;background:var(--pri-w);color:var(--pri-d);border-radius:99px;padding:1px 8px;margin-right:6px;font-weight:800}
@@ -338,11 +337,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 #pgRoom{--gold:#f5c84c;--neon:#ff6fa8;--cyan:#5ce1e6;--vio:#a855f7;--night:#170f26;--ink2:#cfc2ea}
 #pgRoom{overflow:clip}   /* 見本にあった（v1.31.0 で部品に分けたときに抜けていた） */
 .room.noanim .stage,.room.noanim .arcade{transition:none!important}
-.toarc{position:absolute;right:0;top:46%;z-index:20;display:flex;align-items:center;border:none;padding:10px 4px 10px 10px;background:linear-gradient(90deg,rgba(23,15,38,0),rgba(23,15,38,.6));color:#fff;font-size:11px;font-weight:900;writing-mode:vertical-rl;letter-spacing:.12em;border-radius:14px 0 0 14px;transition:opacity .2s}
-.toarc[hidden]{display:none}
-.toarc svg{width:20px;height:20px;writing-mode:horizontal-tb;animation:nudge 1.4s ease-in-out infinite;color:var(--gold)}
-@keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
-.room.focused .toarc{opacity:0;pointer-events:none}
 .arcade{position:absolute;left:0;right:0;top:54px;bottom:0;display:flex;flex-direction:column;overflow:hidden;visibility:hidden;color:#fff;
   background:radial-gradient(circle at 15% 20%,rgba(255,111,168,.16),transparent 35%),radial-gradient(circle at 85% 70%,rgba(92,225,230,.12),transparent 40%),linear-gradient(#22163a,#140c22)}
 .room.arc .arcade{visibility:visible}

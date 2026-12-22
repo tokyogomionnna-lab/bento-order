@@ -19,8 +19,8 @@ function paint(cv, o, t) {
 (function loop(now) { const t = now / 1000; LIVE.forEach((o) => { if (o.cv.offsetParent !== null && (!o.when || o.when())) paint(o.cv, o, t); }); requestAnimationFrame(loop); })(0);
 const MY = { color: 'white', acc: {} };   // あなたのもっちー（財布の「着ている物」を入れる：wallet-link.js）
 const DEALER = { color: 'white', acc: { head: 'ribbon', neck: 'bowtie' } };   // ディーラーのときは、ちょうネクタイ
-const ME = { k: 0 };
-LIVE.add({ cv: $('meCv'), when: () => !$('hall').classList.contains('zoom'), look: MY, pose: (t) => { const k = Math.sin(t * 1.3); return { expr: 'normal', rotY: Math.PI, sy: 1 + Math.sin(t * 2.4) * 0.03, aL: -0.75 - Math.max(0, k) * 0.6 - ME.k, aR: 0.75 + Math.max(0, -k) * 0.6 + ME.k }; } });
+const ME = { k: 0, face: 0 };   // face：0＝向こう向き（掲示板を見ている）、1＝こっち向き（出るとき）
+LIVE.add({ cv: $('meCv'), when: () => !$('hall').classList.contains('zoom'), look: MY, pose: (t) => { const k = Math.sin(t * 1.3); return { expr: ME.face > 0.5 ? 'happy' : 'normal', rotY: Math.PI * (1 - ME.face), sy: 1 + Math.sin(t * 2.4) * 0.03, aL: -0.75 - Math.max(0, k) * 0.6 - ME.k, aR: 0.75 + Math.max(0, -k) * 0.6 + ME.k }; } });
 const DL = { ex: null, aL: 0, aR: 0, bob: 0, shake: 0 };
 LIVE.add({ cv: $('dCv'), when: () => $('game').classList.contains('on'), look: DEALER, pose: (t) => { const b = DL.bob ? Math.abs(Math.sin(t * 9)) : 0; return { expr: DL.ex || 'normal', blink: !DL.ex && (t % 4.1) < 0.12, tilt: DL.shake ? Math.sin(t * 40) * 0.06 : 0, sy: 1 + Math.sin(t * 2.2) * 0.02 + b * 0.05, aL: -0.1 - DL.aL - b * 0.3, aR: 0.1 + DL.aR + b * 0.3 }; } });
 

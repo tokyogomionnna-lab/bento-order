@@ -47,7 +47,7 @@
 |---|---|
 | `js/gacha-data.js` | ガチャの値段（1回5・10連50）・出る確率・アイテムの一覧 |
 | `js/state.js` | 画面の状態 `S` |
-| `js/sound.js` `live-mochi.js` `machine.js` `fx.js` | 効果音・動くもっちー・ガチャマシンの中の玉・紙ふぶき |
+| `js/live-mochi.js` `machine.js` `fx.js` | 動くもっちー・ガチャマシンの中の玉・紙ふぶき |
 | `js/draw-lots.js` | 抽選 |
 | `js/cine.js` | ガチャの演出（取り出し口のアップなど） |
 | `js/pull.js` | ガチャをまわす・結果 |
@@ -73,7 +73,7 @@
 | `js/wallet-link.js` | カジノのコイン・その日の記録・あなたのもっちーの見た目を財布とそろえる |
 | `js/room-link.js` | カジノ ⇄ へや（読み込めたらへやに知らせる・入ってくる／出ていく動き・もどる） |
 
-### 共通 `shared/`
+### 共通 `shared/`（出口の選択肢 `exit-ask.js` もここ。行き先を足すときは `PLACES` に1行）
 
 | ファイル | 中身 |
 |---|---|

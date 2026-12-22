@@ -247,8 +247,7 @@ async function rollSingleBall(q, id, end, endR, onAfterFirstBounce) {
     const k = Math.min(1, u / 0.65);
     q.Y = u < 0.65 ? lerp(-120, gy, k * k) : gy - Math.sin((u - 0.65) / 0.35 * Math.PI) * 7;
   }, id); chk();
-  q.Y = gy; SFX.drop();
-
+  q.Y = gy;
   const z1 = 30;
   await tween(420, (u) => {
     const e = Math.pow(u, 1.5);
@@ -262,8 +261,6 @@ async function rollSingleBall(q, id, end, endR, onAfterFirstBounce) {
     q.Y = lerp(gy, fy, u * u);
     q.phi = ph0 + (q.Z - z1) / R;
   }, id); chk();
-  SFX.drop();
-
   const s0 = CU.scrOf(q), [tx, ty] = CU.fromApp(end[0], end[1]);
   const ph1 = q.phi, phEnd = Math.ceil(ph1 / (Math.PI * 2) + 0.75) * Math.PI * 2;
   const arcH = 92 * CU.K;
@@ -354,7 +351,6 @@ function pourTenBalls(list, id) {
           q.Y += b.vy * dt;
           if (q.Y >= gy) {
             q.Y = gy;
-            if (!b.quiet) SFX.drop();
             b.phase = 2;
             b.vz = 115;
             b.vx = b.outVx * 0.18;
@@ -386,7 +382,6 @@ function pourTenBalls(list, id) {
               b.vx *= 0.85;
               b.vz *= 0.85;
               b.floorHits++;
-              if (b.floorHits === 1 && !b.quiet) SFX.drop();
             } else {
               b.vy = 0;
               const damp = Math.exp(-3.4 * dt);
@@ -447,11 +442,11 @@ function pourTenBalls(list, id) {
 }
 
 /* シングル演出 */
-/** 取り出し口アップのまま、もう一度まわすときの始まり（台は見えないので、音と取り出し口のゆれで） */
+/** 取り出し口アップのまま、もう一度まわすときの始まり（台は見えないので、取り出し口のゆれで） */
 async function againIntro(id, jam) {
   $('cine').classList.add('on'); $('bd').className = 'bd vig';
-  SFX.crank(); CU.rattle(1.1); await wait(520, id); CU.rattle(0);
-  if (jam) { SFX.glitch(); shake(false); CU.rattle(1.8); $('dot3').textContent = 'ガタッ…！？'; $('dot3').classList.add('on'); await wait(560, id); CU.rattle(0); $('dot3').classList.remove('on'); }
+  CU.rattle(1.1); await wait(520, id); CU.rattle(0);
+  if (jam) { shake(false); CU.rattle(1.8); $('dot3').textContent = 'ガタッ…！？'; $('dot3').classList.add('on'); await wait(560, id); CU.rattle(0); $('dot3').classList.remove('on'); }
   await wait(160, id);
 }
 /** 結果の画面だけを消して、取り出し口アップの画面にもどす（カメラは動かさない） */
@@ -483,11 +478,11 @@ async function runSingle(sc, id) {
   setMood('hype', 'まわすよー！');
 
   if (S.againRun) { await againIntro(id, jam); } else {
-  SFX.crank(); M.classList.add('shake'); H.classList.add('spin'); B.classList.add('agi');
+  M.classList.add('shake'); H.classList.add('spin'); B.classList.add('agi');
   await wait(520, id);
   M.classList.remove('shake'); B.classList.remove('agi');
   if (jam) {   // ガタッ…！（予兆。ふつうの物のこともある）
-    M.classList.add('jam'); SFX.glitch(); shake(false); setMood('surprise', 'ガタッ…！？');
+    M.classList.add('jam'); shake(false); setMood('surprise', 'ガタッ…！？');
     await wait(560, id); M.classList.remove('jam');
   }
 
@@ -502,16 +497,15 @@ async function runSingle(sc, id) {
     const g0 = glow, cc = () => CU.center();
     CU.light(g0); CU.rattle(g0 === 'UR' ? 2 : g0 ? 1.4 : 0.8);
     if (mode === 'SSR_GUAR') {
-      SFX.gold(); FX.burst('SSR', 45, ...cc()); shake(false);
+      FX.burst('SSR', 45, ...cc()); shake(false);
       cut('SSR', 'スペシャルチャンス！', 'SSR 確定！');
       await wait(780, id);
       $('cut').className = 'cut';
     } else {
-      if (g0 === 'UR') { SFX.openUR(); FX.burst('UR', 50, ...cc()); shake(true); }
-      else if (g0 === 'SSR') { SFX.gold(); FX.burst('SSR', 26, ...cc()); shake(false); }
-      else if (g0 === 'SR') SFX.openSR();
+      if (g0 === 'UR') { FX.burst('UR', 50, ...cc()); shake(true); }
+      else if (g0 === 'SSR') { FX.burst('SSR', 26, ...cc()); shake(false); }
       await wait(chuteUp ? 520 : 540, id);
-      if (chuteUp) { $('dot3').textContent = '…！？'; await wait(260, id); flash(); shake(true); SFX.gold(); CU.light('SSR'); CU.rattle(1.8); FX.burst('SSR', 40, ...cc()); await wait(540, id); }
+      if (chuteUp) { $('dot3').textContent = '…！？'; await wait(260, id); flash(); shake(true); CU.light('SSR'); CU.rattle(1.8); FX.burst('SSR', 40, ...cc()); await wait(540, id); }
     }
     $('dot3').classList.remove('on');
   } else {
@@ -529,9 +523,9 @@ async function runSingle(sc, id) {
       const D3 = $('dot3'); D3.textContent = 'ざんねん…？'; D3.classList.add('on');
       await wait(620, id); D3.textContent = '…！！'; S.lastTease = false;
       q.crack = true; q.vib = true;
-      SFX.crack(); shake(false);
+      shake(false);
       await wait(380, id); D3.classList.remove('on');
-      flash(); shake(true); SFX.gold();
+      flash(); shake(true);
       q.r = 'SSR'; q.crack = false; q.vib = false;
       CU.light('SSR');
       cut('SSR', 'カプセルにヒビ！', 'SSR 昇格！！');
@@ -543,11 +537,11 @@ async function runSingle(sc, id) {
   } else if (mode === 'SSR_TO_UR') {
     upgradeFn = async (q) => {
       q.crack = true; q.vib = true;
-      SFX.glitch(); C.classList.add('nega'); shake(true); await wait(210, id);
+      C.classList.add('nega'); shake(true); await wait(210, id);
       C.classList.remove('nega'); await wait(95, id);
       C.classList.add('nega'); await wait(145, id);
       C.classList.remove('nega');
-      flash(); shake(true); SFX.openUR();
+      flash(); shake(true);
       q.r = 'UR'; q.crack = false; q.vib = false;
       CU.light('UR');
       cut('UR', 'カプセルがにじ色に！', 'UR 大昇格！！！');
@@ -562,14 +556,13 @@ async function runSingle(sc, id) {
 
   if (isPuchun) {
     BD.className = 'bd black';
-    SFX.puchun();
     $('pc').classList.add('on'); $('pcLine').classList.add('fl');
     await wait(520, id);
     $('pcCv').classList.add('rv');
     await wait(560, id);
     $('pcTx').classList.add('rv');
     await wait(780, id);
-    flash(); shake(true); SFX.openUR();
+    flash(); shake(true);
     $('pc').classList.remove('on');
     CU.removeBall(ball);
     BD.className = 'bd aurora';
@@ -587,9 +580,9 @@ async function runSingle(sc, id) {
   void HC.offsetWidth;
   HC.classList.add('open');
   flash();
-  if (r === 'UR') { SFX.openUR(); shake(true); FX.burst('UR', 110, ex, ey); }
-  else if (r === 'SSR') { SFX.openSSR(); shake(false); FX.burst('SSR', 70, ex, ey); }
-  else { SFX.openSR(); FX.burst('SR', 42, ex, ey); }
+  if (r === 'UR') { shake(true); FX.burst('UR', 110, ex, ey); }
+  else if (r === 'SSR') { shake(false); FX.burst('SSR', 70, ex, ey); }
+  else { FX.burst('SR', 42, ex, ey); }
   await wait(360, id);
   HC.className = 'hc'; HC.innerHTML = '';
 }
@@ -621,7 +614,7 @@ function buildTenCells(list, fresh) {
     const sc = Math.min(cw / 3.3, ch / (tall ? 3.1 : 2.4));
     drawMochi(ctx, cw / 2, ch - sc * 0.3, sc, { expr: 'happy', shadow: false, aR: e.item.slot === 'hand' ? 0.9 : 0 }, look, 1.3);
     const itemBox = d.querySelector('.mc-item');
-    itemBox.addEventListener('click', () => { SFX.tap(); openDetail(e.item); });
+    itemBox.addEventListener('click', () => { openDetail(e.item); });
     return { el: d, cap: d.querySelector('.mc-cap'), itemBox, entry: e, isNew };
   });
 }
@@ -666,7 +659,7 @@ async function runTen(list, fresh, id) {
 
   if (S.againRun) await againIntro(id, false);
   else {
-  SFX.crank(); M.classList.add('shake'); H.classList.add('spin'); B.classList.add('agi');
+  M.classList.add('shake'); H.classList.add('spin'); B.classList.add('agi');
   await wait(520, id); M.classList.remove('shake'); B.classList.remove('agi');
 
   C.classList.add('on'); BD.className = 'bd clear'; camera(true);
@@ -676,7 +669,6 @@ async function runTen(list, fresh, id) {
   const lt = lightFor(top0);
   CU.light(lt); CU.rattle(lt === 'UR' ? 2 : lt ? 1.4 : 0.8);
   if (lt) { FX.burst(lt, lt === 'UR' ? 50 : lt === 'SSR' ? 26 : 12, ...CU.center()); shake(lt === 'UR'); }
-  if (lt === 'UR') SFX.openUR(); else if (lt === 'SSR') SFX.gold(); else SFX.openSR();
   await wait(560, id);
   CU.rattle(0);
 
@@ -691,7 +683,6 @@ async function runTen(list, fresh, id) {
 
   for (let i = 0; i < cells.length; i++) {
     cells[i].el.classList.add('land');
-    SFX.pop(i);
     await wait(75, id);
   }
   await wait(280, id);
@@ -712,15 +703,14 @@ async function runTen(list, fresh, id) {
       itemBox.classList.add('show');
       setTimeout(() => cap.classList.add('gone'), 220);
       const r = entry.item.r;
-      if (r === 'UR') { SFX.openUR(); shake(true); FX.burst('UR', 70, cx, cy); }
-      else if (r === 'SSR') { SFX.openSSR(); shake(false); FX.burst('SSR', 45, cx, cy); }
-      else { SFX.openSR(); FX.burst('SR', 26, cx, cy); }
+      if (r === 'UR') { shake(true); FX.burst('UR', 70, cx, cy); }
+      else if (r === 'SSR') { shake(false); FX.burst('SSR', 45, cx, cy); }
+      else { FX.burst('SR', 26, cx, cy); }
       await showTenNewPickup(entry, id);
       await wait(200, id);
     } else {
       cap.classList.add('open');
       itemBox.classList.add('show');
-      SFX.openSR();
       FX.burst('SR', 16, cx, cy);
       setTimeout(() => cap.classList.add('gone'), 220);
       await wait(420, id);

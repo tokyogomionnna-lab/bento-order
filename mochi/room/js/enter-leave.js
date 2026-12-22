@@ -10,7 +10,7 @@ async function enterRoom() {
     BD.x = DOOR.x; BD.y = DOOR.y; BD.s = depthS(DOOR.y); BD.lift = 0; bdPlace(); S.bdRot = 0; $('buddy').style.opacity = '0'; $('say').style.opacity = '0';
     document.querySelectorAll('#pgRoom .hdr [data-coin]').forEach(drawCoin);
     await sleep(420);
-    $('rDoor').classList.add('open'); SFX.tap(); await sleep(260);
+    $('rDoor').classList.add('open'); await sleep(260);
     await tween(160, (u) => { $('buddy').style.opacity = u; });
     $('say').style.opacity = ''; setMood('happy', 'ただいま〜！');
     await bdHopTo(HOME.x, HOME.y, 3, 1400, 1);
@@ -25,7 +25,7 @@ async function leaveRoom() {
   S.busyNav = true;
   try {
     setMood('happy', 'またね〜！');
-    $('rDoor').classList.add('open'); SFX.tap();
+    $('rDoor').classList.add('open');
     await tween(260, (u) => { S.bdRot = -1.3 * easeO(u); });       // とびら（左のおく）の方を向く
     await bdHopTo(DOOR.x, DOOR.y, 3, 760);
     await tween(200, (u) => { $('buddy').style.opacity = 1 - u; });

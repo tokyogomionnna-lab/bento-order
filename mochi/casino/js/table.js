@@ -152,7 +152,8 @@ async function backHall() {
   clearTimeout(hallT); $('hall').classList.remove('zoom'); $('game').classList.remove('on'); await sleep(420); resetTable(); $('ttl').textContent = 'もちカジノ'; $('hs').textContent = 'どれにしようかな〜？';
 }
 $('toHall').onclick = () => { if (!G.busy) backHall(); };
-$('back').onclick = () => { if ($('game').classList.contains('on')) { if (!G.busy || G.tap) backHall(); } else backToRoom(); };
+$('back').onclick = () => { if ($('game').classList.contains('on')) { if (!G.busy || G.tap) backHall(); } else askExit(); };
+$('hExit').onclick = () => askExit();
 // 画面のどこをタップしてもよい遊び
 $('game').addEventListener('pointerdown', (e) => {
   if (!G.tap) return; if (e.target.closest('#back,.ctl,.after,.hlbtns,.take,.cup,.hc')) return;
