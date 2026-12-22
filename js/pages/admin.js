@@ -3,6 +3,7 @@
  */
 import { state, shop, menusOf, setAuth, isAdminDevice, uiPref, setUiPref } from '../store.js';
 import { write, read } from '../api.js';
+import { MOCHI_API_URL } from '../config.js';
 import { esc, todayKey, WEEK, noticeLabel, noticeMatchesDate, fmtMD, shortName, yen } from '../util.js';
 import { icon } from '../icons.js';
 import { confirmBox, alertBox, withBusy, retryProgress, showError, toast, animate } from '../ui.js';
@@ -235,6 +236,8 @@ function refreshLists() {
   } else if (tab === 'system') {
     const m = el.querySelector('#sysMaint'); if (m) m.checked = state.settings.maintenance;
     if (lineDraft === null) { const l = el.querySelector('#lineText'); if (l) l.value = state.settings.lineHeader || ''; }
+  } else if (tab === 'ui') {
+    set('admRoomOpts', roomOptsHtml());        // 切り替えた結果を、選択の枠に出す
   }
 }
 
@@ -578,6 +581,14 @@ function onClick(ev) {
       });
       break;
     }
+    case 'roomSet': {
+      const v = a.getAttribute('data-v'), m = ROOM_MODES.find((x) => x[0] === v);
+      if (!m || v === roomModeNow()) break;
+      confirmBox({ ON: '全員が、もっちーのへやとカジノを使えるようにします。よろしいですか？', NOCASINO: '全員のもちカジノを止めます（へやは使えます）。よろしいですか？', OFF: '全員のもっちーのへやを止めます。よろしいですか？' }[v], { title: 'もっちーのへや（全員）', okLabel: '変更する' }).then((ok) => {
+        if (ok) run('変更中...', 'setSetting', { key: 'mochiRoom', value: v }, `もっちーのへやを「${m[1]}」にしました`);
+      });
+      break;
+    }
     case 'mdReset': resetMochiDrag(el); break;
     case 'mdSave': {
       const v = mochiDragValue();
@@ -759,7 +770,7 @@ function renderUiTab() {
       <p class="small muted" style="margin-bottom:0">はじめの値：${FADE_ROWS.map(([k]) => fmtMs(FADE_DEFAULT[k])).join('・')}</p>
     </div>`;
   parts.rank = rankTuneCard();
-  parts.theme = designCard() + mochiCardAdmin() + mochiDragCardHtml() + customColorCard();
+  parts.theme = designCard() + mochiCardAdmin() + mochiRoomCard() + mochiDragCardHtml() + customColorCard();
   return tabs + `<div class="edit-body ui-body">${parts[sub]}</div>`;
 }
 
@@ -783,6 +794,20 @@ function mochiCardAdmin() {
         ${[['TRUE', '表示する', '一人ひとりが下のメニューで消せます'], ['FALSE', '全員分止める', '下のメニューからも消えます']].map(([v, nm, sub]) =>
           `<button type="button" class="ds-opt ${(v === 'TRUE') === on ? 'on' : ''}" data-act="mochiSet" data-v="${v}" aria-pressed="${(v === 'TRUE') === on}"><b>${nm}</b><span>${sub}</span></button>`).join('')}
       </div></div>`;
+}
+
+/** もっちーのへや・カジノを使えるか（全員）。もっちー用サーバーを設置していないとき（MOCHI_API_URL が空）は出さない */
+const ROOM_MODES = [['ON', '使える', 'へやもカジノも'], ['NOCASINO', 'カジノだけ止める', 'ガチャ・着せかえは使える'], ['OFF', 'へやごと止める', '入口のアイコンも消えます']];
+const roomModeNow = () => ({ off: 'OFF', nocasino: 'NOCASINO' })[state.settings.mochiRoom] || 'ON';
+function roomOptsHtml() {
+  const cur = roomModeNow();
+  return ROOM_MODES.map(([v, nm, sub]) => `<button type="button" class="ds-opt ${v === cur ? 'on' : ''}" data-act="roomSet" data-v="${v}" aria-pressed="${v === cur}"><b>${nm}</b><span>${sub}</span></button>`).join('');
+}
+function mochiRoomCard() {
+  if (!MOCHI_API_URL) return '';
+  return `<div class="card"><div class="card-title">${icon('mochi')}もっちーのへや（全員）</div>
+      <p class="small muted" style="margin-top:0">止めると、使っている人には案内を出して、もとの画面にもどします（みんなの画面が次に更新されたとき。1分ほど）。コインと持ち物は消えません。止めている間の注文の分のコインは、翌月末までに再開すればあとから付きます。</p>
+      <div class="design-sw three" id="admRoomOpts">${roomOptsHtml()}</div></div>`;
 }
 
 /* UI の中のタブ（注文画面／カード／ランキング／テーマ）。最後に開いていたタブを端末ごとに覚える。ランキングは新しい形だけ */

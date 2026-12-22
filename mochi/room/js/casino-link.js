@@ -12,6 +12,9 @@
 const ARC_MIN_MS = 900;        // 読み込みが早くても、とびらの画面はこれだけ見せる（ぱっと切り替わらないように）
 const ARC_MAX_MS = 15000;      // これだけ待っても読み込めなければ、あきらめてへやにもどる
 let arcReady = null;           // カジノが「読み込めた」と言ってきたら呼ぶ
+/* 管理者の設定（全員）：カジノを使えるか。止まっているときは「あそびば」を出さず、スワイプでも行けない */
+let casinoOn = true;
+function showCasinoDoor() { $('toArc').hidden = !casinoOn; }
 const casinoWin = () => { const f = $('arcade').querySelector('iframe'); try { return f && f.contentWindow; } catch (e) { return null; } };
 
 function arcLoadShow(text) {
@@ -35,7 +38,7 @@ async function buddyOutOfDoor(text) {
 }
 
 async function goArcade() {
-  if (S.busyNav || S.playing || RW.focus || ROOM.classList.contains('arc')) return;
+  if (!casinoOn || S.busyNav || S.playing || RW.focus || ROOM.classList.contains('arc')) return;
   S.busyNav = true;
   try {
     // 先に、見えない所でカジノを読み込みはじめる（もっちーがとびらに入っている間にも進む）
@@ -97,8 +100,37 @@ async function goRoomFromArcade() {
 
 window.MochiRoom = {
   backFromCasino: goRoomFromArcade,
-  casinoReady() { if (arcReady) arcReady(); }
+  casinoReady() { if (arcReady) arcReady(); },
+  /** 管理者が「カジノだけ止める」を切り替えた。カジノにいる（向かっている）なら true（窓口が案内を出して closeCasino を呼ぶ） */
+  setCasino(on) {
+    casinoOn = on !== false; showCasinoDoor();
+    return !casinoOn && !!casinoWin();
+  },
+  /** カジノを閉じて、へやにもどる。返したコインの数を返す */
+  closeCasino() {
+    const n = stopCasino();
+    (async () => { for (let i = 0; i < 200 && S.busyNav; i++) await sleep(100); await goRoomFromArcade(); })();
+    return n;
+  },
+  /** へやごと止まる：ガチャの途中なら結果まで進めて（品物を受け取って）、カジノの分のコインを返して、財布を送る */
+  async prepareClose() {
+    if (S.playing && !S.resultReady) {
+      S.skippedRun = S.run; if (S.skip) S.skip();
+      for (let i = 0; i < 30 && !S.resultReady; i++) await sleep(50);
+    }
+    const n = stopCasino();
+    MochiWallet.flush();
+    return n;
+  }
 };
+function stopCasino() {
+  const cw = casinoWin(); let n = 0;
+  try { if (cw && cw.MochiCasino) n = cw.MochiCasino.stop(); } catch (e) { /* 読み込みの途中 */ }
+  if (n) pullWallet();
+  return n;
+}
+try { const H = parent !== window && parent.MochiHost; if (H && H.casinoOn) casinoOn = H.casinoOn(); } catch (e) { /* へやだけで開いている */ }
+showCasinoDoor();
 $('toArc').addEventListener('click', (e) => { e.stopPropagation(); goArcade(); });
 function swipeOn(el, fn) {
   let x0 = null, y0 = 0, t0 = 0;

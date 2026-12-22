@@ -339,6 +339,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #pgRoom{overflow:clip}   /* 見本にあった（v1.31.0 で部品に分けたときに抜けていた） */
 .room.noanim .stage,.room.noanim .arcade{transition:none!important}
 .toarc{position:absolute;right:0;top:46%;z-index:20;display:flex;align-items:center;border:none;padding:10px 4px 10px 10px;background:linear-gradient(90deg,rgba(23,15,38,0),rgba(23,15,38,.6));color:#fff;font-size:11px;font-weight:900;writing-mode:vertical-rl;letter-spacing:.12em;border-radius:14px 0 0 14px;transition:opacity .2s}
+.toarc[hidden]{display:none}
 .toarc svg{width:20px;height:20px;writing-mode:horizontal-tb;animation:nudge 1.4s ease-in-out infinite;color:var(--gold)}
 @keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
 .room.focused .toarc{opacity:0;pointer-events:none}

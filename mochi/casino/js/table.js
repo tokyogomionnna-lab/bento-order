@@ -5,7 +5,9 @@
 let coins = 0;                // もちコイン（財布とそろえる：wallet-link.js）。管理者の端末は数えない（∞）
 const G = { id: null, lv: 0, bet: 0, tok: 0, busy: false, tap: null, cfg: {} };
 const alive = (tok) => tok === G.tok;
-const setCoins = (v) => { coins = v; $('coins').textContent = WALLET_ADMIN ? '∞' : v; pushCoins(); $('coin').classList.remove('bump'); void $('coin').offsetWidth; $('coin').classList.add('bump'); };
+let HOLD = 0;                 // いまの勝負にかけて、まだ結果の出ていないコイン（途中でカジノが止まったら返す：room-link.js の stop）
+let STOPPED = false;          // カジノが止まった（このあとの勝ち負けは数えない）
+const setCoins = (v) => { if (STOPPED) return; coins = v; $('coins').textContent = WALLET_ADMIN ? '∞' : v; pushCoins(); $('coin').classList.remove('bump'); void $('coin').offsetWidth; $('coin').classList.add('bump'); };
 const dsay = (t) => { $('dsay').textContent = t; };
 let dlT = 0; const react = (ex, ms, shake) => { DL.ex = ex; DL.shake = shake ? 1 : 0; clearTimeout(dlT); dlT = setTimeout(() => { DL.ex = null; DL.shake = 0; }, ms || 1200); };
 const chipColor = (v) => (v >= 500 ? '#8a3fd1' : v >= 100 ? '#262330' : v >= 50 ? '#f08a24' : v >= 10 ? '#2e9e63' : v >= 5 ? '#e8434f' : '#3f85d6');
@@ -94,7 +96,7 @@ function showSetup(msg) {
   $('ctl').className = 'ctl'; $('ctl').style.bottom = ''; $('ctl').innerHTML = setupHtml(); drawStack(); dsay(capFull() ? CAPSAY : msg);
 }
 function hideCtl() { $('ctl').classList.add('off'); }
-function payBet() { if (G.bet && G.bet > coins) G.bet = 0; G.bet = Math.min(G.bet, betMax()); if (G.bet) setCoins(coins - G.bet); G.paid = G.bet; }
+function payBet() { if (G.bet && G.bet > coins) G.bet = 0; G.bet = Math.min(G.bet, betMax()); if (G.bet) setCoins(coins - G.bet); G.paid = G.bet; HOLD = G.paid; }
 
 async function openGame(id) {
   dayRefresh();
@@ -102,7 +104,7 @@ async function openGame(id) {
   resetTable(); GAME[id].setup();
 }
 function resetTable() {
-  G.tok++; G.busy = false; G.tap = null; DL.ex = null; DL.aL = 0; DL.aR = 0; DL.bob = 0; DL.shake = 0;
+  G.tok++; G.busy = false; G.tap = null; HOLD = 0; DL.ex = null; DL.aL = 0; DL.aR = 0; DL.bob = 0; DL.shake = 0;
   $('res').className = 'res'; $('after').classList.remove('on'); $('objs').innerHTML = ''; $('hand').className = 'hand off'; $('hand').innerHTML = '';
   document.querySelectorAll('#game .gx').forEach((e) => e.remove()); $('after').classList.remove('top');
   $('tapw').className = 'tapw off'; $('tapw').innerHTML = ''; $('ctl').className = 'ctl off'; $('ctl').innerHTML = '';
@@ -117,11 +119,12 @@ async function finish(win, opt = {}) {
   if (win) {
     if (G.paid) {
       const raw = Math.floor(G.paid * m) - G.paid, gain = opt.nocap ? raw : capGain(raw);
-      line = gain < raw ? `＋${gain}コイン！（きょうの上限まで）` : `＋${gain}コイン！`; await chipsWin(); setCoins(coins + G.paid + gain);
+      line = gain < raw ? `＋${gain}コイン！（きょうの上限まで）` : `＋${gain}コイン！`; HOLD = G.paid + gain; await chipsWin(); setCoins(coins + G.paid + gain); HOLD = 0;
     } else if (freeOne()) line = `＋1コイン！（むりょう ${DAY.free}/${FREE_MAX}）`, setCoins(coins + 1);
     else line = 'むりょうの＋1は、きょうはおしまい';
     rain(14); react('sad', 2200); dsay(opt.dl || 'まけちゃった〜！ さすが！');
   } else {
+    HOLD = 0;
     line = G.paid ? `−${G.paid}コイン` : 'コインはへらないよ';
     if (G.paid) $('stack').classList.add('toD');
     react('happy', 2200); dsay(opt.dl || 'ボクのかち〜！ ふふふ');

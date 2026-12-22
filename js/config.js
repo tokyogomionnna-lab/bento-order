@@ -7,7 +7,7 @@ export const API_URL = 'https://script.google.com/macros/s/AKfycbyraVKXDN51ZbSDr
 
 // もっちーのへや・もちカジノ用のサーバー（お弁当の注文とは別の GAS。gas-mochi/ をデプロイした URL）
 // 空のままなら、へや・カジノ・もちコインは出さない（お弁当の注文には一切関係しない）
-export const MOCHI_API_URL = '';
+export const MOCHI_API_URL = 'https://script.google.com/macros/s/AKfycbxUzV9nmQWwimG1741zWm1kB9uM9qxF43RBjM4X7ooDqQt-bKwntMq08Oi4MiPeqcn7/exec';
 
 // 通信の設定
 export const NET = {

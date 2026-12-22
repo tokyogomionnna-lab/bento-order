@@ -1305,6 +1305,8 @@ body.pane .sticky-tabs { top: -14px; margin: -14px -14px 10px; padding: 24px 14p
    ========================================================== */
 .badge-try { margin-left: 6px; font-size: 10.5px; font-weight: 800; color: var(--em-ink); background: var(--em-weak); border-radius: 99px; padding: 1px 8px; }
 .design-sw { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.design-sw.three { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 640px) { .design-sw.three { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .ds-opt { border: 1px solid var(--line2); background: var(--card); border-radius: 12px; padding: 12px 8px; font-family: inherit; color: var(--ink); text-align: center; }
 .ds-opt b { display: block; font-size: 15px; }
 .ds-opt span { display: block; font-size: 11.5px; color: var(--sub); margin-top: 2px; }
@@ -2102,6 +2104,13 @@ button.cc-pick { width: 100%; font-family: inherit; color: var(--ink); text-alig
 .mh-wait { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: #8a6a55; font-size: 13px; font-weight: 700; }
 .mh-wait i { width: 34px; height: 34px; border-radius: 50%; border: 4px solid #f3d9c4; border-top-color: #e79a76; animation: mhSpin .8s linear infinite; }
 .mh-room.ready .mh-wait { display: none; }
+/* 管理者がへや・カジノを止めたときの案内（下は押せない） */
+.mh-notice { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(40, 24, 16, .5); animation: mhFade .2s ease-out; }
+.mh-nbox { max-width: 320px; padding: 20px 22px; border-radius: 18px; background: #fff; text-align: center; box-shadow: 0 10px 30px rgba(0, 0, 0, .25); }
+.mh-nbox svg { width: 56px; height: 56px; }
+.mh-nbox b { display: block; margin: 6px 0; color: #4a342a; font-size: 16px; }
+.mh-nbox p { margin: 0; color: #7a6255; font-size: 13px; line-height: 1.7; }
+@keyframes mhFade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes mhSpin { to { transform: rotate(360deg); } }
 html.mh-open, html.mh-open body { overflow: hidden; }
 .mh-plus i { display: inline-block; width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff6cf, #f5c84c 60%, #d99a1e); box-shadow: inset 0 0 0 1.5px #c48a1c; }

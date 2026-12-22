@@ -39,7 +39,10 @@ function who() {
   const m = member(state.me);
   return m ? { id: m.id, name: shortName(m.name), admin: false } : null;
 }
-export function roomAvailable() { return !!MOCHI_API_URL && mochiEnabled() && !!who(); }
+/** 管理者の設定（全員）：'on' 使える／'nocasino' カジノだけ止める／'off' へやごと止める（古いGASなら 'on'） */
+export function roomMode() { const v = state.settings && state.settings.mochiRoom; return v === 'off' || v === 'nocasino' ? v : 'on'; }
+export const roomInstalled = () => !!MOCHI_API_URL;
+export function roomAvailable() { return !!MOCHI_API_URL && mochiEnabled() && roomMode() !== 'off' && !!who(); }
 
 /* ---------- もっちー用サーバーへの通信（お弁当の api.js とは別） ---------- */
 async function call(action, params) {
@@ -95,7 +98,7 @@ export function syncOrders(force) {
     .finally(() => { syncing = null; });
   return syncing;
 }
-function scheduleSync() { clearTimeout(syncTimer); syncTimer = setTimeout(() => { if (mochiEnabled()) syncOrders(false).catch(() => {}); }, 2500); }
+function scheduleSync() { clearTimeout(syncTimer); syncTimer = setTimeout(() => { if (roomAvailable()) syncOrders(false).catch(() => {}); }, 2500); }
 
 /** 「＋10」の小さな印（もっちーのボタンのあたりから、ふわっと上がって消える） */
 function plusBadge(n) {
@@ -151,6 +154,48 @@ export function closeRoom(opt) {
   catch (e) { done(); }
 }
 window.addEventListener('popstate', () => { if (wrap) closeRoom({ fromHistory: true }); });
+
+/* ---------- 管理者が、へや・カジノを止めた／再開した ----------
+ * 画面の定期確認（45秒ごと）で新しい設定が届いたら動く。
+ *  ・へやごと止まった：へやにいる人には案内を出して、注文画面にもどす
+ *  ・カジノだけ止まった：カジノにいる人には案内を出して、へやにもどす
+ * 結果の出ていない賭けのコインは返す。ガチャの途中なら結果まで進めて受け取る。止まっている間の注文の分のコインは、再開したときにそろう */
+const NOTICE_MS = 2800;
+let stopping = false, lastAvail = null;
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+function roomApi() { try { const f = wrap && wrap.querySelector('iframe'); return (f && f.contentWindow && f.contentWindow.MochiRoom) || null; } catch (e) { return null; } }
+function notice(title, text) {
+  const el = document.createElement('div');
+  el.className = 'mh-notice'; el.setAttribute('role', 'alert');
+  el.innerHTML = `<div class="mh-nbox">${HOUSE_SVG}<b></b><p></p></div>`;
+  el.querySelector('b').textContent = title; el.querySelector('p').textContent = text;
+  if (wrap) wrap.appendChild(el);
+  return el;
+}
+const refundText = (n) => (n ? `かけていた${n}コインは返したよ。` : '');
+function watchMode() {
+  const av = roomAvailable();
+  if (av !== lastAvail) { lastAvail = av; window.dispatchEvent(new CustomEvent('mochi:ready')); }   // 入口のアイコンを出す／消す
+  if (!wrap || closing || stopping) return;
+  if (!av) { stopRoom(); return; }
+  const R = roomApi();
+  if (R && R.setCasino && R.setCasino(roomMode() === 'on')) stopCasino(R);
+}
+async function stopRoom() {
+  stopping = true;
+  const el = notice('もっちーのへやは お休みになったよ', '注文画面にもどるね。コインと持ち物は、そのまま残っているよ。');
+  const t0 = Date.now(), R = roomApi();
+  try { const n = R && R.prepareClose ? await Promise.race([R.prepareClose(), wait(2500)]) : 0; if (n) el.querySelector('p').textContent = refundText(n) + '注文画面にもどるね。'; } catch (e) { /* 閉じるほうを優先 */ }
+  await wait(Math.max(0, NOTICE_MS - (Date.now() - t0)));
+  stopping = false;
+  closeRoom({ to: 'order' });
+}
+function stopCasino(R) {
+  let n = 0; const el = notice('もちカジノは お休みになったよ', '');
+  try { n = R.closeCasino(); } catch (e) { /* 次の確認でもう一度 */ }
+  el.querySelector('p').textContent = refundText(n) + 'へやにもどるね。';
+  setTimeout(() => el.remove(), NOTICE_MS);
+}
 
 /* ---------- へやの入口のアイコン（家の中から、もっちーが顔を出している） ---------- */
 const HOUSE_SVG = '<svg viewBox="0 0 32 32" aria-hidden="true" class="mh-house-ic">'
@@ -212,11 +257,12 @@ function checkLookLater() {
 /* ---------- はじめに1回 ---------- */
 export function initMochiHost(opt) {
   goPage = (opt && opt.go) || null;
-  window.MochiHost = { who, api: hostApi, close: closeRoom, openRoom, available: roomAvailable, houseIcon, saveLook, lookSrc, lookToRender, version: VERSION };
+  window.MochiHost = { who, api: hostApi, close: closeRoom, openRoom, available: roomAvailable, casinoOn: () => roomMode() === 'on', houseIcon, saveLook, lookSrc, lookToRender, version: VERSION };
   if (!MOCHI_API_URL) return;
   setMochiRoomButton({ html: HOUSE_SVG, label: 'もっちーのへやに入る', when: roomAvailable, run: () => openRoom(document.querySelector('#mochi canvas')) });
   document.addEventListener('click', (e) => { const b = e.target.closest('[data-mh="open"]'); if (b) openRoom(b); });
   onChange(scheduleSync);
+  onChange(watchMode);
   scheduleSync();
   applyCachedLook();
   checkLookLater();

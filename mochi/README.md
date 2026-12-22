@@ -88,6 +88,7 @@
 
 - **ガチャの値段・確率**：`room/js/gacha-data.js` の `CFG`
 - **注文1回のコイン**：`gas-mochi/Config.gs` の `COIN_PER_ORDER`（画面の説明の文も合わせて直す：`room/` の「10もちコイン」）
+- **カジノが止まったときに返すコイン**：`casino/js/table.js` の `HOLD`（かけて、まだ結果の出ていない枚数）。自分でコインを引く遊びを足すときは、引いたら入れて、払い戻したら 0 にする
 - **カジノの1日の上限・1回の賭け上限**：`casino/js/table.js` の `DAYCAP`・`BETMAX`
 - **遊びを1つ足す**：`casino/js/games/` にファイルを足し、`hall.js` の `GAMES`・`ORDER`・アイコン、`casino/index.html` の読み込みに足す
 - **色・柄を足す**：`shared/body.js` の `COLORS`（3か所すべてに出る）

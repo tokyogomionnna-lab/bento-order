@@ -501,7 +501,7 @@ GAME.roul = {
     const total = this.total();
     if (!total && !this.free) { toast('チップか★を置いてね'); this.open(true); return; }
     if (total > coins) { toast('コインがたりないよ'); return; }
-    G.busy = true; if (total) setCoins(coins - total);
+    G.busy = true; if (total) setCoins(coins - total); HOLD = total;
     $('ctl').classList.add('off'); this.open(false); this.rest = null;
     DL.aR = 0.9; dsay('まわすよ〜！'); react('happy', 900);
     const S = rouletteSim(Math.random, this.ar, this.wr);
@@ -514,7 +514,7 @@ GAME.roul = {
     this.cover([res], 'win');
     const name = `${res} ${res === 0 ? 'みどり' : REDS.has(res) ? 'あか' : 'くろ'}`;
     let win, line, big;
-    if (total) { const net = pay - total; win = net > 0; line = net > 0 ? `＋${net}コイン！` : net === 0 ? 'とんとん（±0）' : `−${-net}コイン`; big = net > 0 ? (net >= total * 5 ? 'BIG WIN' : 'WIN') : net === 0 ? 'PUSH' : 'LOSE'; if (pay) setCoins(coins + pay); }
+    if (total) { const net = pay - total; win = net > 0; line = net > 0 ? `＋${net}コイン！` : net === 0 ? 'とんとん（±0）' : `−${-net}コイン`; big = net > 0 ? (net >= total * 5 ? 'BIG WIN' : 'WIN') : net === 0 ? 'PUSH' : 'LOSE'; if (pay) setCoins(coins + pay); HOLD = 0; }
     else { win = freeWin; const ok = win && freeOne(); line = win ? (ok ? `＋1コイン！（むりょう ${DAY.free}/${FREE_MAX}）` : 'むりょうの＋1は、きょうはおしまい') : 'コインはへらないよ'; big = win ? 'WIN' : 'LOSE'; if (ok) setCoins(coins + 1); }
     if (win) { rain(14); react('sad', 2200); dsay(`${name}！ あたっちゃった〜`); } else { react('happy', 2200); dsay(`${name}！ ざんねん〜`); }
     $('resB').textContent = big; $('resE').textContent = name; $('resS').textContent = line;

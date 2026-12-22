@@ -7,7 +7,7 @@
  *  ・下のメニューの「もっちー」で呼ぶ／帰す。マイページで表示しない、管理者は全員分を止められる
  * 注文・取消などのデータには一切さわらない（見た目と案内だけ）。
  */
-import { state, isAdminDevice, hasOrder, isLocked, local } from './store.js';
+import { state, isAdminDevice, hasOrder, isLocked, local, uiPref } from './store.js';
 import { KEYS, MOCHI_API_URL } from './config.js';
 import '../mochi/shared/body.js'; // もっちーの体・顔・色（へや・カジノと共通。window.MochiBody）
 import { todayKey, addDays, weekday } from './util.js';
@@ -249,12 +249,16 @@ function bounds() {
   // 体（足もとから上へ約50px）がヘッダーと下のメニューのあいだに収まり、左右の端で体が切れないように
   return { minX: -14, maxX: window.innerWidth - W + 14, minY: top - (GY - 52), maxY: bottom - GY };
 }
-/** おまかせの場所：左下。今の画面の下にある操作（注文ボタンなど）のすぐ上に立つ */
+/** おまかせの場所：左下。どの画面でも同じ高さに立つ（画面を変えるたびに上下しないように）。
+ *  高さは、下にある操作（発注一覧・注文の確認のボタンなど）のすぐ上。注文画面が「1画面」の端末は、注文ボタンの分だけ高い。
+ *  それより背の高い操作がある画面だけ、隠さないように上へよける */
+const FOOT_H = { slide: 82, normal: 121 };
+const footH = () => (uiPref('orderMode', 'slide') === 'normal' ? FOOT_H.normal : FOOT_H.slide);
 function autoSpot() {
   const b = bounds();
   const page = document.querySelector('main > .page:not([hidden])');
   const main = document.querySelector('main');
-  let floor = b.maxY + GY;
+  let floor = b.maxY + GY - footH();
   if (page) {
     page.querySelectorAll('.page-foot, .sl-foot, .foot-bar').forEach((f) => {
       const r = f.getBoundingClientRect();
@@ -282,6 +286,13 @@ function place() {
   if (!root || drag || tween || peek || emerge || hop) return;
   const h = homeSpot();
   setPos(h.x, h.y);
+}
+/** 立つ場所が変わっていたら、ぴょんと跳んで移る（急に位置が飛ばないように）。わずかなずれは、そのまま合わせる */
+function settleHome() {
+  if (!root || drag || tween || peek || emerge || hop) return;
+  const h = homeSpot();
+  if (P.visible && Math.hypot(h.x - curX, h.y - curY) > 3) startHop();
+  else place();
 }
 
 /* ---- 下から出てくる画面（確認など）：もっちーはその場で足もとへ潜り、画面の左上で後ろからひょこっと顔を出す。
@@ -432,20 +443,23 @@ function onUp(e) {
  *      着地する場所は跳んでいる間も毎フレーム見直す（新しい画面の中身が出そろう前に決めてしまわないように） ---- */
 const HOP_UP = 0.25, HOP_AIR = 0.65; // POSES.jump の「かがむ」「空中」の長さ（秒）
 function startHop() {
-  if (!root || !P.visible || drag || tween || peek || emerge || (act && act.full) || reduceMotion()) { hop = null; place(); return; }
-  if (!play('jump')) { place(); return; }
-  hop = { t0: now, x0: curX, y0: curY };
+  if (!root || !P.visible || drag || tween || peek || emerge || reduceMotion()) { hop = null; place(); return; }
+  if (!play('jump')) return;                    // ほかの大きな動きの途中：終わってから settleHome が跳ばせる
+  const h = homeSpot();
+  hop = { t0: now, x0: curX, y0: curY, x1: h.x, y1: h.y };
 }
-function stepHop() {
+function stepHop(dt) {
   const t = now - hop.t0;
   if (drag || tween || peek || emerge) { hop = null; return; }
   const h = homeSpot(), u = clamp((t - HOP_UP) / HOP_AIR, 0, 1), k = ease(u);
-  setPos(lerp(hop.x0, h.x, k), lerp(hop.y0, h.y, k));
-  if (u >= 1) hop = null;
+  const f = 1 - Math.pow(0.000001, dt);          // 行き先が途中で変わっても、なめらかに向きを変える
+  hop.x1 = lerp(hop.x1, h.x, f); hop.y1 = lerp(hop.y1, h.y, f);
+  setPos(lerp(hop.x0, hop.x1, k), lerp(hop.y0, hop.y1, k));
+  if (u >= 1 && Math.hypot(h.x - hop.x1, h.y - hop.y1) < 1) hop = null;
 }
 /** 毎フレーム：つまんでいる間は指を追いかけ、落ちる・飛ぶ動きを進める */
 function stepMove(dt) {
-  if (hop) stepHop();
+  if (hop) stepHop(dt);
   if (drag && drag.moved && drag.tx !== undefined) {
     const k = 1 - Math.exp(-dragCfg.k * dt);
     setPos(lerp(curX, drag.tx, k), lerp(curY, drag.ty, k));
@@ -929,7 +943,7 @@ function loop(t) {
   frameN++;
   if (busy || frameN % 3 === 0) render();
   if (guide) { placeArrow(); if (frameN % 6 === 0) placeSay(); }
-  if (frameN % 30 === 0) { place(); checkDim(); }
+  if (frameN % 30 === 0) { settleHome(); checkDim(); }
   if (!P.visible && !act) { root.hidden = true; running = false; return; }
   requestAnimationFrame(loop);
 }
@@ -997,7 +1011,7 @@ export function mochiPage(id) {
   if (!root) return;
   hideSay();
   if (moved && P.visible) startHop();          // 画面を変えたら、ぴょんと跳んで移動
-  else if (!pos) place();
+  else if (!pos) settleHome();
   if (!P.visible) return;
   // その画面に、その日はじめて来たときだけ知らせる
   const t = todayKey();

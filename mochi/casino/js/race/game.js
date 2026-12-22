@@ -82,7 +82,7 @@ GAME.race = {
   async start(tok) {
     if (!this.O || !this.tk.length) return;
     const paid = this.total(); if (paid > coins) { toast('コインがたりないよ'); return; }
-    G.busy = true; if (paid) setCoins(coins - paid);
+    G.busy = true; if (paid) setCoins(coins - paid); HOLD = paid;
     this.S = kbSim(this.R, Math.random, true); this.pset = null;
     $('kb').classList.add('off'); $('kbRace').classList.add('on');
     await this.play(tok); if (!alive(tok)) return;
@@ -422,7 +422,7 @@ GAME.race = {
       if (hit && t.free) freeWin = true; back += got; if (hit) hits.push({ t, odds: hit[1], got });
       return `<div class="kbt ${hit ? 'hit' : ''}"><span>${KB.BETS.find((x) => x[0] === t.type)[1]} ${this.selTxt(t.type, t.sel)}</span><span>${t.free ? '★むりょう' : t.amt + 'まい'}</span><b>${hit ? `的中！ ＋${got}` : 'はずれ'}</b></div>`;
     }).join('');
-    const paid = this.total(); if (back) setCoins(coins + back);
+    const paid = this.total(); if (back) setCoins(coins + back); HOLD = 0;
     const net = back - paid;
     $('kbRes').innerHTML = `<div class="kbrh"><b>第${this.rno}R ${R.title} 結果</b><span>芝${R.D}m・${R.ground}</span></div>
       <table class="kbtab">${o.map((i, k) => `<tr class="${k < 3 ? 'p' + (k + 1) : ''}"><td class="ch">${k + 1}</td><td><i class="wk" style="--w:${KB.WAKU[i]};--t:${KB.WAKUT[i]}">${i + 1}</i></td><td class="n">${R.F[i].name}</td><td>${tm(S.fin[i])}</td><td>${mg(k)}</td><td class="pp">${O.pop[i]}人気</td></tr>`).join('')}</table>

@@ -21,7 +21,7 @@ GAME.mcard = {
   start(tok) {
     this.tok = tok; this.n = this.cfg.mode; this.g = 0; this.log = []; this.net = 0;
     this.side0 = this.cfg.team === 'auto' ? (Math.random() < 0.5 ? 'king' : 'mouse') : this.cfg.team;
-    if (G.paid) { setCoins(coins + G.paid); G.paid = 0; }          // Mカードは1戦ごとに精算（先にはひかない）
+    if (G.paid) { setCoins(coins + G.paid); G.paid = 0; } HOLD = 0;          // Mカードは1戦ごとに精算（先にはひかない）
     this.B = G.bet;
     if (this.B && this.sideOf(0) === 'king' && coins < this.B * 5) {
       toast(`おうさまチームは ${this.B * 5}まい（5倍）ひつようだよ`); G.busy = false; this.setup(); return;
