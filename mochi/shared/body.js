@@ -14,7 +14,8 @@
  *   MochiBody.create()          … 描く係を1つ作る（顔の絵とぬり用のキャンバスを1組持つ）
  *     .draw(ctx, p)             … ctx は「足もとが (0,0)・1＝体の大きさ・上がマイナス」にしてから呼ぶ
  *        p = { color:'white', cr, sr（向き＝cos,sin）, aL, aR（腕の上げ下げ）, aLx, aRx（腕を前へ）,
- *              dangle（つままれてぶらぶら 0〜1）, t（秒）, expr（表情）, blink（まばたき） }
+ *              dangle（つままれてぶらぶら 0〜1）, t（秒）, expr（表情）, blink（まばたき）,
+ *              brow（false：はじめから付いている「まゆげ」を描かない＝ほかのまゆを着けているとき） }
  *   MochiBody.handPos(z, x, s, cr) … 手の先の位置（s：1＝右手・-1＝左手）。手に持つ装飾品の位置に使う
  *   MochiBody.SIL / OFF / TOP / SHOULDER / FOOTX … 体の形の数字
  *   MochiBody.lookKey(look)     … 着ている物の目印の文字（同じ着せかえなら同じ。お弁当画面の装飾品の絵を作り直すかどうかに使う）
@@ -292,9 +293,22 @@
     }
     let faceKey = '';
 
+    /** はじめから付いている「まゆげ」（どのもっちーにも。ほかのまゆを着けているときは描かない）。体の座標で描く。sad：かなしい顔では、ハの字にかたむける */
+    function drawBrows(g, sad, dark) {
+      const kx = FW / 1.5, ky = FH / 1.06;
+      g.save(); g.translate(FW / 2, FH / 2); g.scale(kx, ky); g.translate(0, OFF + 0.2);
+      [-1, 1].forEach((s) => {
+        g.save(); g.translate(s * 0.225, -1.21); g.rotate(s * (sad ? 0.42 : 0.14));
+        g.beginPath(); g.moveTo(-0.12, 0.02); g.quadraticCurveTo(-0.12, -0.055, -0.02, -0.055); g.quadraticCurveTo(0.11, -0.055, 0.125, 0.01); g.quadraticCurveTo(0.12, 0.05, 0.02, 0.045); g.quadraticCurveTo(-0.12, 0.06, -0.12, 0.02); g.closePath();
+        g.fillStyle = dark ? '#f3ecfb' : '#46363a'; g.fill();
+        if (!dark) { g.fillStyle = 'rgba(255,255,255,.25)'; g.beginPath(); g.ellipse(-0.03, -0.025, 0.04, 0.012, 0, 0, Math.PI * 2); g.fill(); }
+        g.restore();
+      });
+      g.restore();
+    }
     /** 顔（表情ごとに描いて、同じなら描き直さない） */
-    function drawFace(expr, blink, INK) {
-      const key = expr + '|' + blink + '|' + INK;
+    function drawFace(expr, blink, INK, brow) {
+      const key = expr + '|' + blink + '|' + INK + '|' + brow;
       if (key === faceKey) return;
       faceKey = key;
       const g = fc; g.clearRect(0, 0, FW, FH);
@@ -317,10 +331,12 @@
       const closed = () => { arcEye(cx - dx, cy, false); arcEye(cx + dx, cy, false); };
       const xEyes = () => { g.lineWidth = 12; g.beginPath(); g.moveTo(cx - dx - 26, cy - 22); g.lineTo(cx - dx + 18, cy); g.lineTo(cx - dx - 26, cy + 22); g.stroke();
         g.beginPath(); g.moveTo(cx + dx + 26, cy - 22); g.lineTo(cx + dx - 18, cy); g.lineTo(cx + dx + 26, cy + 22); g.stroke(); g.lineWidth = 11; };
+      if (brow) drawBrows(g, expr === 'sad', INK !== '#2a2a33');
       switch (expr) {
         case 'happy': cheek(0.6); arcEye(cx - dx, cy, true); arcEye(cx + dx, cy, true); openMouth(32, 26); break;
         case 'surprise': cheek(0.4); if (blink) closed(); else { eye(cx - dx, cy - 4, 34, 46); eye(cx + dx, cy - 4, 34, 46); } oMouth(15); break;
-        case 'sad': cheek(0.35); g.lineWidth = 8; g.beginPath(); g.moveTo(cx - dx - 34, cy - 58); g.lineTo(cx - dx + 22, cy - 72); g.moveTo(cx + dx + 34, cy - 58); g.lineTo(cx + dx - 22, cy - 72); g.stroke(); g.lineWidth = 11;
+        case 'sad': cheek(0.35);
+          if (!brow) { g.lineWidth = 8; g.beginPath(); g.moveTo(cx - dx - 34, cy - 58); g.lineTo(cx - dx + 22, cy - 72); g.moveTo(cx + dx + 34, cy - 58); g.lineTo(cx + dx - 22, cy - 72); g.stroke(); g.lineWidth = 11; }
           if (blink) closed(); else { eye(cx - dx, cy + 4, 26, 30); eye(cx + dx, cy + 4, 26, 30); }
           g.beginPath(); g.arc(cx, cy + 92, 22, Math.PI * 1.2, Math.PI * 1.8); g.stroke();
           g.fillStyle = '#8fd0ff'; g.beginPath(); g.moveTo(cx + dx + 28, cy + 20); g.quadraticCurveTo(cx + dx + 44, cy + 52, cx + dx + 30, cy + 60); g.quadraticCurveTo(cx + dx + 14, cy + 52, cx + dx + 28, cy + 20); g.fill(); g.fillStyle = ink; break;
@@ -379,7 +395,7 @@
       if (cr > 0.2) { lg.save(); path(lg, { poly: SIL }); lg.clip();
       arms.forEach((a) => { if (a.s * a.ang < 0.9) return; lg.strokeStyle = col.dark ? 'rgba(20,20,50,.35)' : 'rgba(150,165,190,.35)'; lg.lineWidth = 0.03; lg.beginPath(); lg.ellipse(a.x, a.y, 0.175, 0.2, a.ang, 0, Math.PI * 2); lg.stroke(); });
       lg.restore(); }
-      drawFace(p.expr || 'normal', !!p.blink, col.dark ? '#fbf8ff' : '#2a2a33');
+      drawFace(p.expr || 'normal', !!p.blink, col.dark ? '#fbf8ff' : '#2a2a33', p.brow !== false);
       if (cr > 0.05) { lg.globalAlpha = clamp(cr * 2.5, 0, 1); const fw = 1.5 * (0.6 + 0.4 * cr); lg.drawImage(face, sr * 0.62 - fw / 2, -(OFF + 0.2) - 0.53, fw, 1.06); lg.globalAlpha = 1; }
       ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(layer, 0, 0); ctx.restore();
     }

@@ -9,6 +9,7 @@
  *    url  … 絵（data:image/png。装飾品がなければ ''）
  *    meta … { ppu, frame, groups, has, hand }
  *      絵は groups の順に横に並んだ「こま」。1こまは frame（体の座標）の範囲を ppu（1あたりの点の数）で描いたもの
+ *      brow：まゆを着けているか（着けていれば、体の絵のほうの「まゆげ」は描かない）
  *      b ：体の後ろ（手に持つ物以外）       hb：手に持つ物の、体の後ろの部分
  *      f0：体の前（せなか・くび）          ff：顔の物（め・まゆ・ほっぺ・顔の前の物。向きに合わせて寄る）
  *      f1：体の前（あたま・あたまの上）     fh：手に持つ物（手の位置 hand から動かして重ねる）
@@ -18,7 +19,7 @@
  *  この絵の決まりを変えたら、VER を上げる（お弁当画面が古い絵を使わないように）。js/mochi.js の重ね方も合わせる
  */
 const MochiLookImage = (() => {
-  const VER = 1, PPU = 60, T = 0;
+  const VER = 2, PPU = 60, T = 0;
   const GROUPS = ['b', 'hb', 'f0', 'ff', 'f1', 'fh'];
   const FACE = ['face', 'brow', 'eye', 'cheek'];
   const isHand = (a) => a.slot === 'hand';
@@ -59,7 +60,7 @@ const MochiLookImage = (() => {
     });
     let url = '';
     try { url = cv.toDataURL('image/png'); } catch (e) { url = ''; }
-    return { key, color, url, meta: url ? { ppu: PPU, frame: { x0: F.x0, y0: F.y0, x1: F.x1, y1: F.y1 }, groups: GROUPS, has, hand } : null };
+    return { key, color, url, meta: url ? { ppu: PPU, frame: { x0: F.x0, y0: F.y0, x1: F.x1, y1: F.y1 }, groups: GROUPS, has, hand, brow: ids.some((id) => ACCS[id].slot === 'brow') } : null };
   }
   return { make, keyOf, VER };
 })();

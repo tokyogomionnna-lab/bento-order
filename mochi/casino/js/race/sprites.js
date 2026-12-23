@@ -34,7 +34,8 @@ function kbSprites(h) {
     // かお（右むき）
     const eye = K.eye || ol, ey = yy - 1;
     for (const ex of [16, 20]) { P(...L(ex, ey), eye); P(...L(ex, ey + 1), eye); }
-    if (f === 2) { P(...L(15, ey - 1), eye); P(...L(21, ey - 1), eye); }
+    // まゆげ（2点ずつ。バテのときは、外がわが下がったハの字）
+    for (const [x, y] of f === 2 ? [[16, ey - 2], [15, ey - 1], [20, ey - 2], [21, ey - 1]] : [[15, ey - 2], [16, ey - 2], [20, ey - 2], [21, ey - 2]]) P(...L(x, y), K.eye || '#46363a');
     P(...L(15, ey + 3), '#ff9fb8'); P(...L(21, ey + 3), '#ff9fb8');
     // ゼッケン
     c.fillStyle = '#fff'; c.fillRect(3 + lean(yy), yy - 2, 6, 8); c.fillStyle = ol;

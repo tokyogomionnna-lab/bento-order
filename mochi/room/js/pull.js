@@ -53,7 +53,7 @@ function card(it, isNew, dupText) {
   const on = isWorn(it);
   return `<div class="holo r-${it.r}"><div class="sheen"></div>
     <span class="rmk ${it.r}" data-r="${it.r}"><i>${it.r}</i></span>
-    <div class="meta"><span></span><span style="display:flex;gap:6px;align-items:center"><span class="slot">${SLOTNAME[it.slot]}</span>${isNew ? '<span class="newb">NEW</span>' : ''}</span></div>
+    <div class="meta"><span></span><span style="display:flex;gap:6px;align-items:center"><span class="slot">${noText(it)}</span><span class="slot">${SLOTNAME[it.slot]}</span>${isNew ? '<span class="newb">NEW</span>' : ''}</span></div>
     <div class="pv"><canvas data-prev="${it.id}"></canvas></div>
     <div class="nm">${it.name}</div>${starOf(it.id) ? `<div class="hstar">${'★'.repeat(starOf(it.id))}${'☆'.repeat(3 - starOf(it.id))}</div>` : ''}<p class="ds">${it.desc}</p>${dupText ? `<p class="dup">${dupText}</p>` : ''}
     <button class="eq ${on ? 'on' : ''}" data-eq="${it.id}">${on ? 'そうび中 ✓（もう一度でもどす）' : 'いますぐ着せる'}</button></div>`;

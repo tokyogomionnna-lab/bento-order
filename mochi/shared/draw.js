@@ -367,18 +367,6 @@ const MochiAcc = (() => {
       });
     } };
 
-  A.mayuge = { name: 'まゆげ', r: 'SR', slot: 'brow', desc: 'りりしくて愛嬌たっぷりな、まるい太まゆげ。',
-    draw(c, t, v) {
-      const B = v.dark ? '#f3ecfb' : '#46363a';
-      [-1, 1].forEach((s) => {
-        c.save(); c.translate(s * 0.225, -1.21); c.rotate(s * 0.14);
-        c.beginPath(); c.moveTo(-0.12, 0.02); c.quadraticCurveTo(-0.12, -0.055, -0.02, -0.055); c.quadraticCurveTo(0.11, -0.055, 0.125, 0.01); c.quadraticCurveTo(0.12, 0.05, 0.02, 0.045); c.quadraticCurveTo(-0.12, 0.06, -0.12, 0.02); c.closePath();
-        c.fillStyle = B; c.fill();
-        shine(c, -0.03, -0.025, 0.04, 0.012, 0, v.dark ? 0 : 0.25);
-        c.restore();
-      });
-    } };
-
   A.bansoukou = { name: 'ばんそうこう', r: 'SR', slot: 'cheek', desc: 'ほっぺにぺたり、やんちゃなワンポイント。',
     draw(c) {
       c.translate(0.47, -0.8); c.rotate(-0.42);
@@ -1279,7 +1267,7 @@ function drawMochi(ctx, x, y, s, pose, look, t) {
   if (p.shadow) { ctx.fillStyle = 'rgba(90,60,30,.16)'; ctx.beginPath(); ctx.ellipse(0, 0, 1.05 * s, 0.2 * s, 0, 0, 7); ctx.fill(); }
   ctx.rotate(p.tilt); ctx.scale(s * p.sx * (1 - 0.07 * Math.abs(sr)), s * p.sy);
   MochiAcc.draw(ctx, accIds, 'back', t, view);
-  BODY.draw(ctx, { color: look.color, cr, sr, aL: p.aL, aR: p.aR, t, expr: p.expr, blink: p.blink });
+  BODY.draw(ctx, { color: look.color, cr, sr, aL: p.aL, aR: p.aR, t, expr: p.expr, blink: p.blink, brow: !accIds.some((id) => ACCS[id].slot === 'brow') });
   MochiAcc.draw(ctx, accIds, 'front', t, view);
   if (typeof lookStars === 'function') MochiAcc.starFx(ctx, t, lookStars(look), view);
   ctx.restore();

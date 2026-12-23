@@ -1146,6 +1146,12 @@ function onNoOrder() {
   });
 }
 
+/** 本当に終わったことを知らせる（もっちーの案内が、これを見て「できたよ」と言う） */
+function tellResult(kind, memberId, reserve) {
+  const m = member(memberId);
+  document.dispatchEvent(new CustomEvent('order-result', { detail: { kind, reserve: !!reserve, proxy: memberId !== state.me, name: m ? shortName(m.name) : '' } }));
+}
+
 async function send(params, items, s, m, mem) {
   const r = await withBusy('送信中...', () => write('placeOrder', params, { label: '注文', onProgress: retryProgress }));
   if (r.err) {
@@ -1164,6 +1170,7 @@ async function send(params, items, s, m, mem) {
   if (!isNone) html += `<dt>お店</dt><dd>${esc(s.name)}</dd><dt>内容</dt><dd>${items.map((it) => (items.length > 1 ? fmtMD(it.date) + ' ' : '') + esc(m.name) + optTags(it.options)).join('<br>')}</dd><dt>合計</dt><dd class="price">${yen(d.total)}</dd>`;
   else html += `<dt>日付</dt><dd>${params.items.map((it) => fmtMD(it.date)).join('、')}</dd>`;
   html += '</dl></div>';
+  tellResult(isNone ? 'none' : res.on ? 'res' : 'order', params.memberId, res.on);
   openSheet({ title: '受け付けました', html, actions: [{ label: '閉じる', kind: 'primary', value: true }] });
   const keep = sel.memberId; // 注文した人のまま、注文済みカードを表示する
   resetForm();
@@ -1183,6 +1190,7 @@ async function cancelToday(orderId) {
   if (sc) sc.classList.add('leaving-down'); // カードが下へ沈んで消える
   const r = await withBusy('取消中...', () => write('cancelOrder', { orderId, operatorId: state.me }, { label: '取消', onProgress: retryProgress }));
   if (r.err) { await showError(r.err); render(); return; }
+  tellResult('cancel', o.memberId, false);
   toast(r.data.message, 'cancel');
   resetForm();
   fx.swap = true;

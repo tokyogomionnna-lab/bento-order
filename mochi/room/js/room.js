@@ -45,13 +45,13 @@ const ROOM = $('pgRoom');
 
 /* ---- ずかん ---- */
 function renderZukan() {
-  const all = ITEMS.slice().sort((a, b) => RORDER.indexOf(a.r) - RORDER.indexOf(b.r) || (a.kind === b.kind ? 0 : a.kind === 'color' ? -1 : 1));
+  const all = ITEMS.slice().sort((a, b) => a.no - b.no);   // 番号の順
   const got = all.filter((i) => hasItem(i.id)).length;
   const per = RORDER.map((r) => { const l = all.filter((i) => i.r === r); return `<span><b class="rr ${r}">${r}</b> ${l.filter((i) => hasItem(i.id)).length}/${l.length}</span>`; }).join('');
   $('zhead').innerHTML = `<div class="zbar">あつめた数 <b>${got}</b> / ${all.length}</div><div class="zprog"><i style="width:${(got / all.length * 100).toFixed(1)}%"></i></div><div class="zrate">${per}</div>`;
   $('zg').innerHTML = all.map((it) => hasItem(it.id)
-    ? `<button class="zc r-${it.r}" data-z="${it.id}"><canvas data-zt="${it.id}"></canvas><div class="rr ${it.r}">${it.r}</div><div class="n">${it.name}</div></button>`
-    : `<button class="zc no" data-z="${it.id}"><div class="q">？</div><div class="rr ${it.r}" style="opacity:.55">${it.r}</div><div class="n">？？？</div></button>`).join('');
+    ? `<button class="zc r-${it.r}" data-z="${it.id}"><div class="znum">${noText(it)}</div><canvas data-zt="${it.id}"></canvas><div class="rr ${it.r}">${it.r}</div><div class="n">${it.name}</div></button>`
+    : `<button class="zc no" data-z="${it.id}"><div class="znum">${noText(it)}</div><div class="q">？</div><div class="rr ${it.r}" style="opacity:.55">${it.r}</div><div class="n">？？？</div></button>`).join('');
   $('zg').querySelectorAll('[data-zt]').forEach((cv) => { const it = byId(cv.dataset.zt); stillMochi(cv, withItem({ color: 'white', acc: {} }, it), { aR: it.slot === 'hand' ? 0.9 : 0 }); });
 }
 $('zg').addEventListener('click', (e) => { const b = e.target.closest('[data-z]'); if (!b) return; const it = byId(b.dataset.z); if (!hasItem(it.id)) { toast('ガチャで出ると、ずかんにのるよ'); return; } openDetail(it); });
