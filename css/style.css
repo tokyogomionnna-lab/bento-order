@@ -2041,8 +2041,11 @@ button.cc-pick { width: 100%; font-family: inherit; color: var(--ink); text-alig
 .mochi-say.dim { opacity: 0; pointer-events: none; }
 /* ツノ：吹き出しが、もっちーの上・下・右・左のどこにあっても、もっちーの方を向く */
 /* 吹き出しはツノなし（アプリ全体のきまり。もっちーの体のなるべく近くに置く） */
-/* 「この中から選ぶ」とき：選べるもの全部に細い枠（動かさない） */
+/* 「この中から選ぶ」とき：選べるもの全部に細い枠（動かさない）
+   枠は box-shadow で描く。ボタンの側に「影をゆっくり変える」指定があると、影のないボタン（オプションなし など）だけ遅れて見えるので、
+   付けるとき（.any）も消すとき（.mochi-cut）も、影だけはすぐ変える */
 .mochi-focus.any { box-shadow: inset 0 0 0 2px var(--mochi-hl) !important; animation: none !important; }
+.mochi-focus.any, .mochi-cut { transition-property: transform, background-color, border-color, color, opacity !important; }
 /* 重要なお知らせ：見出しつき。長い文章は中でスクロール */
 .mochi-say .ms-h { display: inline-block; margin-bottom: 5px; padding: 2px 9px; border-radius: 99px; background: var(--danger); color: #fff; font-size: 11.5px; font-weight: 800; }
 .mochi-say .ms-h[hidden] { display: none; }
@@ -2140,7 +2143,7 @@ html.mh-open, html.mh-open body { overflow: hidden; }
 .my-av.mh-house svg { width: 36px; height: 36px; display: block; }
 /* 着せかえの絵を作る、見えない係 */
 .mh-look { position: fixed; left: -40px; top: -40px; width: 10px; height: 10px; border: 0; opacity: 0; pointer-events: none; }
-.mh-plus { position: fixed; z-index: 300; transform: translate(-50%, 0); display: flex; align-items: center; gap: 4px; padding: 3px 9px 3px 4px; border-radius: 99px; background: #fff; box-shadow: 0 3px 10px rgba(0, 0, 0, .18); font-size: 13px; font-weight: 900; color: #8a5a0e; pointer-events: none; animation: mhPlus 1.7s ease-out forwards; }
+.mh-plus { position: fixed; z-index: 300; width: max-content; white-space: nowrap; transform: translate(-50%, 0); display: flex; align-items: center; gap: 4px; padding: 3px 9px 3px 4px; border-radius: 99px; background: #fff; box-shadow: 0 3px 10px rgba(0, 0, 0, .18); font-size: 13px; font-weight: 900; color: #8a5a0e; pointer-events: none; animation: mhPlus 1.7s ease-out forwards; }
 @keyframes mhPlus { 0% { opacity: 0; transform: translate(-50%, 8px) scale(.8); } 15% { opacity: 1; transform: translate(-50%, 0) scale(1.05); } 70% { opacity: 1; transform: translate(-50%, -26px); } 100% { opacity: 0; transform: translate(-50%, -40px); } }
 
 /* 設定 › システム：旧アプリからのデータ移行（pages/migrate.js） */

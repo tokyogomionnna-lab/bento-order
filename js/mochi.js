@@ -924,7 +924,12 @@ function pickHighlight() {
   document.documentElement.style.setProperty('--mochi-hl', best[0]);
 }
 
-function clearFocus() { document.querySelectorAll('.mochi-focus').forEach((x) => x.classList.remove('mochi-focus', 'any')); }
+function clearFocus(keep) {
+  const off = [...document.querySelectorAll('.mochi-focus')].filter((x) => !keep || !keep.includes(x));
+  if (!off.length) return;
+  off.forEach((x) => { x.classList.add('mochi-cut'); x.classList.remove('mochi-focus', 'any'); }); // どの枠も同時に消す
+  setTimeout(() => off.forEach((x) => x.classList.remove('mochi-cut')), 60);
+}
 /** 「何について知りたい？」：1ページに3つまで。‹ › か、吹き出しを左右にはらってページを変える。最後のページの最後に「おしゃべりする」 */
 function showMenu(text) {
   hideSay();
@@ -987,7 +992,7 @@ function guideTick() {
   }
   // 「この中から選ぶ」：選べるもの全部に細い枠。画面は動かさない
   if (many) {
-    document.querySelectorAll('.mochi-focus').forEach((x) => { if (!st.els.includes(x)) x.classList.remove('mochi-focus', 'any'); });
+    clearFocus(st.els);
     st.els.forEach((x) => { if (!x.classList.contains('any')) x.classList.add('mochi-focus', 'any'); });
   }
   if (st.key !== guide.key) {
@@ -1334,6 +1339,12 @@ export function initMochi() {
 
 /** 登録画面・メンテナンスの画面が閉じたとき（その日の最初なら登場してあいさつ） */
 export function mochiGate() { if (root && !P.visible && !act) startup(); }
+/** 登録画面・メンテナンスの画面が出ているとき：もっちーは出さない（顔を出していた途中でも、すぐ消す）。閉じたら mochiGate() で戻る */
+export function mochiShut() {
+  if (!root) return;
+  act = null; hideMochi(false);
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.restore(); // 次に出たとき、前の人の姿が一瞬見えないように
+}
 
 function startup() {
   if (!canShow() || !prefOn()) return;

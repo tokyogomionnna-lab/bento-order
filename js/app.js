@@ -22,7 +22,7 @@ import { orderPage, orderInProgress } from './pages/order.js';
 import { summaryPage } from './pages/summary.js';
 import { historyPage } from './pages/history.js';
 import { adminPage } from './pages/admin.js';
-import { initMochi, mochiPage, mochiSettings, toggleMochi, mochiEnabled, mochiGate, mochiNavIcon, mochiWanted } from './mochi.js';
+import { initMochi, mochiPage, mochiSettings, toggleMochi, mochiEnabled, mochiGate, mochiShut, mochiNavIcon, mochiWanted } from './mochi.js';
 import { helpPage } from './pages/help.js';
 
 const FIT_PAGES = ['order', 'summary', 'history'];
@@ -153,6 +153,7 @@ function renderGate() {
         <p class="muted">${wasDeleted ? '登録されていた名前が見つかりません。もう一度選んでください。' : 'ご本人の名前をタップしてください。'}</p>
         <div class="reg-grid">${tiles || '<p class="faint">メンバーが登録されていません</p>'}</div>
         <button type="button" class="btn ghost" data-reg-admin>${icon('key')}管理者として登録</button></div>`);
+    mochiShut();
     return;
   }
   if (state.settings.maintenance && !state.maintenanceBypass) {
@@ -160,6 +161,7 @@ function renderGate() {
         <p class="muted">現在、設定変更やデータ更新を行っています。<br>しばらくお待ちください。</p>
         <button type="button" class="btn ghost" data-retry>${icon('refresh')}再読み込み</button>
         <button type="button" class="icon-btn corner-btn" data-bypass aria-label="管理者">${icon('lock')}</button></div>`);
+    mochiShut();
     return;
   }
   setFull(null);
